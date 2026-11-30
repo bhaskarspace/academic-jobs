@@ -125,6 +125,16 @@ jobs:
         with:
           path: dist
 
+      # A branch test never deploys; keep its site so tools/smoke.mjs can check it (serve the folder,
+      # then run smoke with --url). Same content the public site would carry (email check above).
+      - name: Keep the test site (branch runs)
+        if: github.ref_name != 'main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-test-${{ github.run_id }}
+          path: dist
+          retention-days: 7
+
       - name: Push state (single orphan commit, force-pushed)
         env:
           TOKEN: ${{ github.token }}

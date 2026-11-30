@@ -105,7 +105,8 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
 - Email addresses and URLs in advert text are never indexed (the tokenizer drops them).
 - Health: `crawler/lib/health.mjs` (link diffs, removed-from-source, warnings), `tools/health-issues.mjs`
   (issues labelled `source-health`), `site/status.html`. A zero-item run keeps the previous items.
-  To test a breakage, dispatch `crawl.yml` on a branch: it uses `state-test/<branch>` and never deploys.
+  To test a breakage, dispatch `crawl.yml` on a branch: it uses `state-test/<branch>` and never deploys;
+  its built site is kept as the `site-test-<run id>` artifact (7 days) for `tools/smoke.mjs`.
   Delete the `state-test/*` branch and close its `[test: …]` issues afterwards.
 - **Cron authorship.** GitHub runs a schedule as the user who last committed the cron line. Any commit that
   touches the cron lines in `.github/workflows/` must be authored as `Bhaskar Shukla
