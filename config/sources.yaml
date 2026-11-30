@@ -1017,3 +1017,271 @@ sources:
     admissions: true
     categories: [phd]
     fields: [physics, math, chem]
+
+  - id: iit-bbs-jobs
+    name: IIT Bhubaneswar
+    page: Jobs
+    adapter: html-list
+    institution: Indian Institute of Technology Bhubaneswar
+    country: IN
+    url: https://www.iitbbs.ac.in/index.php/home/jobs/
+    titleDates: { deadline: 'last date:\s*(\d{1,2}-[A-Za-z]{3}-\d{4})' }
+    titleStrip: '^•\s*'
+    list:
+      item: article.elementor-post
+      title: h3 a
+      link: h3 a
+    exclude: 'shortlist|result|view all jobs|corrigendum'
+    detail: { text: '.elementor-widget-theme-post-content, .entry-content' }
+
+  - id: iit-bbs-eims
+    name: IIT Bhubaneswar
+    page: Project positions (EIMS)
+    adapter: json-api
+    institution: Indian Institute of Technology Bhubaneswar
+    country: IN
+    # eims.iitbbs.ac.in/SricWeb/temporaryJobs.htm loads this list (the same ERP as IIT Kharagpur SRIC).
+    url: https://eims.iitbbs.ac.in/SricWeb/viewTemporaryJobDetails.htm
+    map:
+      title: designation
+      key: '{ref_no} {desg_code}'
+      ref: ref_no
+      url: 'https://eims.iitbbs.ac.in/SricWeb/tempJobExternalDetails.htm?ref_no={ref_no}'
+      deadline: adv_last_date
+      posted: ref_date
+      pi: coordinator_pi
+      subject: dept
+      body: "Project: {project_title}\nSponsor: {sponsor}\nEssential qualification: {essential_qualification}\nTenure: {tenure}\nAge limit: {age_limit}\nWalk-in interview: {walking_interview_date}"
+
+  - id: iit-bbs-phd
+    name: IIT Bhubaneswar
+    page: PhD admissions (round the year)
+    adapter: html-page
+    institution: Indian Institute of Technology Bhubaneswar
+    country: IN
+    url: https://www.iitbbs.ac.in/index.php/notice-regarding-admission-into-ph-d-programme-round-the-year-advertisement/
+    title: IIT Bhubaneswar PhD admission (round-the-year windows)
+    text: article
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-h-careers
+    name: IIT Hyderabad
+    page: Careers
+    adapter: html-table
+    institution: Indian Institute of Technology Hyderabad
+    country: IN
+    url: https://iith.ac.in/careers/
+    # Six tables (faculty, research staff, non-teaching, project positions, and their results). The
+    # result tables have no Advertisement column and are skipped; "Rolling" in End Date is a standing call.
+    table: table.careers-table
+    columns: { start: posted, advertisement: [title, pdf], end: deadline }
+    titleSelector: .careers-featured-notice
+    exclude: 'shortlist|result'
+    maxExpiredDays: 60
+
+  - id: iit-h-phd
+    name: IIT Hyderabad
+    page: PhD admissions
+    adapter: html-page
+    institution: Indian Institute of Technology Hyderabad
+    country: IN
+    url: https://iith.ac.in/phdadmissions/
+    title: IIT Hyderabad PhD admissions
+    text: '#about'
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-j-faculty
+    name: IIT Jodhpur
+    page: Faculty positions (standing call)
+    adapter: html-page
+    institution: Indian Institute of Technology Jodhpur
+    country: IN
+    url: https://iitj.ac.in/faculty-positions/en/faculty-positions
+    title: IIT Jodhpur faculty positions (open call)
+    text: '#maincontent'
+    categories: [faculty]
+
+  - id: iit-j-pdf
+    name: IIT Jodhpur
+    page: Post-doctoral fellows
+    adapter: html-page
+    institution: Indian Institute of Technology Jodhpur
+    country: IN
+    url: https://iitj.ac.in/post-doctoral-fellows/en/pdf-positions
+    title: IIT Jodhpur post-doctoral fellow (PDF) positions (open call)
+    text: 'td#start'
+    categories: [postdoc]
+
+  - id: iit-j-phd
+    name: IIT Jodhpur
+    page: PhD admissions
+    adapter: html-page
+    institution: Indian Institute of Technology Jodhpur
+    country: IN
+    url: https://iitj.ac.in/admission-postgraduate-programs/en/advertisements
+    title: IIT Jodhpur PhD admissions
+    text: '.resp-tab-content-active'
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-j-projects
+    name: IIT Jodhpur
+    page: Project staff
+    adapter: link-out
+    url: https://iitj.ac.in/office-of-research-development/en/project-staff-appointment
+    institution: Indian Institute of Technology Jodhpur
+    country: IN
+    note: The project-staff list (erponline.iitj.ac.in/RnDOutside/projectTemporaryAppointment.htm) returns an empty list without a session cookie; the crawler never sends cookies.
+
+  - id: iit-patna
+    name: IIT Patna
+    page: Vacancies
+    adapter: link-out
+    url: https://iitp.ac.in/vacancies
+    institution: Indian Institute of Technology Patna
+    country: IN
+    note: The vacancies page is built in the browser from iitp.ac.in/api/…, which robots.txt disallows.
+
+  - id: iit-i-teaching
+    name: IIT Indore
+    page: Teaching positions
+    adapter: html-list
+    institution: Indian Institute of Technology Indore
+    country: IN
+    url: https://www.iiti.ac.in/careers/teaching_positions
+    list:
+      item: .tp-card
+      title: .tp-job-title
+      subject: .tp-value
+      ref: .tp-adv-number
+      pdf: 'a.btn-view-doc, .tp-value a'
+      dates: { sel: .tp-date-row, label: .tp-date-label, map: { 'last date': deadline } }
+    categories: [faculty]
+
+  - id: iit-i-research
+    name: IIT Indore
+    page: JRF, SRF, RA and postdoctoral positions
+    adapter: html-list
+    institution: Indian Institute of Technology Indore
+    country: IN
+    url: https://www.iiti.ac.in/careers/jrf_srf_positions
+    list:
+      item: .job-card
+      title: h2
+      body: .position-list
+      ref: .tp-adv-number
+      pdf: a.btn-view-doc
+      dates: { sel: .date-row, label: .label, map: { 'last date': deadline } }
+    exclude: 'interview for|result|shortlist'
+    maxExpiredDays: 60
+
+  - id: iit-i-projects
+    name: IIT Indore
+    page: Project positions
+    adapter: html-list
+    institution: Indian Institute of Technology Indore
+    country: IN
+    url: https://www.iiti.ac.in/careers/project_positions
+    list:
+      item: .tp-card
+      title: .tp-job-title
+      body: .tp-value
+      ref: .tp-adv-number
+      pdf: a.btn-view-doc
+      dates: { sel: .tp-date-row, label: .tp-date-label, map: { 'last date': deadline } }
+    maxExpiredDays: 60
+
+  - id: iit-mandi-teaching
+    name: IIT Mandi
+    page: Teaching and postdoctoral positions
+    adapter: html-table
+    institution: Indian Institute of Technology Mandi
+    country: IN
+    # robots.txt has a Bingbot group only (disallowing /recruitment); nothing applies to other agents.
+    url: https://iitmandi.ac.in/recruitments/teaching
+    columns: { title: title, start: posted, end: deadline, advt: pdf }
+
+  - id: iit-mandi-projects
+    name: IIT Mandi
+    page: Project positions
+    adapter: html-table
+    institution: Indian Institute of Technology Mandi
+    country: IN
+    url: https://iitmandi.ac.in/recruitments/project
+    columns: { title: title, advt: pdf }
+
+  - id: iit-mandi-phd
+    name: IIT Mandi
+    page: PhD admissions
+    adapter: html-table
+    institution: Indian Institute of Technology Mandi
+    country: IN
+    url: https://iitmandi.ac.in/phdadmissions
+    # The first table is the PhD tab (the second repeats it for the dual-degree tab).
+    table: 'table:first-of-type'
+    columns: { advertisement: [title, pdf], schools: subject, start: posted, end: deadline }
+    exclude: 'shortlist|result|m\.?\s?tech\b(?!.*ph\.?d)'
+    admissions: true
+    emptyOk: true
+    categories: [phd]
+
+  - id: iit-gandhinagar
+    name: IIT Gandhinagar
+    page: Careers
+    adapter: link-out
+    url: https://iitgn.ac.in/careers
+    institution: Indian Institute of Technology Gandhinagar
+    country: IN
+    note: Behind a Cloudflare challenge (HTTP 403 for the crawler); answering it would need a browser.
+
+  - id: iit-ropar-ads
+    name: IIT Ropar
+    page: Advertisements
+    adapter: json-api
+    institution: Indian Institute of Technology Ropar
+    country: IN
+    # www.iitrpr.ac.in/recruitment (React) loads this list; files download from /api/v2/files/download/{id}.
+    url: https://www.iitrpr.ac.in/api/v2/public/advertisements?status=1
+    rows: advertisements
+    map:
+      title: title
+      key: id
+      url: 'https://www.iitrpr.ac.in/api/v2/files/download/{adLevelFiles[].id}'
+      pdf: 'https://www.iitrpr.ac.in/api/v2/files/download/{adLevelFiles[].id}'
+      deadline: closing_date
+      posted: created_at
+      subject: 'jobs[].job_name'
+      body: 'Positions: {jobs[].job_name}'
+    exclude: 'registrar|chief executive|sports coach|library professional|non-teaching|multi-tasking'
+    maxAgeDays: 120
+    maxExpiredDays: 60
+
+  - id: iit-ropar-phd
+    name: IIT Ropar
+    page: PhD admissions
+    adapter: json-api
+    institution: Indian Institute of Technology Ropar
+    country: IN
+    url: https://www.iitrpr.ac.in/api/admissions/active?status=1
+    rows: admissions
+    where: { type: '^phd$' }
+    map:
+      title: title
+      key: id
+      url: 'https://www.iitrpr.ac.in/api/{files[].download_url}'
+      pdf: 'https://www.iitrpr.ac.in/api/{files[].download_url}'
+      deadline: last_date
+      posted: created_at
+      subject: department
+    exclude: corrigendum
+    maxExpiredDays: 30
+    admissions: true
+    emptyOk: true
+    categories: [phd]

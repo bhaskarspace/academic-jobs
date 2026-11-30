@@ -56,6 +56,7 @@ export function parseTable(html, source, baseUrl) {
           if (role === 'link') { if (hrefs[0]) row.url = new URL(hrefs[0], baseUrl).toString(); }
           // A folder URL ("…/uploads/job/") is a broken link, not a document.
           else if (role === 'pdf') row.pdfUrls = [...new Set([...(row.pdfUrls ?? []), ...hrefs.filter((h) => !/\/$/.test(h) && (!pdfLink || pdfLink.test(h))).map((h) => new URL(h, baseUrl).toString())])];
+          else if (role === 'deadline' && /^(?:rolling|open\s+(?:till|until)\s+filled|until\s+filled)\b/i.test(v)) row.rolling = true; // IIT Hyderabad's end-date column
           else if (role === 'deadline' || role === 'posted') { row[role] = parseDate(v); if (!row[role] && v) (row._yearless ??= {})[role] = v; }
           else if (role === 'body') { if (v) row.body = [row.body, v].filter(Boolean).join('\n'); } // several columns can add to it
           else if (v) row[role] = v;

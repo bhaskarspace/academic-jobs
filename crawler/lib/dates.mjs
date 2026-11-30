@@ -123,6 +123,7 @@ const ROLLING = [
   /\bthroughout\s+the\s+year\b[^.]{0,60}\bappl/i,
   /\bappl[a-z]*\b[^.]{0,60}\bthroughout\s+the\s+year\b/i,
   /\ball\s+(?:the\s+)?year\s+round\b/i,
+  /\bround[- ]the[- ]year\s+(?:advertisement|admissions?|call|recruitment)\b/i,   // IIT Bhubaneswar PhD
   /\bon\s+a\s+rolling\s+basis\b/i,
   /\brolling\s+(?:call|admissions?|applications?|deadline|advertisements?|advt\.?)\b/i,
   /\brolling\s+(?:[\w/-]+\s+){1,2}?(?:advertisement|advt\.?)\b/i,   // "Rolling 2026-001 Advertisement"

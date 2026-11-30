@@ -348,3 +348,108 @@ test('html-table: a yearless date takes the year folder of the row\'s link', () 
   assert.equal(row.posted, '2024-11-21');
   assert.equal(row._yearless, undefined);
 });
+
+test('IIT Bhubaneswar: jobs posts with the last date in the title, EIMS (json-api), round-the-year PhD', async () => {
+  const jobs = await crawlFx('iit-bbs-jobs', {
+    '': 'iit-bbs/jobs.html',
+    'https://www.iitbbs.ac.in/index.php/srd-2025/': 'iit-bbs/srd-2025.html',
+    'https://www.iitbbs.ac.in/index.php/faculty-rolling-advertisement-2024/': 'iit-bbs/rolling-2024.html',
+  });
+  assert.ok(!jobs.find(/shortlisted/i), 'shortlists are not adverts');
+  const srd = jobs.find(/^Special Recruitment Drive/);
+  assert.equal(srd.deadline, '2025-09-05', 'from the detail page');
+  assert.ok(srd.restricted);
+  const roll = jobs.find(/^Faculty Rolling Advertisement 2024/);
+  assert.equal(roll.rolling, true);
+  assert.equal(cats(roll), 'faculty:medium');
+  const ipr = jobs.find(/IPR Professor/);
+  assert.equal(ipr.deadline, '2026-10-08', '"[Last Date: 08-Oct-2026 05:00 PM IST]" in the title');
+  assert.doesNotMatch(ipr.title, /^•/);
+  const eims = await crawlFx('iit-bbs-eims', { '': 'iit-bbs/eims.json' });
+  const jrf = eims.find(/^Junior Research Fellow - Development/);
+  assert.equal(jrf.deadline, '2026-12-04');
+  assert.equal(jrf.posted, '2026-11-13');
+  assert.equal(cats(jrf), 'phd:medium');
+  const [phd] = (await crawlFx('iit-bbs-phd', { '': 'iit-bbs/phd.html' })).posts;
+  assert.equal(phd.rolling, true, '"Round the Year Advertisement"');
+  assert.equal(cats(phd), 'phd:high');
+});
+
+test('IIT Hyderabad: careers tables (results skipped, "Rolling" end date), PhD', async () => {
+  const c = await crawlFx('iit-h-careers', { '': 'iit-h/careers.html' });
+  assert.ok(c.posts.every((p) => !/result|shortlist/i.test(p.title)));
+  const fac = c.find(/^Regular Recruitment Drive for various Faculty positions$/);
+  assert.equal(fac.deadline, '2026-11-13', 'the extended date, first in its cell');
+  assert.equal(fac.posted, '2026-10-16');
+  assert.equal(fac.restricted, null, 'a regular drive is open to all');
+  const ra = c.find(/Research Associate-I \(No\. of Posts: One\)/);
+  assert.equal(ra.deadline, '2026-12-04');
+  assert.equal(cats(ra), 'postdoc:medium');
+  assert.match(ra.pdfUrls[0], /^https:\/\/iith\.ac\.in\/assets\/files\/careers\//);
+  const rolling = c.posts.find((p) => p.rolling);
+  assert.ok(rolling, 'an End Date of "Rolling" is a standing call');
+  assert.match(rolling.title, /Project Positions at IIT Hyderabad/);
+  const [phd] = (await crawlFx('iit-h-phd', { '': 'iit-h/phd.html' })).posts;
+  assert.equal(phd.deadline, '2026-11-10');
+});
+
+test('IIT Jodhpur: standing faculty and PDF calls, PhD advertisement', async () => {
+  const [fac] = (await crawlFx('iit-j-faculty', { '': 'iit-j/faculty.html' })).posts;
+  assert.equal(fac.rolling, true);
+  assert.equal(cats(fac), 'faculty:high');
+  assert.ok(fac.fields.includes('physics') && fac.fields.includes('quant-ph'), 'Physics in the department list: a general call');
+  const [pdf] = (await crawlFx('iit-j-pdf', { '': 'iit-j/pdf.html' })).posts;
+  assert.equal(pdf.rolling, true);
+  assert.equal(cats(pdf), 'postdoc:high');
+  const [phd] = (await crawlFx('iit-j-phd', { '': 'iit-j/phd.html' })).posts;
+  assert.equal(phd.deadline, '2026-04-20');
+});
+
+test('IIT Indore: teaching cards with departments, research and project cards', async () => {
+  const t = await crawlFx('iit-i-teaching', { '': 'iit-i/teaching.html' });
+  const srd = t.find(/Special Recruitment Drive \(Backlog Vacancies\)/);
+  assert.equal(srd.deadline, '2026-08-03');
+  assert.equal(srd.ref, 'IITI/FACREC/SRD/2026/JUNE/10');
+  assert.ok(srd.restricted);
+  assert.ok(srd.fields.includes('physics'), 'Physics among the listed departments');
+  assert.equal(t.find(/^Faculty Recruitment$/).deadline, '2026-11-26');
+  const r = await crawlFx('iit-i-research', { '': 'iit-i/research.html' });
+  assert.equal(r.find(/^Junior Research Fellow$/).deadline, '2026-12-27');
+  assert.ok(r.posts.every((p) => !/^Interview for/i.test(p.title)));
+  const p = await crawlFx('iit-i-projects', { '': 'iit-i/projects.html' });
+  const ta = p.find(/^Technical Assistant Position/);
+  assert.equal(ta.deadline, '2026-12-08');
+  assert.equal(cats(ta), 'other:medium');
+});
+
+test('IIT Mandi: teaching table, undated project adverts, PhD rows from the first tab only', async () => {
+  const t = await crawlFx('iit-mandi-teaching', { '': 'iit-mandi/teaching.html' });
+  const pdf = t.find(/Postdoctoral Fellow for the C3DAR/);
+  assert.equal(pdf.deadline, '2026-12-10');
+  assert.equal(pdf.posted, '2026-11-26');
+  assert.equal(cats(pdf), 'postdoc:medium');
+  assert.equal(cats(t.find(/Assistant Professor/)), 'faculty:medium');
+  const p = await crawlFx('iit-mandi-projects', { '': 'iit-mandi/projects.html' });
+  assert.equal(p.posts.length, 3);
+  assert.ok(p.posts.every((x) => x.deadline == null), 'no dates on the page: kept, flagged as no deadline');
+  const phd = await crawlFx('iit-mandi-phd', { '': 'iit-mandi/phd.html' });
+  assert.equal(phd.items.rowsSeen, 7, 'the second table repeats the first and is not read');
+  const v = phd.find(/Visvesvaraya/);
+  assert.equal(v.deadline, '2026-12-02');
+  assert.equal(cats(v), 'phd:high');
+});
+
+test('IIT Ropar: advertisements and PhD admissions (json-api), files by id', async () => {
+  const ads = await crawlFx('iit-ropar-ads', { '': 'iit-ropar/ads.json' });
+  const jrf = ads.find(/^Advertisement for the post of Junior Research Fellow in the CSIR/);
+  assert.equal(jrf.deadline, '2026-12-10');
+  assert.equal(jrf.posted, '2026-11-30');
+  assert.equal(jrf.url, 'https://www.iitrpr.ac.in/api/v2/files/download/237');
+  assert.ok(!ads.find(/Registrar/), 'administrative posts are excluded');
+  const phd = await crawlFx('iit-ropar-phd', { '': 'iit-ropar/admissions.json' });
+  assert.ok(phd.posts.every((p) => /ph\.?\s?d/i.test(p.title)), 'only type "phd" rows');
+  const phys = phd.find(/Department of Physics/);
+  assert.equal(phys.deadline, '2026-11-25');
+  assert.ok(phys.fields.includes('hep-th'), 'admissions: physics expands to its subfields');
+  assert.equal(phd.find(/CARDS/).url, 'https://www.iitrpr.ac.in/api/admission-file/CARDS%20BROCHURE.pdf');
+});
