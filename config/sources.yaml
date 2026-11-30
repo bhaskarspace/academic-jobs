@@ -262,6 +262,8 @@ sources:
     columns: { title: title, download: pdf, last date: deadline }
     skip: 'annexure|application form|proforma'
     categories: [postdoc]
+    # Between rounds the whole listing is commented out in the HTML (seen 26-30 Nov 2026).
+    emptyOk: true
 
   - id: iiser-bhopal-rnd
     name: IISER Bhopal
@@ -563,6 +565,8 @@ sources:
     columns: { section: subject, description: [title, link, pdf], deadline: deadline }
     # robots.txt disallows /storage/, where the adverts are: index the list text, link the PDF.
     pdfs: false
+    # Between adverts the table keeps its header and has no rows (seen 26-30 Nov 2026).
+    emptyOk: true
 
   - id: jncasr
     name: JNCASR Bengaluru

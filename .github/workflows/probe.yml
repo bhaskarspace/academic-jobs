@@ -18,13 +18,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm ci
       # Last good robots.txt copies, used when a host's robots.txt is unreachable (RFC 9309).
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: .probe-robots.json
           key: probe-robots-${{ github.run_id }}
@@ -36,7 +36,7 @@ jobs:
         run: |
           node tools/probe.mjs --label runner --json probe-runner.json --md probe-runner.md --allowed probe-allowed.txt --robots-cache .probe-robots.json ${ONLY:+--only "$ONLY"}
           if [ -n "$ARGS" ]; then node tools/probe.mjs --label runner-headers --json probe-runner-headers.json --md probe-runner-headers.md --robots-cache .probe-robots.json ${ONLY:+--only "$ONLY"} $ARGS; fi
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: always()
         with:
           path: .probe-robots.json
@@ -48,7 +48,7 @@ jobs:
               --connect-timeout 15 -m 40 -w '%{http_code} %{time_total}s ssl=%{ssl_verify_result}' "$u" || echo ERR)" "$u"
             sleep 1
           done < probe-allowed.txt | tee probe-runner-curl.tsv
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: probe-runner
           path: probe-runner*

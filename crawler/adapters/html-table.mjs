@@ -21,6 +21,7 @@ import { crawlListing, byLabel } from '../lib/listing.mjs';
 export function parseTable(html, source, baseUrl) {
   const $ = cheerio.load(html);
   const out = [];
+  let tables = 0;
   const skip = source.skip ? new RegExp(source.skip, 'i') : null;
   const pdfLink = source.pdfLinks ? new RegExp(source.pdfLinks, 'i') : null;
   const cellText = ($c, role) => {
@@ -37,6 +38,7 @@ export function parseTable(html, source, baseUrl) {
       return r == null ? [] : [].concat(r);
     });
     if (!roles.some((r) => r.includes('title'))) return; // not the postings table
+    tables++;
     const lead = source.rollingTables ? clean($t.prevAll('h1,h2,h3,h4,h5,h6,p,strong,div').first().text()) : '';
     const rolling = Boolean(source.rollingTables && new RegExp(source.rollingTables, 'i').test(lead));
     $t.find('tr').each((_, tr) => {
@@ -63,6 +65,11 @@ export function parseTable(html, source, baseUrl) {
       out.push(row);
     });
   });
+  // The postings table exists (possibly with no rows, or commented out as a whole, as IISER Bhopal
+  // does between rounds): an empty result is then the page's own state, not broken markup.
+  const listFound = tables > 0 || (!source._uncommented && html.includes('<!--')
+    && parseTable(html.replace(/<!--|-->/g, ''), { ...source, _uncommented: true }, baseUrl).listFound);
+  Object.defineProperty(out, 'listFound', { value: Boolean(listFound) });
   return out;
 }
 

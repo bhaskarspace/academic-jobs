@@ -92,11 +92,14 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
   const seen = new Set();
   let partial = false;
   let pagesRead = 0;
+  let listFound = false;
   for (let n = 1; n <= max; n++) {
     const url = n === 1 ? source.url : P.next.replace('{n}', String(n));
     const res = await http.get(url);
     pagesRead++;
-    const got = parsePage(res.body, source, res.url).filter((r) => r.title);
+    const parsed = parsePage(res.body, source, res.url);
+    listFound ||= Boolean(parsed.listFound);
+    const got = parsed.filter((r) => r.title);
     const fresh = got.filter((r) => { const k = `${r.ref ?? ''}\t${r.url ?? ''}\t${r.title}`; if (seen.has(k)) return false; seen.add(k); return true; });
     rows.push(...fresh);
     if (!P || !fresh.length) break; // past the last page (or the site repeats its last page)
@@ -177,6 +180,7 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
   Object.defineProperty(items, 'partial', { value: partial });
   Object.defineProperty(items, 'oldestPosted', { value: posted[0] ?? null });
   Object.defineProperty(items, 'rowsSeen', { value: rows.length }); // before filters: the markup still matched
+  Object.defineProperty(items, 'listFound', { value: listFound || rows.length > 0 }); // the list's markup is there, even if empty
   log(`${items.length} rows${rows.length !== kept.length ? ` (${rows.length - kept.length} filtered out)` : ''} from ${pagesRead} page${pagesRead > 1 ? 's' : ''}${partial ? ' (stopped: the last page read had no open advert)' : ''}, ${fetched} detail pages fetched${detailErrors ? `, ${detailErrors} detail errors` : ''}`);
   return items;
 }

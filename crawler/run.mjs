@@ -115,9 +115,10 @@ async function main() {
       const carried = carryForward(items, prevItems);
       if (carried.length) { items.push(...carried); log(`${carried.length} postings from unread pages carried forward`); }
       const curIds = items.map((it) => it.sourceId);
-      // Admissions pages can be empty between rounds: zero is not a breakage there, as long as the
-      // page still has its list markup (rows found, then filtered out as results or past rounds).
-      const emptyByDesign = s.emptyOk && items.length === 0 && items.rowsSeen > 0;
+      // Admissions pages can be empty between rounds, and some job tables between adverts: zero is
+      // not a breakage there, as long as the page still has its list markup (rows found and then
+      // filtered out, or the postings table present with no rows, or commented out as a whole).
+      const emptyByDesign = s.emptyOk && items.length === 0 && (items.rowsSeen > 0 || items.listFound);
       if (emptyByDesign) emptyOkRuns.add(s.id);
       const suspect = emptyByDesign ? null : suspectRun(items.length, prevItems.length || prevState.items || 0);
       if (suspect) {
