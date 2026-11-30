@@ -623,3 +623,397 @@ sources:
     institution: Physical Research Laboratory
     country: IN
     note: robots.txt itself returns 403, so there is no permission to read.
+
+  # ---- IITs (Phase 8, re-audited 2026-11-30; docs/AUDIT.md "IITs (Phase 8)") -------------------
+  # Per IIT: the recruitment page, the sponsored-research office's project positions, and PhD
+  # admissions. Lists that a page's JavaScript loads from a public JSON endpoint use `json-api`
+  # (same UA, robots and delays; no cookies). Archives of hundreds of closed adverts on one page are
+  # cut with maxExpiredDays / maxAgeDays.
+
+  - id: iit-kgp-sric
+    name: IIT Kharagpur
+    page: SRIC project positions
+    adapter: json-api
+    institution: Indian Institute of Technology Kharagpur
+    country: IN
+    # The SRIC jobs page (SricWeb/temporaryJobs.htm) fills its cards from this endpoint.
+    url: https://erp.iitkgp.ac.in/SricWeb/viewTemporaryJobDetails.htm
+    map:
+      title: designation
+      key: '{ref_no} {desg_code}'
+      ref: ref_no
+      url: 'https://erp.iitkgp.ac.in/SricWeb/tempJobExternalDetails.htm?ref_no={ref_no}'
+      deadline: adv_last_date
+      posted: ref_date
+      pi: coordinator_pi
+      subject: dept
+      body: "Project: {project_title}\nSponsor: {sponsor}\nEssential qualification: {essential_qualification}\nDesirable: {desiarable_criteria}\nTenure: {tenure}\nAge limit: {age_limit}\nWalk-in interview: {walking_interview_date}"
+
+  - id: iit-kgp-phd
+    name: IIT Kharagpur
+    page: PhD admissions (rolling)
+    adapter: html-page
+    institution: Indian Institute of Technology Kharagpur
+    country: IN
+    url: https://www.iitkgp.ac.in/rolling-phd-admission
+    title: IIT Kharagpur rolling PhD admission
+    text: .abt_cnt
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-kgp-faculty
+    name: IIT Kharagpur
+    page: Faculty and IPDF
+    adapter: link-out
+    url: https://www.iitkgp.ac.in/navpage/jobs
+    institution: Indian Institute of Technology Kharagpur
+    country: IN
+    note: The faculty and Institute Post-Doctoral lists (erp.iitkgp.ac.in/Jobs/auth/facapps.htm, pdfapps.htm) load from an endpoint that returns an empty list without a session cookie; the crawler never sends cookies.
+
+  - id: iit-b-faculty
+    name: IIT Bombay
+    page: Faculty (rolling)
+    adapter: html-list
+    institution: Indian Institute of Technology Bombay
+    country: IN
+    url: https://www.iitb.ac.in/career/apply
+    list:
+      item: '#quicktabs-tabpage-apply_tabs-0 li.list-group-item'
+      title: .views-field-title a
+      link: .views-field-title a
+    detail: { text: '.node__content .field--name-body' }
+    categories: [faculty]
+
+  - id: iit-b-ipdf
+    name: IIT Bombay
+    page: Institute Post-Doctoral Fellowship
+    adapter: html-page
+    institution: Indian Institute of Technology Bombay
+    country: IN
+    url: https://www.iitb.ac.in/career/apply/postdoc
+    title: Institute Post-Doctoral Fellowship (IPDF), IIT Bombay
+    text: '.node__content .field--name-body'
+    categories: [postdoc, fellowship]
+
+  - id: iit-b-research-scientist
+    name: IIT Bombay
+    page: Research Scientist
+    adapter: html-list
+    institution: Indian Institute of Technology Bombay
+    country: IN
+    url: https://www.iitb.ac.in/research-scientist
+    titlePrefix: 'Research Scientist positions: '
+    list:
+      item: '.node__content a[href*="/node/"], .node__content a[href*="/job-vacancy-ad/"]'
+      title: '@self'
+      link: '@self'
+    detail: { text: '.node__content .field--name-body' }
+
+  - id: iit-b-phd
+    name: IIT Bombay
+    page: PhD admissions
+    adapter: html-page
+    institution: Indian Institute of Technology Bombay
+    country: IN
+    url: https://acad.iitb.ac.in/admissions/research
+    title: IIT Bombay PhD admissions
+    text: 'article .field--name-body'
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-b-ircc
+    name: IIT Bombay
+    page: IRCC project positions
+    adapter: link-out
+    url: https://rnd.iitb.ac.in/jobs
+    institution: Indian Institute of Technology Bombay
+    country: IN
+    note: IRCC's current openings are on ep.iitb.ac.in/jobsearch, a SAP portal that answers the crawler with HTTP 500 "This browser is not supported"; it only serves browsers. rnd.iitb.ac.in/jobs itself lists result notices.
+
+  - id: iit-m-icsr
+    name: IIT Madras
+    page: IC&SR project positions
+    adapter: json-api
+    institution: Indian Institute of Technology Madras
+    country: IN
+    # icandsr.iitm.ac.in/careers/ (Angular) loads its list with this read-only POST query.
+    url: https://icandsr.iitm.ac.in/careers_api/getPublicAnnounceList
+    request: { method: POST, body: { page: 1, limit: 100 } }
+    rows: data
+    map:
+      title: '{positions}: {announce_title}'
+      key: announce_id
+      ref: announce_no
+      url: announce_file_url
+      pdf: announce_file_url
+      deadline: announce_enddate
+      posted: announce_startdate
+      pi: EmployeeName
+      subject: DepartmentName
+      body: "Qualification: {qualification_text}"
+
+  - id: iit-m-faculty
+    name: IIT Madras
+    page: Faculty (rolling)
+    adapter: html-page
+    institution: Indian Institute of Technology Madras
+    country: IN
+    url: https://facapp.iitm.ac.in/
+    title: IIT Madras faculty recruitment (rolling advertisement)
+    text: body
+    categories: [faculty]
+
+  - id: iit-m-phd
+    name: IIT Madras
+    page: PhD admissions
+    adapter: link-out
+    url: https://research.iitm.ac.in/
+    institution: Indian Institute of Technology Madras
+    country: IN
+    note: The research admissions portal is a JavaScript app with no public data endpoint; Phase 9 (JS-rendered sites).
+
+  - id: iit-k-faculty
+    name: IIT Kanpur
+    page: Faculty (current openings)
+    adapter: html-list
+    institution: Indian Institute of Technology Kanpur
+    country: IN
+    url: https://www.iitk.ac.in/faculty-recruitment
+    list:
+      item: '.iitk__inner-content li:has(> a[href*="/dofa/"])'
+      title: div
+      link: a
+    match: 'advertisement|advt|drive|recruitment'
+    exclude: cancellation
+    skipOld: true
+    detail: { text: '.item-page' }
+    categories: [faculty]
+
+  - id: iit-k-ipdf
+    name: IIT Kanpur
+    page: Institute Post-Doctoral Fellowship
+    adapter: html-page
+    institution: Indian Institute of Technology Kanpur
+    country: IN
+    url: https://www.iitk.ac.in/dofa/institute-postdoctoral-fellowship
+    title: Institute Post-Doctoral Fellowship (IPDF), IIT Kanpur
+    text: '.item-page'
+    categories: [postdoc, fellowship]
+
+  - id: iit-k-dord
+    name: IIT Kanpur
+    page: DoRD scientific and research staff
+    adapter: html-table
+    institution: Indian Institute of Technology Kanpur
+    country: IN
+    url: https://iitk.ac.in/dord/scientific-and-research-staff
+    table: table.vacan
+    # "Posting Date" before "Post": headers match by prefix, first key wins.
+    columns: { 'posting date': posted, post: title, department: subject, 'pi name': pi, 'last date': deadline, '#6': link }
+    # 722 rows back to April 2023 on one page.
+    maxExpiredDays: 60
+    detail: { text: 'body' }
+
+  - id: iit-k-phd
+    name: IIT Kanpur
+    page: PhD admissions
+    adapter: html-page
+    institution: Indian Institute of Technology Kanpur
+    country: IN
+    url: https://www.iitk.ac.in/doaa/pgadmission/index.php
+    title: IIT Kanpur PhD and MS (by Research) admissions
+    text: 'main, body'
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-d-faculty
+    name: IIT Delhi
+    page: Faculty and postdoctoral adverts
+    adapter: html-list
+    institution: Indian Institute of Technology Delhi
+    country: IN
+    url: https://home.iitd.ac.in/jobs-iitd/index.php
+    # Hidden sections, one per kind of post; each advert is a paragraph with its PDF buttons after it.
+    list:
+      item: 'div[id^=inline_content_] .inner > p'
+      title: '@self'
+      pdf: '@next'
+      group: { closest: 'div[id^=inline_content_]', title: h3, into: body }
+    match: 'advertisement|advt|fellowship|recruitment|drive'
+    exclude: 'director|result|shortlist|corrigendum|librarian|instructor|endowment'
+    titleDates: { posted: '\bdated\s+(\d{1,2}\.\d{1,2}\.\d{4})' }
+    skipOld: true
+
+  - id: iit-d-ird
+    name: IIT Delhi
+    page: IRD project positions
+    adapter: json-api
+    institution: Indian Institute of Technology Delhi
+    country: IN
+    # ird.iitd.ac.in/current-openings (React) loads this list; 630 rows back to January 2025. The
+    # post (JRF, RA, …) is named only in the PDF advert.
+    url: https://ird.iitd.ac.in/api/project-positions
+    map:
+      title: 'Project position: {ProjectTitle}'
+      key: id
+      ref: AdvtNo
+      url: 'https://ird.iitd.ac.in/api/{FilePath}'
+      pdf: 'https://ird.iitd.ac.in/api/{FilePath}'
+      deadline: LastDate
+      posted: created_at
+      pi: PIName
+      subject: DeptCentre
+      body: "Walk-in interview: {WalkIn}"
+    maxExpiredDays: 60
+
+  - id: iit-d-phd
+    name: IIT Delhi
+    page: PhD admissions
+    adapter: html-page
+    institution: Indian Institute of Technology Delhi
+    country: IN
+    url: https://academics.iitd.ac.in/pg-admissions/
+    title: IIT Delhi PhD and MSR admissions
+    text: '.elementor-widget-container'
+    textAll: true
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-g-faculty
+    name: IIT Guwahati
+    page: Faculty recruitment
+    adapter: html-list
+    institution: Indian Institute of Technology Guwahati
+    country: IN
+    url: https://iitg.ac.in/iitg_page_details?page=61/fac_rec
+    titlePrefix: 'Faculty positions: '
+    list:
+      item: '#one p:has(a[href$=".pdf"])'
+      title: '@self'
+      pdf: 'a[href$=".pdf"]'
+    categories: [faculty]
+
+  - id: iit-g-rnd
+    name: IIT Guwahati
+    page: R&D project positions
+    adapter: html-table
+    institution: Indian Institute of Technology Guwahati
+    country: IN
+    # The `ct` token is the hub's own link (www.iitg.ac.in/iitg_recruitment, "Project Positions of
+    # R&D"); it was the same on 30 Nov 2026 in two fetches hours apart.
+    url: https://www.iitg.ac.in/iitg_reqr?ct=RzNJNURKa005enFYa3RJWWtvM2cvQT09
+    table: table.display
+    columns: { 'project positions': [title, link, posted] }
+    titleSelector: a
+    maxAgeDays: 60
+    detail: { text: 'body' }
+
+  - id: iit-g-phd
+    name: IIT Guwahati
+    page: PhD admissions
+    adapter: html-page
+    institution: Indian Institute of Technology Guwahati
+    country: IN
+    url: https://iitg.ac.in/acad/admission/
+    title: IIT Guwahati PhD admissions
+    text: 'main#main'
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-r-faculty
+    name: IIT Roorkee
+    page: Faculty (active advertisements)
+    adapter: html-list
+    institution: Indian Institute of Technology Roorkee
+    country: IN
+    url: https://iitr.ac.in/Administration/DOFA-New/Faculty%20Recruitment/Latest%20Advertisements.html
+    list:
+      item: '.listItem .event-item'
+      title: '.info .sub-heading'
+      pdf: '@attr:onclick'
+    categories: [faculty]
+
+  - id: iit-r-projects
+    name: IIT Roorkee
+    page: Project positions
+    adapter: html-list
+    institution: Indian Institute of Technology Roorkee
+    country: IN
+    url: https://iitr.ac.in/Careers/Project%20Jobs.html
+    list:
+      item: .publicationListItem
+      title: .intro-text
+      pdf: a.ui.button
+    titleDates: { posted: 'advertisement dated ([A-Za-z]+ \d{1,2},? \d{4})' }
+    titleStrip: '^advertisement dated [^:]*:\s*(?:advertisement for the position\(s\) of\s*)?'
+    maxAgeDays: 90
+    maxExpiredDays: 60
+
+  - id: iit-r-phd
+    name: IIT Roorkee
+    page: PhD admissions
+    adapter: html-page
+    institution: Indian Institute of Technology Roorkee
+    country: IN
+    url: https://iitr.ac.in/Academics/Admission%20To%20Doctoral%20Programmes.html
+    title: IIT Roorkee PhD admissions
+    text: body
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-bhu-faculty
+    name: IIT BHU
+    page: Faculty recruitment
+    adapter: html-list
+    institution: Indian Institute of Technology (BHU) Varanasi
+    country: IN
+    url: https://iitbhu.ac.in/dean/dofa/recruitment
+    # Advert buttons (<button data-pdf>) under group headings: Rolling, Conventional, Special Drive.
+    # Titles read "Rolling faculty advertisement 01/2026", "Special Drive faculty advertisement …".
+    list:
+      item: '.course-group button.sub-btn'
+      title: '@self'
+      pdf: '@attr:data-pdf'
+      group: { closest: .course-group, title: .group-title, into: title, join: ' faculty advertisement ' }
+    exclude: corrigendum
+    skipOld: true
+    categories: [faculty]
+
+  - id: iit-bhu-positions
+    name: IIT BHU
+    page: Project positions
+    adapter: html-table
+    institution: Indian Institute of Technology (BHU) Varanasi
+    country: IN
+    url: https://iitbhu.ac.in/positions
+    columns: { 'name of the post': [title, pdf], 'project titled': body, uploaded: posted, closing: [deadline, body] }
+    # 695 rows back to 2022 on one page. Rows before late 2025 give a yearless "Nov, 21 Thursday";
+    # skipOld then reads the year folder of their PDF link.
+    skipOld: true
+    maxAgeDays: 120
+    maxExpiredDays: 60
+
+  - id: iit-bhu-phd
+    name: IIT BHU
+    page: PhD admissions
+    adapter: html-page
+    institution: Indian Institute of Technology (BHU) Varanasi
+    country: IN
+    url: https://iitbhu.ac.in/dean/doaa/admission/pg
+    title: IIT BHU PhD admissions
+    text: .doaapg-wrapper
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]

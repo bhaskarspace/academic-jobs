@@ -64,4 +64,4 @@ rules:
   - { pattern: '\breader[- ]?F\b|\bfellow[- ]?[EFG]\b|scientific officer', category: faculty }
   # IITs' Institute Post-Doctoral Fellow (IPDF) is a fellowship scheme as well as a postdoc.
   - { pattern: 'fellowship|ramanujan|inspire[- ]faculty|marie (sk[lł]odowska-)?curie|\bMSCA\b|humboldt|\bN-?PDF\b|national post[- ]?doctoral fellow|institute post[- ]?doc(?:toral)?\s+fellows?\b|\bI-?PDF\b', category: fellowship }
-  - { pattern: 'project (assistant|associate|scientist|engineer|manager)|technical|administrative|executive|officer|engineer|apprentice|consultant|clerk|driver|nurse|attendant', category: other }
+  - { pattern: 'project (assistant|associate|scientist|engineer|manager)|technical|administrative|executive|officer|engineer|apprentice|consultant|clerk|driver|nurse|attendant|office assistant|accounts|multi[- ]tasking', category: other }

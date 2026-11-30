@@ -6,11 +6,15 @@
 //            a page has no open advert (deadline today or later, or no deadline but posted in
 //            the last OPEN_WITHOUT_DEADLINE_DAYS days), or no rows, or `max`.
 //   match / exclude:  regexes (case-insensitive) a row title must / must not match.
-//   skipOld: true     drop rows whose title names only past years ("… January 2024").
+//   skipOld: true     drop rows whose title names only past years ("… January 2024"); for an undated
+//                     row with no year in its title, the year folder in its link counts.
 //   maxAgeDays: N     drop rows with no deadline posted more than N days ago (a page that keeps
 //                     years of undated adverts, as SINP does).
+//   maxExpiredDays: N drop rows whose deadline passed more than N days ago (archives of hundreds of
+//                     closed adverts on one page: IIT Kanpur DoRD, IIT BHU, IIT Delhi IRD).
 //   detail:  { text?, rows?, rowMap?, pdf? }   fetched once per new, unexpired row.
 //   pdfs: false       link to PDFs but never fetch them (robots.txt disallows the PDF folder).
+//   request: { method, body, encoding }   options for the list request (json-api endpoints).
 // A row is { title, url?, ref?, deadline?, posted?, body?, subject?, pi?, pdfUrls? }.
 import * as cheerio from 'cheerio';
 import { clean, canonicalUrl } from './text.mjs';
@@ -68,10 +72,15 @@ export function parseDetail(html, source, baseUrl) {
 
 function keepRow(row, source, year, today) {
   if (source.maxAgeDays && !row.deadline && row.posted && row.posted < addDays(today, -source.maxAgeDays)) return false;
+  if (source.maxExpiredDays != null && row.deadline && row.deadline < addDays(today, -source.maxExpiredDays)) return false;
   if (source.match && !new RegExp(source.match, 'i').test(row.title)) return false;
   if (source.exclude && new RegExp(source.exclude, 'i').test(row.title)) return false;
   if (source.skipOld) {
-    const years = (row.title.match(/\b20\d\d\b/g) ?? []).map(Number);
+    let years = (row.title.match(/\b20\d\d\b/g) ?? []).map(Number);
+    // No year in the title and no date at all: the year folder in its link ("/2024/project/…", IIT BHU).
+    if (!years.length && !row.deadline && !row.posted) {
+      years = [row.url, ...(row.pdfUrls ?? [])].flatMap((u) => [...String(u ?? '').matchAll(/\/(20\d\d)\//g)].map((m) => Number(m[1])));
+    }
     if (years.length && Math.max(...years) < year) return false;
   }
   return true;
@@ -95,7 +104,8 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
   let listFound = false;
   for (let n = 1; n <= max; n++) {
     const url = n === 1 ? source.url : P.next.replace('{n}', String(n));
-    const res = await http.get(url);
+    // `request:` (json-api): a POST body or a charset override for the list endpoint.
+    const res = await http.get(url, source.request ?? {});
     pagesRead++;
     const parsed = parsePage(res.body, source, res.url);
     listFound ||= Boolean(parsed.listFound);
@@ -155,7 +165,8 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
     const pdfUrls = [...new Set([...(row.pdfUrls ?? []), ...(detail.pdfUrls ?? [])])];
     items.push({
       source: source.id,
-      sourceId: `${source.id}:${row.ref || url}`,
+      // `key` (json-api): a row id when one advert number covers several posts (IIT Kharagpur SRIC).
+      sourceId: `${source.id}:${row.key || row.ref || url}`,
       url,
       aliases: ownUrl ? [canonicalUrl(url)] : [],
       title: row.title,          // English part is extracted in normalize

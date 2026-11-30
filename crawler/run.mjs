@@ -34,6 +34,7 @@ const ADAPTERS = {
   'html-page': () => import('./adapters/html-page.mjs'),
   'html-table': () => import('./adapters/html-table.mjs'),
   rss: () => import('./adapters/rss.mjs'),
+  'json-api': () => import('./adapters/json-api.mjs'),
 };
 
 const argv = process.argv.slice(2);

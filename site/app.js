@@ -126,6 +126,16 @@ function marked(text, terms) {
   return highlight(text, terms, engine.variants).map((s) => (s.hit ? el('mark', {}, s.text) : s.text));
 }
 
+// A special recruitment drive: only the categories it names may apply. `rs` is the confidence
+// (m: title or list text, l: PDF only, shown with "?"), plus 'f' for a drive for foreign nationals.
+function restrictedBadge(rs) {
+  const guess = rs.startsWith('l');
+  const foreign = rs.endsWith('f');
+  const who = foreign ? 'Foreign nationals only' : 'Reserved categories only';
+  const why = foreign ? 'A special recruitment drive for foreign nationals' : 'A special recruitment drive: only candidates from the reserved categories it names (SC/ST/OBC/EWS/PwBD) may apply';
+  return el('span', { class: 'badge restricted', title: `${why}${guess ? ' (read from the PDF advert, so uncertain)' : ''}` }, `${who}${guess ? '?' : ''}`);
+}
+
 function deadlineLine(d) {
   if (d.g && d.ol) {
     return [deadlineLine({ ...d, g: undefined, ol: undefined }), ' ', el('span', { class: 'dl none', title: 'The institute no longer lists this advert; its deadline has not passed, so it may still be open' }, `· no longer on the list page (since ${fmtDate(d.g)})`)];
@@ -224,7 +234,7 @@ function card({ doc: d, matched }) {
     place ? el('p', { class: 'where' }, place) : null,
     d.at ? el('p', { class: 'also', title: 'The same advert under another title on another board' }, 'Also listed as ', d.at.map((t, i) => [i ? '; ' : '', '“', marked(t, terms), '”'])) : null,
     el('p', { class: 'line' }, deadlineLine(d), ...cats, ...approaches,
-      d.rs ? el('span', { class: 'badge restricted', title: `A special recruitment drive: only candidates from the reserved categories it names may apply${d.rs === 'l' ? ' (read from the PDF advert, so uncertain)' : ''}` }, `Reserved categories only${d.rs === 'l' ? '?' : ''}`) : null,
+      d.rs ? restrictedBadge(d.rs) : null,
       isNew ? el('span', { class: 'badge new', title: 'First seen since your last visit' }, 'New') : null),
     d.sn ? el('p', { class: 'snippet' }, marked(d.sn, terms)) : null,
     factsLine(d, terms),

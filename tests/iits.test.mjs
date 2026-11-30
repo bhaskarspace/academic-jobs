@@ -12,12 +12,13 @@ import * as htmlList from '../crawler/adapters/html-list.mjs';
 import * as htmlTable from '../crawler/adapters/html-table.mjs';
 import * as htmlPage from '../crawler/adapters/html-page.mjs';
 import * as rss from '../crawler/adapters/rss.mjs';
+import * as jsonApi from '../crawler/adapters/json-api.mjs';
 
 const cfg = await loadConfig();
 const cat = makeCategorizer(cfg.categories);
 const fieldsOf = makeFieldTagger(cfg.fields);
 const simple = (r) => r.map((c) => `${c.category}:${c.confidence}`);
-const ADAPTER = { 'html-list': htmlList, 'html-table': htmlTable, 'html-page': htmlPage, rss };
+const ADAPTER = { 'html-list': htmlList, 'html-table': htmlTable, 'html-page': htmlPage, rss, 'json-api': jsonApi };
 const src = (id) => cfg.sources.find((s) => s.id === id);
 const fx = (p) => readFile(new URL(`./fixtures/${p}`, import.meta.url), 'utf8');
 const today = '2026-11-30';
@@ -177,4 +178,173 @@ test('display: a soft AJO deadline hides after listed-until; a closed advert is 
   assert.equal(isExpired({ roll: 1, rv: '2026-10-01', un: '2026-12-01' }, '2026-11-30'), false);
   assert.equal(isExpired({ roll: 1, rv: '2026-10-01', un: '2026-12-01' }, '2026-12-02'), true);
   assert.equal(isExpired({ roll: 1, cl: 'm' }, '2026-11-30'), true);
+});
+
+// ---- json-api adapter -----------------------------------------------------------------------
+
+test('json-api: paths, templates over arrays, ISO timestamps read in IST', () => {
+  const row = { a: { b: 'x' }, jobs: [{ job_name: 'Physics' }, { job_name: 'Chemistry' }], files: [{ id: 7 }, { id: 9 }] };
+  assert.deepEqual(jsonApi.valuesAt(row, 'jobs[].job_name'), ['Physics', 'Chemistry']);
+  assert.equal(jsonApi.render(row, '{a.b} in {jobs[].job_name}'), 'x in Physics, Chemistry');
+  assert.deepEqual(jsonApi.renderEach(row, 'https://h/f/{files[].id}'), ['https://h/f/7', 'https://h/f/9']);
+  assert.deepEqual(jsonApi.renderEach(row, 'https://h/{missing}'), [], 'a template with a missing field gives no URL');
+  assert.equal(jsonApi.apiDate('2026-11-30T20:00:00.000Z'), '2026-12-01', '20:00 UTC is the next day in IST');
+  assert.equal(jsonApi.apiDate('2026-12-14T00:00:00.000Z'), '2026-12-14');
+  assert.equal(jsonApi.apiDate('27-Nov-2026'), '2026-11-27');
+  const rows = jsonApi.parseRows(JSON.stringify({ data: [{ t: 'JRF', d: '' }, { t: '' }] }), { id: 'x', rows: 'data', map: { title: 't', rolling: 'd' } }, 'https://h/');
+  assert.equal(rows.length, 1, 'a row without a title is skipped');
+  assert.equal(rows[0].rolling, true, 'an empty closing-date field makes the row rolling');
+  assert.equal(rows.listFound, true);
+  assert.throws(() => jsonApi.parseRows('{"x":1}', { id: 'x', rows: 'data', map: { title: 't' } }, 'https://h/'), /no array/);
+});
+
+// ---- IITs: one test per institute (fixtures trimmed from pages fetched 2026-11-30) -------------
+
+test('IIT Kharagpur: SRIC project positions (json-api) and the rolling PhD admission', async () => {
+  const sric = await crawlFx('iit-kgp-sric', { '': 'iit-kgp/sric.json' });
+  assert.equal(sric.posts.length, 5);
+  assert.equal(new Set(sric.items.map((i) => i.sourceId)).size, 5, 'one advert number can cover several posts: the key keeps them apart');
+  const jrf = sric.find(/^Junior Research Fellow/);
+  assert.equal(jrf.deadline, '2026-11-30');
+  assert.equal(jrf.posted, '2026-10-01');
+  assert.equal(cats(jrf), 'phd:medium');
+  assert.match(jrf.url, /tempJobExternalDetails\.htm\?ref_no=IIT\/SRIC\/R\/SRT\/2026\/110$/);
+  assert.equal(cats(sric.find(/^Office Assistant/)), 'other:medium', 'an office assistant is not faculty');
+  const [phd] = (await crawlFx('iit-kgp-phd', { '': 'iit-kgp/phd.html' })).posts;
+  assert.equal(phd.rolling, true);
+  assert.equal(cats(phd), 'phd:high');
+  assert.ok(phd.fields.includes('hep-th'));
+});
+
+test('IIT Bombay: rolling faculty and foreign-faculty adverts, IPDF, research scientist, PhD', async () => {
+  const fac = await crawlFx('iit-b-faculty', {
+    '': 'iit-b/apply.html',
+    'https://www.iitb.ac.in/job-vacancy-ad/rolling-advertisement-no-l-1025-26': 'iit-b/rolling.html',
+    'https://www.iitb.ac.in/job-vacancy-ad/advertisement-foreign-faculty-and-foreign-post-doctoral-fellows': 'iit-b/foreign.html',
+  });
+  const roll = fac.find(/^Rolling Advertisement No\. L-10/);
+  assert.equal(roll.rolling, true);
+  assert.equal(roll.deadline, null);
+  assert.equal(cats(roll), 'faculty:high');
+  assert.ok(roll.fields.includes('physics') && roll.fields.includes('hep-th'), 'departments listed far down the advert still count');
+  assert.equal(roll.restricted, null);
+  const foreign = fac.find(/Foreign Faculty/);
+  assert.equal(foreign.restricted?.to, 'foreign', 'a drive for foreign nationals, not for reserved categories');
+  const [ipdf] = (await crawlFx('iit-b-ipdf', { '': 'iit-b/postdoc.html' })).posts;
+  assert.equal(cats(ipdf), 'postdoc:high,fellowship:high');
+  const rs = await crawlFx('iit-b-research-scientist', { '': 'iit-b/research-scientist.html', 'https://www.iitb.ac.in/node/6816': 'iit-b/node-6816.html' });
+  assert.equal(rs.posts.length, 1);
+  assert.equal(rs.posts[0].title, 'Research Scientist positions: Advertisement No. M-3/26-27');
+  assert.equal(cats(rs.posts[0]), 'postdoc:medium', 'a research scientist post that asks for a PhD');
+  const [phd] = (await crawlFx('iit-b-phd', { '': 'iit-b/phd.html' })).posts;
+  assert.equal(cats(phd), 'phd:high');
+  assert.equal(phd.rolling, false);
+});
+
+test('IIT Madras: IC&SR list by POST, and the faculty page saying applications are closed', async () => {
+  const icsr = await crawlFx('iit-m-icsr', { '': 'iit-m/icsr.json' });
+  assert.deepEqual(icsr.calls, ['POST https://icandsr.iitm.ac.in/careers_api/getPublicAnnounceList']);
+  assert.equal(icsr.posts.length, 3);
+  const srf = icsr.find(/^Senior Research Fellow/);
+  assert.equal(srf.deadline, '2026-12-17');
+  assert.equal(srf.posted, '2026-11-27');
+  assert.equal(srf.ref, 'Advt.244/2026');
+  assert.equal(cats(srf), 'phd:medium');
+  assert.equal(srf.pdfUrls.length, 1);
+  const [fac] = (await crawlFx('iit-m-faculty', { '': 'iit-m/facapp.html' })).posts;
+  assert.ok(fac.closed, 'online application is closed');
+  assert.equal(cats(fac), 'faculty:high');
+});
+
+test('IIT Kanpur: current faculty advert only, IPDF, DoRD archive cut by date, PhD deadline', async () => {
+  const fac = await crawlFx('iit-k-faculty', { '': 'iit-k/faculty.html', 'https://iitk.ac.in/dofa/rolling-2026-001-advertisement-domain-specific': 'iit-k/rolling-2026-001.html' });
+  assert.deepEqual(fac.posts.map((p) => p.title), ['Rolling Advertisement (domain specific) - 2026'], 'past years and prose are dropped');
+  const [roll] = fac.posts;
+  assert.equal(roll.rolling, true, '"Rolling 2026-001 Advertisement"');
+  assert.ok(roll.fields.includes('physics'));
+  assert.equal(roll.restricted, null, 'the reservation-certificate clause is not a special drive');
+  const [ipdf] = (await crawlFx('iit-k-ipdf', { '': 'iit-k/ipdf.html' })).posts;
+  assert.equal(cats(ipdf), 'postdoc:high,fellowship:high');
+  const dord = await crawlFx('iit-k-dord', { '': 'iit-k/dord.html' });
+  assert.equal(dord.items.rowsSeen, 7);
+  assert.equal(dord.posts.length, 5, 'two rows from 2023 are past maxExpiredDays');
+  const speo = dord.find(/^Senior Project Executive Officer$/);
+  assert.equal(speo.deadline, '2026-12-10');
+  assert.equal(speo.posted, '2026-11-27', '"Posting Date" is not read as the "Post" column');
+  assert.equal(speo.facts.pi?.value, 'Dr. Manindra Agrawal');
+  const [phd] = (await crawlFx('iit-k-phd', { '': 'iit-k/phd.html' })).posts;
+  assert.equal(phd.deadline, '2026-12-13');
+});
+
+test('IIT Delhi: faculty sections with PDFs after each advert, IRD (json-api), PhD', async () => {
+  const fac = await crawlFx('iit-d-faculty', { '': 'iit-d/jobs.html' });
+  const ap2 = fac.find(/IITD\/2026\/AP-2/);
+  assert.equal(ap2.rolling, true);
+  assert.equal(ap2.posted, '2026-11-17');
+  assert.equal(cats(ap2), 'faculty:medium');
+  assert.match(ap2.pdfUrls[0], /^https:\/\/home\.iitd\.ac\.in\/jobs-iitd\/uploads\/Rollling%20Advt\..*AP-2/);
+  assert.ok(fac.find(/Special Drive advertisement/).restricted);
+  assert.equal(cats(fac.find(/Institute Post Doctoral Fellow$/)), 'postdoc:medium,fellowship:medium');
+  assert.ok(!fac.find(/Director/), 'director adverts are excluded');
+  const ird = await crawlFx('iit-d-ird', { '': 'iit-d/ird.json' });
+  assert.equal(ird.items.rowsSeen, 6);
+  assert.equal(ird.posts.length, 4, 'the 2025 rows are past maxExpiredDays');
+  const p = ird.posts.find((x) => x.ref === 'IITD-IRD-327-2026');
+  assert.equal(p.deadline, '2026-12-07');
+  assert.match(p.pdfUrls[0], /^https:\/\/ird\.iitd\.ac\.in\/api\//);
+  const [phd] = (await crawlFx('iit-d-phd', { '': 'iit-d/phd.html' })).posts;
+  assert.equal(phd.deadline, '2026-10-29');
+});
+
+test('IIT Guwahati: faculty advert with its last date, R&D project positions, PhD', async () => {
+  const [fac] = (await crawlFx('iit-g-faculty', { '': 'iit-g/faculty.html' })).posts;
+  assert.match(fac.title, /^Faculty positions: Advertisement No\. IITG\/2026\/FA-ADVT\/01/);
+  assert.equal(fac.deadline, '2026-08-31');
+  assert.equal(cats(fac), 'faculty:high');
+  const rnd = await crawlFx('iit-g-rnd', { '': 'iit-g/rnd.html' });
+  assert.equal(rnd.items.rowsSeen, 6);
+  assert.equal(rnd.posts.length, 4, 'undated rows older than maxAgeDays are dropped');
+  assert.equal(rnd.find(/Chemical Engineering/).posted, '2026-11-30');
+  const [phd] = (await crawlFx('iit-g-phd', { '': 'iit-g/phd.html' })).posts;
+  assert.equal(cats(phd), 'phd:high');
+});
+
+test('IIT Roorkee: active faculty adverts (onclick links), project jobs, PhD with two rounds', async () => {
+  const fac = await crawlFx('iit-r-faculty', { '': 'iit-r/faculty.html' });
+  const special = fac.find(/^SPECIAL ADVERTISEMENT/);
+  assert.equal(special.restricted?.to, 'reserved');
+  assert.match(special.pdfUrls[0], /^https:\/\/iitr\.ac\.in\/Careers\/static\/Faculty_Positions\/2026\/Special_Recruitment/);
+  assert.equal(fac.find(/^Rolling Advertisement$/).rolling, true);
+  assert.equal(fac.find(/Foreign Nationals/).restricted?.to, 'foreign');
+  const proj = await crawlFx('iit-r-projects', { '': 'iit-r/projects.html' });
+  const jrf = proj.find(/^Junior Research Fellow \(JRF\) in CSST/);
+  assert.equal(jrf.posted, '2026-11-25', 'from "Advertisement dated November 25, 2026:"');
+  assert.equal(jrf.deadline, '2026-12-25');
+  assert.equal(cats(jrf), 'phd:medium');
+  assert.equal(proj.find(/^Project Fellow/).deadline, '2026-12-10', '"Date and time for interview" is a walk-in date');
+  const [phd] = (await crawlFx('iit-r-phd', { '': 'iit-r/phd.html' })).posts;
+  assert.equal(phd.deadline, '2026-10-20', 'the newest round, not the old round\'s extension notice');
+});
+
+test('IIT BHU: grouped faculty advert buttons, project positions with yearless dates, PhD', async () => {
+  const fac = await crawlFx('iit-bhu-faculty', { '': 'iit-bhu/faculty.html' });
+  assert.deepEqual(fac.posts.map((p) => p.title).sort(), ['Conventional faculty advertisement 01/2026', 'Rolling faculty advertisement 01/2026', 'Special Drive faculty advertisement 01/2026']);
+  assert.equal(fac.find(/^Rolling/).rolling, true);
+  assert.ok(fac.find(/^Special Drive/).restricted);
+  assert.match(fac.find(/^Conventional/).pdfUrls[0], /^https:\/\/iitbhu\.ac\.in\/contents\/institute\/2026\/alerts\//);
+  const pos = await crawlFx('iit-bhu-positions', { '': 'iit-bhu/positions.html' });
+  const jrf = pos.find(/^Junior Research Fellow in Civil Engineering$/);
+  assert.equal(jrf.deadline, '2026-12-16');
+  assert.equal(jrf.posted, '2026-11-25');
+  assert.equal(pos.find(/^Project Research Scientist-1/).deadline, '2026-12-18', '"within 21 days" of 27/11/2026');
+  assert.ok(pos.items.every((i) => !/\/202[2-5]\//.test(i.url)), 'rows from past years (by their PDF folder) are dropped');
+  const [phd] = (await crawlFx('iit-bhu-phd', { '': 'iit-bhu/phd.html' })).posts;
+  assert.equal(cats(phd), 'phd:high');
+});
+
+test('html-table: a yearless date takes the year folder of the row\'s link', () => {
+  const html = '<table><tr><th>Name of the Post</th><th>Uploaded Date</th><th>Closing Date</th></tr><tr><td><a href="/c/2024/project/a.pdf">JRF</a></td><td>Nov, 21<br>Thursday</td><td>apply within 21 days of the advertisement.</td></tr></table>';
+  const [row] = htmlTable.parseTable(html, { id: 'x', columns: { name: [ 'title', 'pdf' ], uploaded: 'posted', closing: 'body' } }, 'https://h/');
+  assert.equal(row.posted, '2024-11-21');
+  assert.equal(row._yearless, undefined);
 });

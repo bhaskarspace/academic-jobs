@@ -1,0 +1,55 @@
+{
+ "status": true,
+ "message": "success",
+ "data": [
+  {
+   "announce_id": 1531,
+   "announce_no": "Advt.245/2026",
+   "announce_title": "Announcement for the Contractual Position of Junior Research Fellow",
+   "announce_startdate": "27-Nov-2026",
+   "announce_enddate": "17-Dec-2026",
+   "exp_required": "0",
+   "no_of_vacancy": 1,
+   "DepartmentName": "Ocean Engineering",
+   "EmployeeName": "Bithin Ghorai",
+   "announce_file_path": "announcement_1531.pdf",
+   "announce_file_url": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1MzEucGRm",
+   "qualification_text": "B.E, B.Tech, M.E, M.Sc, M.Tech",
+   "positions": "Junior Research Fellow"
+  },
+  {
+   "announce_id": 1530,
+   "announce_no": "Advt.244/2026",
+   "announce_title": "Announcement for the Contractual Position of Senior Research Fellow",
+   "announce_startdate": "27-Nov-2026",
+   "announce_enddate": "17-Dec-2026",
+   "exp_required": "2",
+   "no_of_vacancy": 1,
+   "DepartmentName": "Civil Engineering",
+   "EmployeeName": "Phanisri Pradeep Pratapa",
+   "announce_file_path": "announcement_1530.pdf",
+   "announce_file_url": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1MzAucGRm",
+   "qualification_text": "B.E, B.Tech, M.E, M.Tech, Ph.D",
+   "positions": "Senior Research Fellow"
+  },
+  {
+   "announce_id": 1529,
+   "announce_no": "Advt.243/2026",
+   "announce_title": "Announcement for the Contractual Position of Junior Research Fellow",
+   "announce_startdate": "27-Nov-2026",
+   "announce_enddate": "17-Dec-2026",
+   "exp_required": "0",
+   "no_of_vacancy": 1,
+   "DepartmentName": "Civil Engineering",
+   "EmployeeName": "Phanisri Pradeep Pratapa",
+   "announce_file_path": "announcement_1529.pdf",
+   "announce_file_url": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1MjkucGRm",
+   "qualification_text": "B.E, B.Tech",
+   "positions": "Junior Research Fellow"
+  }
+ ],
+ "total": 6,
+ "page": 1,
+ "page_size": 10,
+ "total_pages": 1
+}

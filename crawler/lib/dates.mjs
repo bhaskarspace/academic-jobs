@@ -59,7 +59,7 @@ const CUES = [
   { kind: 'deadline', re: /(?:applications?|forms?)\s+(?:should|must|may)\s+(?:be\s+)?(?:reach|submitted|sent|received)[^.]{0,80}?\bon\s+or\s+before/gi },
   { kind: 'deadline', re: /\b(?:last\s+date|deadline|closing\s+date|apply\s+(?:by|before)|due\s+(?:by|date)|on\s+or\s+before)\b/gi },
   { kind: 'walk-in', re: /\bwalk[- ]?in[- ]?(?:interviews?|test|selection)?\s*(?:will\s+be\s+held\s+)?(?:on|dated?|:)?/gi },
-  { kind: 'walk-in', re: /\bdate\s+(?:and|&)\s+time\s+of\s+(?:the\s+)?(?:walk[- ]?in|interview)/gi },
+  { kind: 'walk-in', re: /\bdate\s+(?:and|&)\s+time\s+(?:of|for)\s+(?:the\s+)?(?:walk[- ]?in|interview)(?:[- ]interview)?\s*:?/gi },
 ];
 const CUE_WINDOW = 120;
 // "within 21 days of (the date of) publication / from the date of this advertisement"
@@ -73,10 +73,11 @@ const addDays = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400
  *   kind 'walk-in'  (the interview date is the deadline)   confidence medium
  *   kind 'relative' (within N days of publication; computed from `posted`)  confidence low
  * When several cues match, the strongest kind wins, then the nearest date; among walk-in dates
- * the latest (an advert may list interviews on several days).
+ * the latest (an advert may list interviews on several days). `latest: true` (admissions pages)
+ * takes the newest date any deadline cue names.
  * @returns {{date, kind, confidence, cue} | null}
  */
-export function extractDeadlineInfo(text, { posted = null } = {}) {
+export function extractDeadlineInfo(text, { posted = null, latest = false } = {}) {
   if (!text) return null;
   const dates = findDates(text);
   for (const [rank, { kind, re }] of CUES.entries()) {
@@ -90,6 +91,16 @@ export function extractDeadlineInfo(text, { posted = null } = {}) {
       for (const d of kind === 'walk-in' ? near : near.slice(0, 1)) found.push({ date: d.date, dist: d.index - end, cue: m[0].trim().replace(/\s+/g, ' ') });
     }
     if (!found.length) continue;
+    // A PhD admissions page lists several rounds (each with its last date, and old extension
+    // notices): the newest deadline any cue names is the current round's.
+    if (latest && kind === 'deadline') {
+      const all = CUES.filter((c) => c.kind === 'deadline').flatMap(({ re: r }) => {
+        r.lastIndex = 0; const out = []; let mm;
+        while ((mm = r.exec(text))) { const e = mm.index + mm[0].length; const d = dates.find((x) => x.index >= e - 1 && x.index - e < CUE_WINDOW); if (d) out.push({ date: d.date, cue: mm[0].trim().replace(/\s+/g, ' ') }); }
+        return out;
+      }).sort((a, b) => b.date.localeCompare(a.date));
+      return { date: all[0].date, kind, confidence: 'medium', cue: all[0].cue, rank };
+    }
     const pick = kind === 'walk-in'
       ? found.sort((a, b) => b.date.localeCompare(a.date))[0]
       : found.sort((a, b) => a.dist - b.dist)[0];
@@ -114,6 +125,7 @@ const ROLLING = [
   /\ball\s+(?:the\s+)?year\s+round\b/i,
   /\bon\s+a\s+rolling\s+basis\b/i,
   /\brolling\s+(?:call|admissions?|applications?|deadline|advertisements?|advt\.?)\b/i,
+  /\brolling\s+(?:[\w/-]+\s+){1,2}?(?:advertisement|advt\.?)\b/i,   // "Rolling 2026-001 Advertisement"
   /\bno\s+(?:fixed\s+)?(?:last\s+date|deadline)\b/i,
   // IIT faculty adverts: "This is a rolling advertisement … processed periodically / in two cycles".
   /\b(?:applications?|they)\s+(?:will|shall)\s+be\s+processed\s+(?:periodically|in\s+(?:two|three|four|\d)\s+cycles)\b/i,

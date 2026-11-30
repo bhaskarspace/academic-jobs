@@ -2,7 +2,7 @@
 // to the same stable ID.
 import { snippet, clean, englishText, englishTitle } from './text.mjs';
 import { extractDeadlineInfo, rollingCue, reviewStart, closedCue } from './dates.mjs';
-import { restrictedCue } from './eligibility.mjs';
+import { restrictedCue, restrictedTo } from './eligibility.mjs';
 import { advertFacts, postDescription } from './advert.mjs';
 import { dropGarbled } from './garble.mjs';
 
@@ -39,7 +39,7 @@ function deadlineOf(raw, title, body, pdfText) {
   }
   for (const [from, text] of [['page', `${title}\n${body}`], ['pdf', pdfText]]) {
     if (!text) continue;
-    const d = extractDeadlineInfo(text, { posted: raw.posted ?? null });
+    const d = extractDeadlineInfo(text, { posted: raw.posted ?? null, latest: Boolean(raw.admissions) });
     // A stated last date wins over a rolling phrase, except when that date only starts the review
     // of a call that runs until filled ("review will begin on …", "priority deadline").
     const rs = reviewStart(text);
@@ -70,11 +70,18 @@ export function normalize(raw, { categorize, fieldsOf, sourceName, gone = null, 
   const pdfText = board ? '' : String(raw.pdfText ?? '');
   const titleRaw = raw.titleOriginal ?? raw.title ?? '';
   const pdfDesc = pdfText ? postDescription(pdfText) : '';
+  const dl = deadlineOf(raw, titleRaw, body, pdfText);
+  const categories = categorize({ scheme: raw.scheme, values: raw.values, fixed: raw.fixedCategories, title: raw.title ?? '', body: pdfText ? `${body}\n${pdfDesc}` : body,
+    institution: [raw.institution, raw.institutionAlt].filter(Boolean).join('; ') });
+  // An institute-wide rolling faculty advert names its departments further down than the usual
+  // window ("in the departments of Aerospace Engineering, …, Physics, …"): read all of it.
+  const generalFaculty = !board && Boolean(dl?.rolling) && categories.some((c) => c.category === 'faculty');
   // Institute names and blurbs ("Science Education and Research", "Ministry of Education") are not
   // the post's field.
-  const subjectText = raw.subject ?? (board ? '' : `${raw.title ?? ''}\n${body.slice(0, 600)}\n${pdfDesc.slice(0, 1500)}`
+  const subjectText = raw.subject ?? (board ? '' : (generalFaculty
+    ? `${raw.title ?? ''}\n${body.slice(0, 8000)}\n${pdfDesc.slice(0, 8000)}`
+    : `${raw.title ?? ''}\n${body.slice(0, 600)}\n${pdfDesc.slice(0, 1500)}`)
     .replace(/science\s+education(?:\s+and\s+research)?|ministry\s+of\s+education|education\s+(?:and|&)\s+research/gi, ' '));
-  const dl = deadlineOf(raw, titleRaw, body, pdfText);
   // An advert that says it no longer takes applications is closed, rolling or not. Institute pages
   // only (a board removes a closed advert from its feed).
   const closed = board ? null
@@ -85,16 +92,14 @@ export function normalize(raw, { categorize, fieldsOf, sourceName, gone = null, 
   const restrictedBody = !restrictedTitle && !board ? restrictedCue(body) : null;
   const restrictedPdf = !restrictedTitle && !restrictedBody && !board ? restrictedCue(pdfText) : null;
   const restricted = restrictedTitle || restrictedBody
-    ? { cue: restrictedTitle || restrictedBody, confidence: 'medium' }
-    : restrictedPdf ? { cue: restrictedPdf, confidence: 'low' } : null;
+    ? { cue: restrictedTitle || restrictedBody, confidence: 'medium', to: restrictedTo(`${titleRaw}\n${body}`) }
+    : restrictedPdf ? { cue: restrictedPdf, confidence: 'low', to: restrictedTo(pdfText) } : null;
   // Snippet: the post description, not the letterhead. A one-line page summary ("Temporary and
   // contractual ... in Physics department") is followed by the PDF's description.
   const pageEn = englishText(body);
   const pageDesc = board ? pageEn : postDescription(body) || pageEn;
   const snippetText = !board && pdfDesc && pageEn.length < 200 ? [pageEn, pdfDesc].filter(Boolean).join(' — ') : pageDesc;
   const facts = board ? {} : advertFacts(`${body}\n${pdfText}`, { listRef: raw.ref ?? null, listPi: raw.pi ?? null });
-  const categories = categorize({ scheme: raw.scheme, values: raw.values, fixed: raw.fixedCategories, title: raw.title ?? '', body: pdfText ? `${body}\n${pdfDesc}` : body,
-    institution: [raw.institution, raw.institutionAlt].filter(Boolean).join('; ') });
   return {
     sources: [{ source: raw.source, name: sourceName, url: raw.url, sourceId: raw.sourceId, ...(gone ? { gone } : {}) }],
     gone: gone ?? null,
@@ -113,7 +118,7 @@ export function normalize(raw, { categorize, fieldsOf, sourceName, gone = null, 
     categories,
     // Union with the source's fixed fields (an IISER PhD admissions page covers its departments).
     fields: fieldsWithAdmissions(raw, [...new Set([...fieldsOf({ arxiv: raw.arxiv, subject: subjectText }), ...(raw.fixedFields ?? [])])],
-      !board && Boolean(dl?.rolling) && categories.some((c) => c.category === 'faculty')),
+      generalFaculty),
     posted: raw.posted ?? null,
     // Institute pages often give the date only in prose or in the PDF ("Walk-in interviews on ...").
     deadline: dl?.date ?? null,
