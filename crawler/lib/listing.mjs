@@ -15,6 +15,8 @@
 //   detail:  { text?, rows?, rowMap?, pdf? }   fetched once per new, unexpired row.
 //   pdfs: false       link to PDFs but never fetch them (robots.txt disallows the PDF folder).
 //   request: { method, body, encoding }   options for the list request (json-api endpoints).
+//   rollingRows: true   every row is a standing opening (a "current openings" list with no dates).
+//   titleStrip: regex   cut from every title (html-list applies it before reading titleDates).
 // A row is { title, url?, ref?, deadline?, posted?, body?, subject?, pi?, pdfUrls? }.
 import * as cheerio from 'cheerio';
 import { clean, canonicalUrl } from './text.mjs';
@@ -45,6 +47,7 @@ export function blockText($, el) {
   const $t = $(el).clone();
   $t.find('script,style').remove();
   $t.find('p,div,br,li,tr,h1,h2,h3,h4,h5,h6').each((_, e) => { $(e).append('\n'); });
+  $t.find('td,th').each((_, e) => { $(e).append(' '); });
   return clean($t.text());
 }
 
@@ -127,6 +130,11 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
       if (rest) r.title = rest.replace(/^[“"](.+?)[”"]/, '$1');
     }
   }
+  // titleStrip (any adapter): link text that is not part of the title ("… Click here to apply").
+  if (source.titleStrip) {
+    const re = new RegExp(source.titleStrip, 'i');
+    for (const r of rows) r.title = clean(r.title.replace(re, ' ')) || r.title;
+  }
   // A deadline written into the list title ("… [Last date: 05.06.2026]", "(Last Date :28-02-2024)")
   // is list data: it dates the row, so an expired row's detail page isn't fetched.
   for (const r of rows) {
@@ -182,7 +190,7 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
       fixedCategories: source.categories ?? undefined,
       fixedFields: source.fields ?? undefined,
       admissions: source.admissions || undefined,
-      rolling: row.rolling || undefined,
+      rolling: row.rolling || source.rollingRows || undefined,
       pdfUrls,
       noPdfFetch: source.pdfs === false || undefined,
     });

@@ -28,6 +28,8 @@ export function parseTable(html, source, baseUrl) {
   const pdfLink = source.pdfLinks ? new RegExp(source.pdfLinks, 'i') : null;
   const cellText = ($c, role) => {
     if (role === 'title' && source.titleSelector) { const t = $c.find(source.titleSelector).first(); if (t.length) return clean(t.text()); }
+    // A ref cell that also holds the advert link ("IITGoa/DoRD/021/REC/2026 Click here for advertisement").
+    if (role === 'ref') { const $r = $c.clone(); $r.find('a').remove(); const t = clean($r.text()); if (t) return t; }
     return clean($c.text());
   };
   $(source.table ?? 'table').each((_, table) => {
@@ -58,6 +60,7 @@ export function parseTable(html, source, baseUrl) {
           else if (role === 'pdf') row.pdfUrls = [...new Set([...(row.pdfUrls ?? []), ...hrefs.filter((h) => !/\/$/.test(h) && (!pdfLink || pdfLink.test(h))).map((h) => new URL(h, baseUrl).toString())])];
           else if (role === 'deadline' && /^(?:rolling|open\s+(?:till|until)\s+filled|until\s+filled)\b/i.test(v)) row.rolling = true; // IIT Hyderabad's end-date column
           else if (role === 'deadline' || role === 'posted') { row[role] = parseDate(v); if (!row[role] && v) (row._yearless ??= {})[role] = v; }
+          else if (role === 'title' && row.title) { if (v) row.title = `${row.title} – ${v}`; } // two title columns: "Assistant Professor – Data Science"
           else if (role === 'body') { if (v) row.body = [row.body, v].filter(Boolean).join('\n'); } // several columns can add to it
           else if (v) row[role] = v;
         }

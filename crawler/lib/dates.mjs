@@ -18,7 +18,8 @@ const mon = (s) => MONTHS[s.toLowerCase().slice(0, 4)] ?? MONTHS[s.toLowerCase()
 const PATTERNS = [
   [new RegExp(`\\b(\\d{4})-(\\d{1,2})-(\\d{1,2})\\b`), (m) => ymd(m[1], m[2], m[3])],
   [new RegExp(`\\b${MON}\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})\\b`, 'i'), (m) => ymd(m[3], mon(m[1]), m[2])],
-  [new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+(?:of\\s+)?${MON}[\\s,-]+(\\d{4})\\b`, 'i'), (m) => ymd(m[3], mon(m[2]), m[1])],
+  // The day may run into the month: "21July 2025" (IIT Palakkad).
+  [new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?[\\s-]*(?:of\\s+)?${MON}[\\s,-]+(\\d{4})\\b`, 'i'), (m) => ymd(m[3], mon(m[2]), m[1])],
   [/\b(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})\b/, (m) => ymd(m[3], m[2], m[1])],
 ];
 
@@ -58,6 +59,10 @@ const CUES = [
   { kind: 'deadline', re: /last\s+date\s+(?:for|of)\s+(?:the\s+)?(?:receipt|submission|submitting|receiving)\s+(?:of\s+)?(?:online\s+)?applications?/gi },
   { kind: 'deadline', re: /(?:applications?|forms?)\s+(?:should|must|may)\s+(?:be\s+)?(?:reach|submitted|sent|received)[^.]{0,80}?\bon\s+or\s+before/gi },
   { kind: 'deadline', re: /\b(?:last\s+date|deadline|closing\s+date|apply\s+(?:by|before)|due\s+(?:by|date)|on\s+or\s+before)\b/gi },
+  // A window or a closing portal: "Ph.D. applications window 13/10/2026 16/11/2026" (the second date
+  // of a pair ends it), "Closing of Ph.D. application portal 13 Nov 2026".
+  { kind: 'deadline', range: true, re: /\b(?:ph\.?\s?d\.?\s+)?applications?\s+(?:window|period)\b/gi },
+  { kind: 'deadline', re: /\bclosing\s+of\s+(?:the\s+)?(?:[\w.]+\s+){0,2}applications?(?:\s+portal)?\b/gi },
   { kind: 'walk-in', re: /\bwalk[- ]?in[- ]?(?:interviews?|test|selection)?\s*(?:will\s+be\s+held\s+)?(?:on|dated?|:)?/gi },
   { kind: 'walk-in', re: /\bdate\s+(?:and|&)\s+time\s+(?:of|for)\s+(?:the\s+)?(?:walk[- ]?in|interview)(?:[- ]interview)?\s*:?/gi },
 ];
@@ -80,7 +85,7 @@ const addDays = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400
 export function extractDeadlineInfo(text, { posted = null, latest = false } = {}) {
   if (!text) return null;
   const dates = findDates(text);
-  for (const [rank, { kind, re }] of CUES.entries()) {
+  for (const [rank, { kind, re, range }] of CUES.entries()) {
     const found = [];
     re.lastIndex = 0;
     let m;
@@ -88,15 +93,22 @@ export function extractDeadlineInfo(text, { posted = null, latest = false } = {}
       const end = m.index + m[0].length;
       const near = dates.filter((x) => x.index >= end - 1 && x.index - end < CUE_WINDOW);
       // Walk-ins can run over several days ("on 3 and 4 December"): every date in the window counts.
-      for (const d of kind === 'walk-in' ? near : near.slice(0, 1)) found.push({ date: d.date, dist: d.index - end, cue: m[0].trim().replace(/\s+/g, ' ') });
+      // A range ("13/10/2026 16/11/2026", "20 November 2026 to 6 December 2026"): its end.
+      const pick1 = range && near[1] && near[1].index - near[0].index < 40 ? near[1] : near[0];
+      for (const d of kind === 'walk-in' ? near : pick1 ? [pick1] : []) found.push({ date: d.date, dist: d.index - end, cue: m[0].trim().replace(/\s+/g, ' ') });
     }
     if (!found.length) continue;
     // A PhD admissions page lists several rounds (each with its last date, and old extension
     // notices): the newest deadline any cue names is the current round's.
     if (latest && kind === 'deadline') {
-      const all = CUES.filter((c) => c.kind === 'deadline').flatMap(({ re: r }) => {
+      const all = CUES.filter((c) => c.kind === 'deadline').flatMap(({ re: r, range: rg }) => {
         r.lastIndex = 0; const out = []; let mm;
-        while ((mm = r.exec(text))) { const e = mm.index + mm[0].length; const d = dates.find((x) => x.index >= e - 1 && x.index - e < CUE_WINDOW); if (d) out.push({ date: d.date, cue: mm[0].trim().replace(/\s+/g, ' ') }); }
+        while ((mm = r.exec(text))) {
+          const e = mm.index + mm[0].length;
+          const nr = dates.filter((x) => x.index >= e - 1 && x.index - e < CUE_WINDOW);
+          const d = rg && nr[1] && nr[1].index - nr[0].index < 40 ? nr[1] : nr[0];
+          if (d) out.push({ date: d.date, cue: mm[0].trim().replace(/\s+/g, ' ') });
+        }
         return out;
       }).sort((a, b) => b.date.localeCompare(a.date));
       return { date: all[0].date, kind, confidence: 'medium', cue: all[0].cue, rank };
@@ -159,6 +171,7 @@ const CLOSED = [
   /\bno\s+longer\s+accepting\s+(?:new\s+)?applications?\b/i,
   /\bapplications?\s+(?:window|portal)\s+closed\s+on\b/i,
   /\bnew\s+applications\s+are\s+no\s+longer\s+accepted\b/i,
+  /\b(?:application\s+)?portal\s+is\s+(?:now\s+)?closed\b/i,   // IIT Goa's "Link to Apply" column
 ];
 
 /** The phrase saying an advert no longer takes applications, or null. */

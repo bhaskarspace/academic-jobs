@@ -453,3 +453,99 @@ test('IIT Ropar: advertisements and PhD admissions (json-api), files by id', asy
   assert.ok(phys.fields.includes('hep-th'), 'admissions: physics expands to its subfields');
   assert.equal(phd.find(/CARDS/).url, 'https://www.iitrpr.ac.in/api/admission-file/CARDS%20BROCHURE.pdf');
 });
+
+test('IIT Palakkad: notifications as heading blocks, faculty openings with no dates, PhD', async () => {
+  const r = await crawlFx('iit-pkd-research', { '': 'iit-pkd/resstaffrect.html' });
+  const pa = r.find(/^Project Associate -II, Mechanical Engineering$/);
+  assert.equal(pa.deadline, '2026-11-18');
+  assert.equal(pa.ref, 'IITPKD/2026/056/ME/SAC');
+  assert.equal(pa.url, 'https://icsr.iitpkd.ac.in/node/1610');
+  assert.ok(r.items.every((i) => !/\/2025\//.test(i.ref ?? '')), '2025 notices ("Deadline : 21July 2025") are past maxExpiredDays');
+  const [fac] = (await crawlFx('iit-pkd-faculty', { '': 'iit-pkd/facap.html' })).posts;
+  assert.equal(fac.title, 'Assistant Professor – Data Science');
+  assert.equal(fac.rolling, true, 'a current opening with no dates is a standing call');
+  assert.equal(cats(fac), 'faculty:high');
+  const [phd] = (await crawlFx('iit-pkd-phd', { '': 'iit-pkd/resap.html' })).posts;
+  assert.equal(phd.deadline, '2026-11-01');
+});
+
+test('IIT (ISM) Dhanbad: faculty and project tables, PhD throughout the year', async () => {
+  const f = await crawlFx('iit-ism-faculty', { '': 'iit-ism/faculty.html' });
+  const ce2f = f.find(/Centenary Early Faculty Fellowships/);
+  assert.equal(ce2f.deadline, '2026-08-05');
+  assert.equal(cats(ce2f), 'faculty:high,fellowship:medium');
+  const p = await crawlFx('iit-ism-projects', { '': 'iit-ism/projects.html' });
+  const pdf = p.find(/^Post Doctoral Fellow \(PDF\)$/);
+  assert.equal(pdf.deadline, '2026-11-30');
+  assert.equal(pdf.ref, '1426');
+  assert.equal(cats(pdf), 'postdoc:medium');
+  assert.match(pdf.pdfUrls[0], /^https:\/\/people\.iitism\.ac\.in\/~download\/projectOpening\//);
+  const [phd] = (await crawlFx('iit-ism-phd', { '': 'iit-ism/phd.html' })).posts;
+  assert.equal(phd.rolling, true, '"can apply … throughout the year"');
+  assert.equal(phd.restricted, null, 'a backlog admission drive mentioned on the page does not make it restricted');
+});
+
+test('IIT Bhilai: R&D table whose advert links serve PDFs, faculty and PhD pages', async () => {
+  const r = await crawlFx('iit-bhilai-rnd', { '': 'iit-bhilai/rnd.html' });
+  const t = r.find(/teaching position on contractual basis/);
+  assert.equal(t.deadline, '2026-12-04');
+  assert.equal(cats(t), 'faculty:medium', 'a contractual teaching position is faculty');
+  assert.deepEqual(t.pdfUrls, ['https://iitbhilai.ac.in/index.php?pid=adv_nov26_23'], 'the application form link is not the advert');
+  const [fac] = (await crawlFx('iit-bhilai-faculty', { '': 'iit-bhilai/faculty.html' })).posts;
+  assert.equal(fac.deadline, '2026-05-14');
+  const [phd] = (await crawlFx('iit-bhilai-phd', { '': 'iit-bhilai/phd.html' })).posts;
+  assert.equal(phd.deadline, '2026-11-15', '"Last date for submitting an online application" in a schedule table');
+});
+
+test('IIT Goa: faculty drives with "Portal is closed", project and PDF tables, PhD portal closing', async () => {
+  const f = await crawlFx('iit-goa-faculty', { '': 'iit-goa/faculty.html' });
+  const srd = f.find(/Special Recruitment Drive/);
+  assert.ok(srd.restricted);
+  assert.ok(srd.closed, '"Portal is closed"');
+  assert.equal(srd.deadline, '2026-03-31', '"Last Date:" in the Important Date cell, not the advert date');
+  const p = await crawlFx('iit-goa-projects', { '': 'iit-goa/projects.html' });
+  const [jrf] = p.posts;
+  assert.equal(jrf.title, 'Junior Research Fellow', 'link text cut from the title');
+  assert.equal(jrf.ref, 'IITGoa/DoRD/021/REC/2026');
+  assert.equal(jrf.deadline, '2026-12-20');
+  const [pdf] = (await crawlFx('iit-goa-pdf', { '': 'iit-goa/pdf.html' })).posts;
+  assert.equal(pdf.deadline, '2026-03-17');
+  assert.equal(cats(pdf), 'postdoc:medium');
+  assert.ok(pdf.fields.includes('physics'));
+  const [phd] = (await crawlFx('iit-goa-phd', { '': 'iit-goa/phd.html' })).posts;
+  assert.equal(phd.deadline, '2026-11-13', '"Closing of Ph.D. application portal"');
+});
+
+test('IIT Dharwad: closed rolling faculty call, project staff with date ranges, RA open call, PhD window', async () => {
+  const [fac] = (await crawlFx('iit-dh-faculty', { '': 'iit-dh/faculty.html' })).posts;
+  assert.ok(fac.closed, '"This application window closed on 31 July 2026"');
+  assert.ok(fac.fields.includes('physics'));
+  const p = await crawlFx('iit-dh-projects', { '': 'iit-dh/other.html' });
+  const pa = p.find(/^Project Associate-1$/);
+  assert.equal(pa.posted, '2026-11-20');
+  assert.equal(pa.deadline, '2026-12-06', 'the end of "( 20/11/2026 - 06/12/2026 )"');
+  const [ra] = (await crawlFx('iit-dh-ra', { '': 'iit-dh/ra.html' })).posts;
+  assert.equal(ra.rolling, true);
+  assert.equal(cats(ra), 'postdoc:medium');
+  const [phd] = (await crawlFx('iit-dh-phd', { '': 'iit-dh/phd.html' })).posts;
+  assert.equal(phd.deadline, '2026-11-16', 'the end of the applications window');
+});
+
+test('every IIT has a source: included pages, or a link-out', () => {
+  const iits = ['kgp', 'b', 'm', 'k', 'd', 'g', 'r', 'bhu', 'bbs', 'h', 'j', 'patna', 'i', 'mandi', 'gandhinagar', 'ropar', 'pkd', 'tirupati', 'ism', 'bhilai', 'goa', 'jammu', 'dh'];
+  for (const k of iits) {
+    const mine = cfg.sources.filter((s) => s.id === `iit-${k}` || s.id.startsWith(`iit-${k}-`));
+    assert.ok(mine.length, `IIT ${k} has no source`);
+    for (const s of mine) assert.ok(s.adapter === 'link-out' || s.url, s.id);
+  }
+  assert.equal(new Set(cfg.sources.filter((s) => /Indian Institute of Technology/.test(s.institution)).map((s) => s.institution)).size, 23);
+  for (const id of ['iit-patna', 'iit-gandhinagar', 'iit-tirupati', 'iit-jammu']) assert.equal(src(id).adapter, 'link-out', id);
+});
+
+test('dates: a day run into its month, applications windows, closing portals', async () => {
+  const { parseDate, extractDeadlineInfo, closedCue } = await import('../crawler/lib/dates.mjs');
+  assert.equal(parseDate('Deadline : 21July 2025 (Monday)'), '2025-07-21');
+  assert.equal(extractDeadlineInfo('Ph.D. applications window 13/10/2026 16/11/2026 Exams 18/11/2026').date, '2026-11-16');
+  assert.equal(extractDeadlineInfo('Closing of Ph.D. application portal 13 Nov 2026').date, '2026-11-13');
+  assert.ok(closedCue('Link to Apply: Portal is closed'));
+});

@@ -8,7 +8,10 @@
 //     ref?, body?, subject?, pi?   selectors (text)
 //     pdf?,                    anchors to PDF adverts inside the item
 //     dates?: { sel, label, map: {labelPrefix: deadline|posted} }   one element per date
+//     range?,                  selector of a "start – end" date pair: posted and deadline
 //     labels?: { sel, map: {labelPrefix: deadline|posted|ref} }      "Label: value" runs in one text
+//             (sel '@self': the whole item's text)
+//     scope?: 'next'           the item is a heading; its posting is it plus the siblings up to the next one
 //     group?: { closest, title, into: title|body, join? }   the heading of the block an item sits in
 //             (join: text between heading and title in the title, default " ")
 //             (IIT BHU: "Rolling" / "Special Drive" above each advert button; IIT Delhi: section h3)
@@ -23,7 +26,7 @@
 //               Advertisement for the position(s) of Project Fellow …")
 import * as cheerio from 'cheerio';
 import { clean } from '../lib/text.mjs';
-import { parseDate } from '../lib/dates.mjs';
+import { parseDate, findDates } from '../lib/dates.mjs';
 import { crawlListing, byLabel, blockText, parseDetail } from '../lib/listing.mjs';
 
 export { parseDetail };
@@ -54,14 +57,16 @@ export function parseList(html, source, baseUrl) {
   const out = [];
   const DOC = /\.(pdf|docx?)(?:$|[?#])/i;
   $(L.item).each((_, el) => {
-    const $el = $(el);
+    // scope 'next': the item is a heading, and its posting runs over the following siblings up to the
+    // next heading of the same kind (IIT Palakkad: h2, a "Ref:" line, "Deadline: …", "More Details").
+    const $el = L.scope === 'next' ? $('<div></div>').append($(el).clone(), $(el).nextUntil(el.tagName).clone()) : $(el);
     const titles = L.title === '@lead' ? [] : L.title === '@self' ? [clean($el.text())].filter(Boolean) : L.titleAll
       ? [...new Set($el.find(L.title).map((_, t) => clean($(t).text())).get().filter(Boolean))]
       : [clean($el.find(L.title).first().text())].filter(Boolean);
     let title = titles.join('; ');
     const item = {};
     if (L.labels) {
-      const v = labelled(clean($el.find(L.labels.sel).first().text()), L.labels.map);
+      const v = labelled(L.labels.sel === '@self' ? blockText($, $el[0]).replace(/\n/g, ' ') : clean($el.find(L.labels.sel).first().text()), L.labels.map);
       for (const k of ['ref', 'posted', 'deadline']) if (v[k]) item[k] = v[k];
       if (!title && L.title === '@lead') title = v.lead;
     }
@@ -96,6 +101,11 @@ export function parseList(html, source, baseUrl) {
           : $el.find(L.pdf).map((_, a) => $(a).attr('href')).get();
       const abs = (h) => { try { return new URL(h.trim(), baseUrl).toString(); } catch { return null; } };
       item.pdfUrls = [...new Set(hrefs.filter((h) => h && !/\/$/.test(h)).map(abs).filter(Boolean))];
+    }
+    if (L.range) {
+      // "Start/End Dates: ( 20/11/2026 - 06/12/2026 )" (IIT Dharwad): posted, then deadline.
+      const ds = findDates(clean($el.find(L.range).first().text()));
+      if (ds.length) { item.posted = ds[0].date; if (ds.length > 1) item.deadline = ds[ds.length - 1].date; }
     }
     if (L.dates) {
       $el.find(L.dates.sel).each((_, d) => {

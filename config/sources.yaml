@@ -1285,3 +1285,236 @@ sources:
     admissions: true
     emptyOk: true
     categories: [phd]
+
+  - id: iit-pkd-research
+    name: IIT Palakkad
+    page: Research staff recruitment
+    adapter: html-list
+    institution: Indian Institute of Technology Palakkad
+    country: IN
+    url: https://iitpkd.ac.in/resstaffrect
+    # One long page: each notification is an h2 followed by its "Ref:", "Deadline:" and "More Details"
+    # (a page on icsr.iitpkd.ac.in, not fetched: crawl-delay 10 there, and the list has the dates).
+    titleStrip: '^notification for recruitment of\s*'
+    list:
+      item: 'article h2.text-align-center'
+      scope: next
+      title: h2
+      link: 'a[href*="icsr.iitpkd.ac.in/node/"]'
+      body: p
+      labels: { sel: '@self', map: { 'ref': ref, 'deadline': deadline } }
+    maxExpiredDays: 60
+
+  - id: iit-pkd-faculty
+    name: IIT Palakkad
+    page: Faculty current openings
+    adapter: html-table
+    institution: Indian Institute of Technology Palakkad
+    country: IN
+    url: https://facap.iitpkd.ac.in/forms-by-program/CurrentOpenings
+    columns: { designation: title, discipline: [title, subject], area: body }
+    rollingRows: true
+    emptyOk: true
+    categories: [faculty]
+
+  - id: iit-pkd-phd
+    name: IIT Palakkad
+    page: PhD admissions
+    adapter: html-page
+    institution: Indian Institute of Technology Palakkad
+    country: IN
+    url: https://resap.iitpkd.ac.in/
+    title: IIT Palakkad MS (by Research) and PhD admissions
+    text: body
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-tirupati
+    name: IIT Tirupati
+    page: Careers
+    adapter: link-out
+    url: https://www.iittp.ac.in/careers
+    institution: Indian Institute of Technology Tirupati
+    country: IN
+    note: The careers, faculty and project lists are compiled into the site's JavaScript bundle (Phase 9, JS-rendered sites).
+
+  - id: iit-jammu
+    name: IIT Jammu
+    page: Recruitments
+    adapter: link-out
+    url: https://www.iitjammu.ac.in/recruitments
+    institution: Indian Institute of Technology Jammu
+    country: IN
+    note: The recruitments list is built in the browser from an API on a private address (Phase 9, JS-rendered sites).
+
+  - id: iit-ism-faculty
+    name: IIT (ISM) Dhanbad
+    page: Faculty positions
+    adapter: html-table
+    institution: Indian Institute of Technology (ISM) Dhanbad
+    country: IN
+    url: https://iitism.ac.in/faculty-positions
+    columns: { description: title, download: pdf, remarks: [deadline, body] }
+    categories: [faculty]
+
+  - id: iit-ism-projects
+    name: IIT (ISM) Dhanbad
+    page: Project openings
+    adapter: html-table
+    institution: Indian Institute of Technology (ISM) Dhanbad
+    country: IN
+    url: https://people.iitism.ac.in/~research/Projectopening.php
+    columns: { 'sr': ref, post: title, department: subject, contact: pi, 'end date': deadline, file: pdf }
+    maxExpiredDays: 60
+
+  - id: iit-ism-phd
+    name: IIT (ISM) Dhanbad
+    page: PhD admissions (throughout the year)
+    adapter: html-page
+    institution: Indian Institute of Technology (ISM) Dhanbad
+    country: IN
+    url: https://iitism.ac.in/phdadmission
+    title: IIT (ISM) Dhanbad PhD admission (applications throughout the year)
+    text: section.overview-box
+    textAll: true
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-bhilai-rnd
+    name: IIT Bhilai
+    page: R&D staff recruitment
+    adapter: html-table
+    institution: Indian Institute of Technology Bhilai
+    country: IN
+    url: https://iitbhilai.ac.in/index.php?pid=rnd_staff_rec
+    # The advert link (index.php?pid=adv_…) serves the PDF itself; the "_form" link is the application form.
+    columns: { 'post name': [title, link, pdf], 'last date': deadline, address: body }
+    titleSelector: 'a:not([href$="_form"])'
+    pdfLinks: 'pid=adv_\w+(?<!_form)$'
+    maxExpiredDays: 60
+
+  - id: iit-bhilai-faculty
+    name: IIT Bhilai
+    page: Faculty recruitment
+    adapter: html-page
+    institution: Indian Institute of Technology Bhilai
+    country: IN
+    url: https://iitbhilai.ac.in/index.php?pid=rec_faculty
+    title: IIT Bhilai faculty recruitment
+    text: .col-md-7
+    rolling: false
+    categories: [faculty]
+
+  - id: iit-bhilai-phd
+    name: IIT Bhilai
+    page: PhD admissions
+    adapter: html-page
+    institution: Indian Institute of Technology Bhilai
+    country: IN
+    url: https://iitbhilai.ac.in/index.php?pid=adm_phd_new
+    title: IIT Bhilai PhD admissions
+    text: .panel-body
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-goa-faculty
+    name: IIT Goa
+    page: Faculty positions
+    adapter: html-table
+    institution: Indian Institute of Technology Goa
+    country: IN
+    url: https://iitgoa.ac.in/faculty-position/
+    # "Important Date" holds "Date of Advertisement: …, Last Date: …": read as text for its cues.
+    columns: { title: title, advt: pdf, 'link to apply': body, 'important date': body }
+    maxExpiredDays: 60
+    categories: [faculty]
+
+  - id: iit-goa-projects
+    name: IIT Goa
+    page: Project positions
+    adapter: html-table
+    institution: Indian Institute of Technology Goa
+    country: IN
+    url: https://iitgoa.ac.in/project-position/
+    columns: { start: posted, 'advt': [ref, pdf], name: title, end: deadline, 'project details': body, department: subject, 'area of': body }
+    titleStrip: '\s*click here to apply\s*$'
+    maxExpiredDays: 60
+
+  - id: iit-goa-pdf
+    name: IIT Goa
+    page: Post-doctoral positions
+    adapter: html-table
+    institution: Indian Institute of Technology Goa
+    country: IN
+    url: https://iitgoa.ac.in/post-doctoral-positions-pdf/
+    columns: { start: posted, 'advertisement no': ref, 'advertisement link': pdf, name: title, end: body }
+    maxExpiredDays: 60
+    emptyOk: true
+
+  - id: iit-goa-phd
+    name: IIT Goa
+    page: PhD admissions
+    adapter: html-page
+    institution: Indian Institute of Technology Goa
+    country: IN
+    url: https://iitgoa.ac.in/phd-admissions/
+    title: IIT Goa PhD admissions
+    text: .post-content
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-dh-faculty
+    name: IIT Dharwad
+    page: Faculty recruitment (rolling)
+    adapter: html-page
+    institution: Indian Institute of Technology Dharwad
+    country: IN
+    url: https://iitdh.ac.in/faculty-recruitment
+    title: IIT Dharwad faculty recruitment (all departments)
+    text: article
+    categories: [faculty]
+
+  - id: iit-dh-projects
+    name: IIT Dharwad
+    page: Project staff recruitment
+    adapter: html-list
+    institution: Indian Institute of Technology Dharwad
+    country: IN
+    url: https://iitdh.ac.in/other-recruitments
+    list:
+      item: 'td.views-field-title'
+      title: .recruitment-title
+      body: .recruitment-body
+      range: .start-end-dates
+    emptyOk: true
+
+  - id: iit-dh-ra
+    name: IIT Dharwad
+    page: Research Associates (standing call)
+    adapter: html-page
+    institution: Indian Institute of Technology Dharwad
+    country: IN
+    url: https://iitdh.ac.in/research-associates-ra-opportunities
+    title: IIT Dharwad Research Associate positions (open call)
+    text: article
+
+  - id: iit-dh-phd
+    name: IIT Dharwad
+    page: PhD admissions
+    adapter: html-page
+    institution: Indian Institute of Technology Dharwad
+    country: IN
+    url: https://iitdh.ac.in/phd
+    title: IIT Dharwad PhD admissions
+    text: article
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
