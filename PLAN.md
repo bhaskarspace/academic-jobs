@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 in review. Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 in review. Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -47,7 +47,7 @@ Every institute's posting fields are title, a posted date and/or last date, and 
 |---|---|---|---|---|
 | **IISERs** | Pune (phase 1). Kolkata: table, `DD.MM.YYYY`, encrypted IDs, so key on PDF URL + title. Mohali: Joomla RSS `?format=feed&type=rss`. TVM: `table.data_table` with ISO dates, paginated. Berhampur: table per advert | Bhopal (`/assets/*` disallowed) | Tirupati: AJAX list; the JS phase may recover it | Pune about 216 rows, Berhampur 86 PDFs |
 | **Research institutes** | IISc, ICTS (crawl-delay 10), IMSc (crawl-delay 10, 125 PDFs), IOP (RSS `/feed/?post_type=job_opening`), SINP (236-row table), RRI, S.N. Bose (ISO-8859-1), IACS (483-row table), IUCAA, TIFR-H (RSS), NCRA, CMI, ISI Kolkata, ISI Bangalore, ARIES (very slow; one request hung 18 minutes, so it needs hard timeouts), NCBS | NISER (`/storage/` disallowed), JNCASR (`/sites/default/files/` disallowed), IIA (`*.pdf` disallowed) | TIFR Mumbai, HRI and IPR (`Disallow: /`). PRL: robots.txt itself returns 403; treat as link-out until clarified | IACS, SINP, PRL and IMSc each 100–500 PDFs |
-| **IITs** (23) | KGP, B, M (crawl-delay 10), K, D, G, R (URL-encode paths with spaces), BBS (www only), H, J, Indore, Mandi, BHU, Palakkad, ISM, Goa (RSS), Dharwad | Patna (`*.pdf` disallowed, Next.js) | Gandhinagar (Cloudflare). Ropar, Tirupati and Jammu (JS SPAs; JS phase). Bhilai (redirects to an error page) | Varies |
+| **IITs** (23; re-audited 2026-11-30, see docs/AUDIT.md) | KGP, B, M (crawl-delay 10), K, D, G, R (URL-encode paths with spaces), BBS (www only), H, J, Indore, Mandi, BHU, Palakkad, ISM, Goa, Dharwad, Bhilai (intermediate CA shipped), Ropar (public JSON API). Several lists come from the public JSON endpoints their pages load (KGP and BBS SRIC, IITM IC&SR, IITD IRD, Ropar) | KGP faculty, IITB IRCC, IITM PhD and IITJ projects are link-outs inside an included IIT (session cookie, browser-only portal or JS app) | Gandhinagar (Cloudflare), Patna (data under a disallowed `/api/`), Tirupati and Jammu (lists built in the browser; Phase 9) | IITK DoRD 722 rows, BHU 695, IITD IRD 630, Palakkad 257: cut by date |
 | Suggested additions | TIFR-H, NCBS, CMI, ISI Kolkata/Bangalore, IIA, ARIES, NCRA (all above); later: IMSc-affiliated HBNI, which is HTTP only | | | |
 
 Problems the crawler has to handle (all were seen in the audit):
@@ -71,8 +71,10 @@ GitHub Actions (cron 00:43 and 12:43 UTC, off the busy :00/:30 slots; plus workf
   write health.json; open/close issues on zero-streaks
   push state to `state` branch (single force-pushed commit)
   upload-pages-artifact → deploy-pages        (no data in main history)
-[fallback] Mac launchd job: crawls hosts flagged `runner: mac`, pushes to `inbox-mac` branch;
-           Actions merges inbox-mac on its next run.
+[safety net] Mac launchd job (mac/, 06:30 and 18:30 IST): dispatches crawl.yml when the newest
+           successful run on main is over 14 h old and none is queued; it crawls nothing.
+[fallback, Phase 10] Mac launchd crawl of hosts flagged `runner: mac`, pushed to an `inbox-mac` branch
+           that Actions merges on its next run (likely dropped; see Phase 10).
 Browser: index.html + app.js (~20 KB) fetch data/index.json(.gz by Pages) → search locally
 ```
 
@@ -288,6 +290,9 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
        Confirmed 2026-11-24: the first scheduled run (#15) fired, about 11.7 h after its 12:43 slot. Decision: keep the two
        slots and no external trigger; revisit only if the status page shows a gap over 26 h in the week to 1 Dec. Any
        commit touching the cron lines must be authored under the linked identity (CLAUDE.md).
+       Revisited 2026-11-30 (Phase 8): runs #19–#31 fired every slot, 7.5–10 h late, with no gap over 26 h. An external
+       trigger was added anyway as a safety net: a launchd agent on the Mac (`mac/`) dispatches crawl.yml at 06:30 and
+       18:30 IST only when the newest successful run on main is over 14 h old and no run is queued. The cron lines stay.
      - **Legacy Hindi fonts.** `crawler/lib/garble.mjs` drops lines whose words are mostly not English (`config/words-en.txt`, generated by `tools/make-wordlist.mjs` from board postings) and that show the Kruti Dev signature (punctuation or a capital inside a word, a capital + "k" matra, a high share of "k"). Applied to PDF text and institute page bodies. Fixture `tests/fixtures/pdf/krutidev.txt`.
      - **Deadlines from text.** `extractDeadlineInfo`: "last date for receipt of applications", "on or before", walk-in dates (the last date in the window), and "within N days of publication" from the posted date at low confidence. Precedence: list/source (high) > page text (medium) > PDF (medium, or low when relative). Cards say "Walk-in interview" and mark text-derived dates with "?".
      - **Snippets** start at the post description ("invites applications", "may attend walk-in interviews", "Post Name"), skipping the letterhead, Advt. No. and date lines and the institute blurb. A one-line page summary is followed by the PDF's description.
@@ -342,15 +347,41 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
      - **Smoke:** the Phase 7 listing and the ARIES timing are strict; posting-dependent checks (an ICTS/IMSc postdoc is
        searchable, the ICTS INSPIRE+AJO+ICTS merge, a rolling call) warn on the live site.
 
-8. **IITs (the static ones).** The 17 IITs from the Include column. Patna is partial. Gandhinagar and Bhilai are link-outs.
+8. **IITs.** All 23, re-audited 2026-11-30: per IIT the recruitment page, the sponsored-research office's project
+   positions and PhD admissions. 19 included (KGP, Bombay, Madras and Jodhpur each with one page as a link-out); Patna,
+   Gandhinagar, Tirupati and Jammu are link-outs.
    - Acceptance: every IIT on the status page shows green, partial or link-out, none in an unknown state, and "Assistant Professor Grade I" maps to faculty.
+   - **New adapter `json-api`** for lists a page's own JavaScript loads from a public endpoint (GET, or a read-only POST
+     query): KGP and BBS SRIC, IITM IC&SR, IITD IRD, Ropar. Same UA, robots, delays; no cookies. This moved Ropar
+     out of Phase 9.
+   - **Rules.** IPDF → postdoc + fellowship; Assistant Professor Grade I/II, contract faculty and "teaching position" →
+     faculty ("on contract" alone is not); Project/Research Scientist whose advert asks for a PhD → postdoc (medium).
+     Rolling faculty adverts read their whole text for departments, so one listing Physics lands in "Open calls".
+     A closed cue ("Online application is closed", "Portal is closed", "application window closed on …") expires an
+     advert, rolling or not. Special recruitment drives get a "Reserved categories only" badge (medium from the title
+     or list text, "?" when only the PDF says so); drives for foreign nationals get "Foreign nationals only". Never
+     filtered out.
+   - **Large one-page archives** (IITK DoRD, BHU, IITD IRD, Palakkad) are cut with `maxExpiredDays`/`maxAgeDays`/
+     `skipOld`; detail pages and PDFs are fetched only for new, open rows, and the 120-PDF cap shows as "Backfilling".
+   - Folded in (2026-11-30):
+     - **AJO/MathJobs soft deadlines.** A board deadline without AJO's "deadline enforced" star, followed by a later
+       "listed until" date, is a review date: the card reads "Rolling call · review from <date> · listed until <date>"
+       and the posting expires at listed-until. The star is read once per new job page (150 per run, the rest backfill;
+       cached in the Actions cache). Text saying review begins on the deadline and runs until filled gives the same
+       result before the page is read. MathJobs pages use the same markup.
+     - **Mac dispatch safety net** (`mac/`; see Phase 5's schedule note).
+     - **Actions on current majors:** checkout v7, setup-node v7, cache v6, upload-artifact v7, upload-pages-artifact v5,
+       deploy-pages v5.
+     - **Empty by design.** NISER fixed-term (header-only table) and IISER Bhopal (the whole listing commented out)
+       get `emptyOk`; issues #12 and #13 close on the next run.
 
 9. **JS-rendered sites.**
-   - Playwright in the crawl job, used only for sources marked `adapter: js-rendered`: IIT Ropar, IIT Tirupati, IIT Jammu and IISER Tirupati. I'll first look for their JSON endpoints and use one wherever it exists.
+   - Playwright in the crawl job, used only for sources marked `adapter: js-rendered`: IIT Tirupati, IIT Jammu, IIT Madras PhD admissions and IISER Tirupati. I'll first look for their JSON endpoints and use one wherever it exists (Phase 8 found Ropar's, so it left this phase).
    - Acceptance: postings from those sites appear, and the crawl stays under 20 minutes.
 
 10. **Mac fallback hardening.** (Likely to be dropped: NCBS, the only host so far that answers from a residential connection but never from a runner, is a link-out instead. If Phases 6–8 find no other Mac-only host, drop this phase and renumber. Phase 7's IMSc and ISI Kolkata don't count: a bot-protected site is never reached from the Mac, since that gets past its protection like spoofing; decided 2026-11-24.)
     - This phase only exists if Phase 1's probe found blocked hosts; otherwise I drop it and renumber.
+    - Phase 8's `mac/` dispatch agent is not this fallback: it only asks GitHub to run the crawl and fetches nothing.
     - It covers launchd scheduling, retry when the Mac was asleep, and a stale-inbox warning on the status page.
     - Acceptance: hosts marked `runner: mac` update after the Mac's run, and the status page shows when the inbox was last pushed.
 

@@ -26,7 +26,9 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   its ordering.
 - `crawler/run.mjs` is the CLI.
   - `crawler/adapters/` has one adapter per *kind* of source: inspire, ajo (which also serves
-    MathJobs), rss, html-list, html-table, html-page (wp-json and js-rendered come later).
+    MathJobs), rss, html-list, html-table, html-page, json-api (js-rendered comes later).
+    `json-api` reads a list that a page's own JavaScript loads from a public endpoint (GET, or a
+    read-only POST query), through the same http.mjs (UA, robots, delays; never cookies).
     `crawler/lib/listing.mjs` is their shared loop: pagination (`pages:`, read until a page has no
     open advert), `match`/`exclude`/`skipOld` filters, detail pages, and the carry-forward rule
     for postings on unread pages.
@@ -45,6 +47,8 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   metadata is CC0 and can stay whole).
 - `.github/workflows/`: `crawl.yml` (cron and dispatch, crawl → build → deploy Pages artifact),
   `ci.yml`, `probe.yml`.
+- `mac/`: a launchd agent (`mac/install.sh`) that dispatches `crawl.yml` on main at 06:30 and 18:30
+  IST when the newest successful run is over 14 h old. It only dispatches; it never crawls.
 
 ## Commands
 - `npm test`
@@ -118,3 +122,8 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   `crawler/lib/garble.mjs`; regenerate its word list with `node tools/make-wordlist.mjs` after a full crawl.
 - Card facts (`crawler/lib/advert.mjs`: Advt. No., PI, project/funding, age limit) and text-derived deadlines carry a
   confidence; the card marks anything not from the list page with "?".
+- AJO/MathJobs deadlines: a deadline without the job page's "deadline enforced" star, followed by a later "listed
+  until" date, is a review date (rolling, expires at listed-until). Each new job page is read once (150 per run,
+  cached as `ajo-enforced:v1:<url>`); the rest show as a backlog on the status page.
+- Special recruitment drives (`crawler/lib/eligibility.mjs`) are flagged on the card, never filtered out. A closed
+  cue ("Online application is closed", "Portal is closed") expires an advert even when it is rolling.
