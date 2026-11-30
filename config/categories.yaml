@@ -47,12 +47,21 @@ rules:
   - { pattern: '\bJRF\b|\bSRF\b(?!\s+cavit)|junior research fellow|senior research fellow', category: phd }
   # (?<!post[- ]?) keeps "Postdoctoral position" out of the PhD rule.
   - { pattern: '\bph\.?\s?d\.?\s+(student|position|candidate|program|programme|fellowship|scholarship|admission|studentship)|\bphd\b(?!\s+(holders?|required|degree))|(?<!post[- ]?)doctoral (student|candidate|position|programme|program|researcher)|integrated ph|graduate (student|program)|studentship', category: phd }
-  - { pattern: 'post[- ]?doc|\bP\.?D\.?F\b|\bN-?PDF\b|\bPDRA\b|research associate|\bRA\b', category: postdoc }
+  - { pattern: 'post[- ]?doc|\bP\.?D\.?F\b|\bN-?PDF\b|\bI-?PDF\b|\bPDRA\b|research associate|\bRA\b', category: postdoc }
+  # IIT project/research scientists: postdoc-level when the advert asks for a PhD (the "other" rule
+  # below also fires on the title, and is dropped because a more specific category fired). `text:`
+  # is tested on the advert text (list text, detail page, PDF description), not the title.
+  - pattern: '\bproject\s+(?:research\s+)?scientist|\bresearch\s+scientist'
+    text: '\bph\.?\s?d\b|\bdoctoral\s+degree|\bdoctorate\b'
+    category: postdoc
   # TIFR / ICTS / IUCAA style: the visiting fellow or scientist is the postdoc-level position.
   - { pattern: 'visiting\s+(fellow|scientist)s?\b(?!ship)', category: postdoc }
   # "INSPIRE Faculty" is a DST fellowship, not a faculty post.
-  - { pattern: '(assistant|associate|full)\s+professor|\bprofessor\b|(?<!inspire[- ])faculty|lecturer|tenure', category: faculty }
+  # IITs: "Assistant Professor Grade I / Grade II", also "(Contract)" or "on contract basis" for a
+  # fresh PhD. "On contract" alone is not faculty (MTSO, project engineers); a teaching post is.
+  - { pattern: '(assistant|associate|full)\s+professor|\bprofessor\b|(?<!inspire[- ])faculty|lecturer|tenure|(?<!non[- ])\bteaching\s+(?:position|post)s?\b', category: faculty }
   # DAE grades (TIFR, IMSc, HRI, SINP, IOP, NCRA): Reader-F, Fellow-E/F/G, Scientific Officer-D/E/F.
   - { pattern: '\breader[- ]?F\b|\bfellow[- ]?[EFG]\b|scientific officer', category: faculty }
-  - { pattern: 'fellowship|ramanujan|inspire[- ]faculty|marie (sk[lł]odowska-)?curie|\bMSCA\b|humboldt|\bN-?PDF\b|national post[- ]?doctoral fellow', category: fellowship }
+  # IITs' Institute Post-Doctoral Fellow (IPDF) is a fellowship scheme as well as a postdoc.
+  - { pattern: 'fellowship|ramanujan|inspire[- ]faculty|marie (sk[lł]odowska-)?curie|\bMSCA\b|humboldt|\bN-?PDF\b|national post[- ]?doctoral fellow|institute post[- ]?doc(?:toral)?\s+fellows?\b|\bI-?PDF\b', category: fellowship }
   - { pattern: 'project (assistant|associate|scientist|engineer|manager)|technical|administrative|executive|officer|engineer|apprentice|consultant|clerk|driver|nurse|attendant', category: other }

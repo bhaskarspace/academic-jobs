@@ -239,6 +239,9 @@ function displayRecord({ p, len, general, approach }, built) {
   }
   if (p.rolling) r.roll = 1;
   if (p.rolling && p.reviewFrom) r.rv = p.reviewFrom;
+  if (p.rolling && p.until) r.un = p.until;           // a soft board deadline: listed (open) until
+  if (p.closed) r.cl = p.closed.from === 'pdf' ? 'l' : 'm'; // the advert says applications are closed
+  if (p.restricted) r.rs = SHORT_CONF[p.restricted.confidence]; // reserved-category drive
   if (p.pdfUrls?.length) r.pdf = p.pdfUrls[0];
   // How the deadline was found, when not from the list/source: kind (w = walk-in, r = relative)
   // and confidence (m/l), and where (page or PDF).

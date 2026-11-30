@@ -129,7 +129,7 @@ test('Bhopal PDF vacancy: the application-form row is not a posting', async () =
   const { posts } = await crawl(htmlTable, s.id, { [s.url]: 'iiser-bhopal/vacancy.html' });
   assert.deepEqual(posts.map((p) => p.title), ['Advertisement for IPDF (Biological Sciences)']);
   assert.equal(posts[0].deadline, '2026-11-25');
-  assert.equal(cat(posts[0]), 'postdoc:high');
+  assert.equal(cat(posts[0]), 'postdoc:high,fellowship:medium', 'IPDF is also a fellowship (Phase 8)');
   assert.match(posts[0].url, /\/assets_external\/dofa\/.*\.pdf$/);
 });
 

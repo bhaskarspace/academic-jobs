@@ -1,0 +1,56 @@
+{
+ "results": [
+  {
+   "id": "32236",
+   "name": "Faculty Positions",
+   "univ": "Academia Sinica",
+   "unit_name": "Administration Office of Institute of physics",
+   "subject": "Physics",
+   "type": "Tenured/Tenure-track faculty",
+   "country": "TW",
+   "city": "Taipei",
+   "deadline_raw": "2026-10-01 23:59:59",
+   "close_date_raw": "2026-12-01",
+   "open_date_raw": "2026-07-01",
+   "url": "https://academicjobsonline.org/ajo/jobs/32236",
+   "apply": "https://academicjobsonline.org/ajo/jobs/32236/apply",
+   "description": "<p>FACULTY POSITIONS Institute of Physics, Academia Sinica Taipei, Taiwan The Institute of Physics (IOP) at Academia Sinica, Taiwan’s premier research institution, invites applications for tenure-track faculty positions at all ranks, with an expected start date of September 1, 2027. Proficiency in Chinese is not required. … Applications received after this date may be reviewed until the positions are filled.</p>"
+  },
+  {
+   "id": "32304",
+   "name": "Faculty Position at T. D. Lee Institute, Shanghai, China",
+   "univ": "Tsung-Dao Lee Institute",
+   "unit_name": "",
+   "subject": "Nuclear Physics; High Energy Physics",
+   "type": "Tenured/Tenure-track faculty",
+   "country": "CN",
+   "city": "Shanghai",
+   "deadline_raw": "2026-12-20 23:59:59",
+   "close_date_raw": "2027-01-31",
+   "open_date_raw": "2026-07-12",
+   "url": "https://academicjobsonline.org/ajo/jobs/32304",
+   "apply": "https://academicjobsonline.org/ajo/jobs/32304/apply",
+   "description": "<p>The TDLI seeks to promote equal opportunity and diversity in physics. For full consideration, all application material should be received before December. 20, 2026. The search will remain open until the positions are filled.</p>"
+  },
+  {
+   "id": "32461",
+   "name": "CfA Prize Postdoctoral Fellowship",
+   "univ": "Center for Astrophysics | Harvard & Smithsonian",
+   "unit_name": "",
+   "subject": "Astrophysics / Astronomy",
+   "type": "Postdoctoral or Fellowship",
+   "country": "United States of America",
+   "city": "Cambridge",
+   "deadline_raw": "2026-10-15 20:00:00",
+   "close_date_raw": "2027-02-14",
+   "open_date_raw": "2026-08-14",
+   "url": "https://academicjobsonline.org/ajo/jobs/32461",
+   "apply": "https://academicjobsonline.org/ajo/jobs/32461/apply",
+   "description": "<p>2027 CfA Prize Postdoctoral Fellowship (excerpt).</p>"
+  }
+ ],
+ "total_count": 3,
+ "count": 3,
+ "page": 1,
+ "limit": 500
+}

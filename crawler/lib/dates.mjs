@@ -113,8 +113,10 @@ const ROLLING = [
   /\bappl[a-z]*\b[^.]{0,60}\bthroughout\s+the\s+year\b/i,
   /\ball\s+(?:the\s+)?year\s+round\b/i,
   /\bon\s+a\s+rolling\s+basis\b/i,
-  /\brolling\s+(?:call|admissions?|applications?|deadline)\b/i,
+  /\brolling\s+(?:call|admissions?|applications?|deadline|advertisements?|advt\.?)\b/i,
   /\bno\s+(?:fixed\s+)?(?:last\s+date|deadline)\b/i,
+  // IIT faculty adverts: "This is a rolling advertisement … processed periodically / in two cycles".
+  /\b(?:applications?|they)\s+(?:will|shall)\s+be\s+processed\s+(?:periodically|in\s+(?:two|three|four|\d)\s+cycles)\b/i,
   /\b(?:apply|applications?|submitted|considered|accepted|received)\b[^.]{0,40}?\bat\s+any\s+time\b/i,
 ];
 const ROLLING_NOT = /\b(?:withdraw|cancel|terminat|modif|amend|revok|reject|discontinu|chang)[a-z]*\b[^.]{0,40}\bat\s+any\s+time\b|\bat\s+any\s+time\b[^.]{0,40}\b(?:withdraw|cancel|terminat|modif|amend|revok|reject|discontinu|without\s+(?:any\s+)?(?:notice|reason))/i;
@@ -130,6 +132,28 @@ export function rollingCue(text) {
     const to = text.indexOf('.', m.index + m[0].length);
     if (/at\s+any\s+time/i.test(m[0]) && ROLLING_NOT.test(text.slice(from, to < 0 ? undefined : to + 1))) continue;
     return m[0].replace(/\s+/g, ' ').trim();
+  }
+  return null;
+}
+
+// An advert that says it has stopped taking applications: "Online application is closed",
+// "Currently not accepting applications", "This application window closed on 31 July 2026". It
+// is expired whatever else the page says (a closed rolling advert is still listed at IIT Madras,
+// IIT Goa and IIT Dharwad). Result and shortlist notices are not closures.
+const CLOSED = [
+  /\b(?:online\s+)?applications?\s+(?:portal\s+|window\s+)?(?:is|are|has\s+been|have\s+been|stands?)\s+(?:now\s+)?closed\b/i,
+  /\b(?:currently|presently)\s+not\s+accepting\s+(?:any\s+)?(?:new\s+)?applications?\b/i,
+  /\bno\s+longer\s+accepting\s+(?:new\s+)?applications?\b/i,
+  /\bapplications?\s+(?:window|portal)\s+closed\s+on\b/i,
+  /\bnew\s+applications\s+are\s+no\s+longer\s+accepted\b/i,
+];
+
+/** The phrase saying an advert no longer takes applications, or null. */
+export function closedCue(text) {
+  if (!text) return null;
+  for (const re of CLOSED) {
+    const m = re.exec(text);
+    if (m) return m[0].replace(/\s+/g, ' ').trim();
   }
   return null;
 }

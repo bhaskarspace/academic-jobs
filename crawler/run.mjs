@@ -134,7 +134,9 @@ async function main() {
       itemsBySource[s.id] = items;
       await cache.set(cachedKey, items);
       await cache.set(goneKey, goneBySource[s.id]);
-      health[s.id] = { ok: true, items: items.length, new: added.length, gone: gone.length, firstRun: !prevState.links || undefined, ms: Date.now() - t0, links: curIds };
+      health[s.id] = { ok: true, items: items.length, new: added.length, gone: gone.length, firstRun: !prevState.links || undefined, ms: Date.now() - t0, links: curIds,
+        // Detail pages an adapter capped per run (AJO job pages read for "deadline enforced").
+        backlog: items.backlog?.waiting ? items.backlog : undefined };
     } catch (e) {
       itemsBySource[s.id] = prevItems;
       const code = errorCode(e);

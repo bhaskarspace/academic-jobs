@@ -1,7 +1,8 @@
 // Raw adapter item -> Posting (see PLAN.md "Normalisation"), and merging of items that resolved
 // to the same stable ID.
 import { snippet, clean, englishText, englishTitle } from './text.mjs';
-import { extractDeadlineInfo, rollingCue, reviewStart } from './dates.mjs';
+import { extractDeadlineInfo, rollingCue, reviewStart, closedCue } from './dates.mjs';
+import { restrictedCue } from './eligibility.mjs';
 import { advertFacts, postDescription } from './advert.mjs';
 import { dropGarbled } from './garble.mjs';
 
@@ -16,6 +17,15 @@ const RANK = { high: 3, medium: 2, low: 1 };
 // in the same text still wins over the text's rolling phrase (a rolling programme with a dated
 // round), but a walk-in or "within N days" date doesn't.
 function deadlineOf(raw, title, body, pdfText) {
+  if (raw.deadline && raw.scheme) {
+    // AJO / MathJobs: a deadline without the "deadline enforced" star only starts the review; the
+    // advert stays listed (and open) until its listed-until date. The advert text can say the same
+    // ("review begins on <that date> … until filled") before the job page has been read.
+    const listed = raw.listedUntil && raw.listedUntil > raw.deadline ? raw.listedUntil : null;
+    if (raw.enforced === false && listed) return { rolling: true, from: 'source', cue: 'deadline not enforced', confidence: 'high', reviewFrom: raw.deadline, until: listed };
+    const rs = raw.enforced !== true ? reviewStart(body) : null;
+    if (rs && rs.date === raw.deadline) return { rolling: true, from: 'page', cue: rs.cue, confidence: 'medium', reviewFrom: rs.date, until: listed };
+  }
   if (raw.deadline) return { date: raw.deadline, kind: 'deadline', confidence: 'high', from: raw.scheme ? 'source' : 'list' };
   // A standing call ("apply any time") has no deadline, whatever dates its page mentions.
   if (raw.rolling) return { rolling: true, from: 'list' };
@@ -44,10 +54,12 @@ function deadlineOf(raw, title, body, pdfText) {
 
 // An admissions call that covers physics covers all of it: tag the subfields, so the call shows in
 // the general-calls section of any physics topic search.
+// The same holds for an institute-wide rolling faculty advert that lists Physics among its departments
+// (most IITs keep one): a general call, not a topic.
 const PHYSICS_SUBFIELDS = ['hep-th', 'hep-ph', 'cond-mat', 'gr-qc', 'astro-ph', 'quant-ph', 'math-ph', 'nucl'];
-function fieldsWithAdmissions(raw, fields) {
+function fieldsWithAdmissions(raw, fields, general = false) {
   const out = new Set(fields);
-  if (raw.admissions && out.has('physics')) for (const f of PHYSICS_SUBFIELDS) out.add(f);
+  if ((raw.admissions || raw.generalCall || general) && out.has('physics')) for (const f of PHYSICS_SUBFIELDS) out.add(f);
   return [...out].sort();
 }
 
@@ -63,12 +75,26 @@ export function normalize(raw, { categorize, fieldsOf, sourceName, gone = null, 
   const subjectText = raw.subject ?? (board ? '' : `${raw.title ?? ''}\n${body.slice(0, 600)}\n${pdfDesc.slice(0, 1500)}`
     .replace(/science\s+education(?:\s+and\s+research)?|ministry\s+of\s+education|education\s+(?:and|&)\s+research/gi, ' '));
   const dl = deadlineOf(raw, titleRaw, body, pdfText);
+  // An advert that says it no longer takes applications is closed, rolling or not. Institute pages
+  // only (a board removes a closed advert from its feed).
+  const closed = board ? null
+    : (closedCue(`${titleRaw}\n${body}`) && { cue: closedCue(`${titleRaw}\n${body}`), from: 'page' })
+      ?? (closedCue(pdfText) && { cue: closedCue(pdfText), from: 'pdf' }) ?? null;
+  // Reserved-category drives: flagged on the card, never filtered out.
+  const restrictedTitle = restrictedCue(titleRaw, { title: true });
+  const restrictedBody = !restrictedTitle && !board ? restrictedCue(body) : null;
+  const restrictedPdf = !restrictedTitle && !restrictedBody && !board ? restrictedCue(pdfText) : null;
+  const restricted = restrictedTitle || restrictedBody
+    ? { cue: restrictedTitle || restrictedBody, confidence: 'medium' }
+    : restrictedPdf ? { cue: restrictedPdf, confidence: 'low' } : null;
   // Snippet: the post description, not the letterhead. A one-line page summary ("Temporary and
   // contractual ... in Physics department") is followed by the PDF's description.
   const pageEn = englishText(body);
   const pageDesc = board ? pageEn : postDescription(body) || pageEn;
   const snippetText = !board && pdfDesc && pageEn.length < 200 ? [pageEn, pdfDesc].filter(Boolean).join(' — ') : pageDesc;
   const facts = board ? {} : advertFacts(`${body}\n${pdfText}`, { listRef: raw.ref ?? null, listPi: raw.pi ?? null });
+  const categories = categorize({ scheme: raw.scheme, values: raw.values, fixed: raw.fixedCategories, title: raw.title ?? '', body: pdfText ? `${body}\n${pdfDesc}` : body,
+    institution: [raw.institution, raw.institutionAlt].filter(Boolean).join('; ') });
   return {
     sources: [{ source: raw.source, name: sourceName, url: raw.url, sourceId: raw.sourceId, ...(gone ? { gone } : {}) }],
     gone: gone ?? null,
@@ -84,10 +110,10 @@ export function normalize(raw, { categorize, fieldsOf, sourceName, gone = null, 
     city: raw.city ?? null,
     subject: raw.subject ?? null,
     ref: raw.ref ?? null,
-    categories: categorize({ scheme: raw.scheme, values: raw.values, fixed: raw.fixedCategories, title: raw.title ?? '', body: pdfText ? `${body}\n${pdfDesc}` : body,
-      institution: [raw.institution, raw.institutionAlt].filter(Boolean).join('; ') }),
+    categories,
     // Union with the source's fixed fields (an IISER PhD admissions page covers its departments).
-    fields: fieldsWithAdmissions(raw, [...new Set([...fieldsOf({ arxiv: raw.arxiv, subject: subjectText }), ...(raw.fixedFields ?? [])])]),
+    fields: fieldsWithAdmissions(raw, [...new Set([...fieldsOf({ arxiv: raw.arxiv, subject: subjectText }), ...(raw.fixedFields ?? [])])],
+      !board && Boolean(dl?.rolling) && categories.some((c) => c.category === 'faculty')),
     posted: raw.posted ?? null,
     // Institute pages often give the date only in prose or in the PDF ("Walk-in interviews on ...").
     deadline: dl?.date ?? null,
@@ -96,6 +122,10 @@ export function normalize(raw, { categorize, fieldsOf, sourceName, gone = null, 
     rollingInfo: dl?.rolling && dl.from !== 'list' ? { from: dl.from, cue: dl.cue, confidence: dl.confidence } : null,
     // A rolling call's review-start date ("review of applications will begin on …"): shown, never a deadline.
     reviewFrom: dl?.reviewFrom ?? null,
+    // A soft board deadline's listed-until date: the rolling call is hidden after it.
+    until: dl?.until ?? null,
+    closed,
+    restricted,
     pdfUrls: raw.pdfUrls ?? [],
     pdfInfo: raw.pdfInfo ?? [],
     facts,

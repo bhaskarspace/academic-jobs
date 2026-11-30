@@ -123,7 +123,9 @@ export function parseQuery(engine, q) {
 
 // Removed from every source counts as expired: hidden unless expired postings are shown. A posting
 // only gone from an institute's list page (`ol`) stays until its own deadline.
-export const isExpired = (d, today) => Boolean((d.g && !d.ol) || (d.d && d.d < today));
+// Expired: removed from every source (unless its deadline is still ahead), past its deadline, past
+// a soft deadline's listed-until date, or closed in the advert's own words.
+export const isExpired = (d, today) => Boolean((d.g && !d.ol) || (d.d && d.d < today) || (d.un && d.un < today) || d.cl);
 
 /** Does a document match a field facet? `physics` is the group of every physics field. */
 export function fieldFacet(d, key) {

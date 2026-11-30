@@ -1,10 +1,25 @@
 // AcademicJobsOnline / MathJobs public JSON feed (same software). The feed's own hint invites
 // reuse ("Please let us know if you need any new data fields in the feed").
 import { htmlToText } from '../lib/text.mjs';
-import { parseDate } from '../lib/dates.mjs';
+import { parseDate, todayISO } from '../lib/dates.mjs';
 import { postingAliases } from '../lib/aliases.mjs';
 
-export async function crawl(source, { http, log }) {
+// AJO's deadline is soft unless the advert marks it "deadline enforced" (a star with that title on
+// the job page and the listing pages; the JSON feed doesn't carry it). An unenforced deadline only
+// starts the review: the advert stays open until its listed-until date (close_date_raw). Each job
+// page is read once, at first sight, and only when it matters (a deadline before listed-until).
+export const ENFORCED_PER_RUN = 150;
+const ENFORCED_KEY = 'ajo-enforced:v1:';
+
+/** "deadline enforced" on a job page: true, false, or null when the page has no deadline block. */
+export function parseEnforced(html) {
+  const i = html.search(/Appl(?:ication)?\s+Deadline\s*:/i);
+  if (i < 0) return null;
+  const block = html.slice(i, i + 600);
+  return /deadline enforced/i.test(block);
+}
+
+export async function crawl(source, { http, log, cache, today }) {
   const limit = source.pageSize ?? 500;
   const items = [];
   let total = Infinity;
@@ -30,11 +45,40 @@ export async function crawl(source, { http, log }) {
         values: type ? [type] : [],
         subject: r.subject || '',
         deadline: parseDate(r.deadline_raw) ?? parseDate(r.close_date_raw),
+        listedUntil: parseDate(r.close_date_raw),
         posted: parseDate(r.open_date_raw),
         body: htmlToText([r.description, r.qualifications].filter(Boolean).join('\n')),
       });
     }
   }
   log(`${items.length} of ${total} postings`);
+  await readEnforced(items, source, { http, log, cache, today });
   return items;
+}
+
+async function readEnforced(items, source, { http, log, cache, today }) {
+  if (!cache || source.enforced === false) return;
+  const day = today ?? todayISO();
+  const perRun = source.enforcedPerRun ?? ENFORCED_PER_RUN;
+  let fetched = 0;
+  let waiting = 0;
+  for (const it of items) {
+    const soft = it.deadline && it.listedUntil && it.listedUntil > it.deadline && it.listedUntil >= day;
+    if (!soft || !it.url) continue;
+    const key = ENFORCED_KEY + it.url;
+    const known = await cache.get(key);
+    if (known) { it.enforced = known.enforced ?? undefined; continue; }
+    if (fetched >= perRun) { waiting++; continue; }
+    try {
+      const res = await http.get(it.url, { conditional: false });
+      const enforced = parseEnforced(res.body);
+      await cache.set(key, { enforced });
+      it.enforced = enforced ?? undefined;
+      fetched++;
+    } catch (e) {
+      log(`job page failed ${it.url}: ${e.code || e.message}`);
+    }
+  }
+  if (fetched || waiting) log(`deadline enforced?: ${fetched} job pages read${waiting ? `, ${waiting} waiting for the next run` : ''}`);
+  Object.defineProperty(items, 'backlog', { value: { what: 'job pages', waiting, perRun } });
 }
