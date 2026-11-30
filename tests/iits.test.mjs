@@ -128,17 +128,17 @@ test('AJO job pages: the "deadline enforced" star', async () => {
   assert.equal(ajo.parseEnforced('<html><body>No deadline block</body></html>'), null);
 });
 
-async function crawlAjo({ perRun, cached = {} } = {}) {
+async function crawlAjo({ perRun, cached = {}, budgetSec, slowMs = 0 } = {}) {
   const feed = await fx('ajo/feed-soft.json');
   const pages = { 'https://academicjobsonline.org/ajo/jobs/32461': 'ajo/job-32461-enforced.html', 'https://academicjobsonline.org/ajo/jobs/32236': 'ajo/job-32236-soft.html',
     'https://academicjobsonline.org/ajo/jobs/32304': 'ajo/job-32236-soft.html' };
   const calls = [];
   const http = {
     json: async (u) => { calls.push(u); return { data: JSON.parse(feed) }; },
-    get: async (u, o) => { calls.push(u); assert.equal(o?.conditional, false, 'one-off page, no 304 body cache'); return { url: u, body: await fx(pages[u]) }; },
+    get: async (u, o) => { calls.push(u); if (slowMs) await new Promise((r) => setTimeout(r, slowMs)); assert.equal(o?.conditional, false, 'one-off page, no 304 body cache'); return { url: u, body: await fx(pages[u]) }; },
   };
   const m = new Map(Object.entries(cached));
-  const items = await ajo.crawl({ ...src('ajo'), enforcedPerRun: perRun }, { http, log: () => {}, cache: { get: async (k) => m.get(k) ?? null, set: async (k, v) => { m.set(k, v); } }, today });
+  const items = await ajo.crawl({ ...src('ajo'), enforcedPerRun: perRun, enforcedBudgetSec: budgetSec }, { http, log: () => {}, cache: { get: async (k) => m.get(k) ?? null, set: async (k, v) => { m.set(k, v); } }, today });
   const posts = Object.fromEntries(items.map((it) => [it.sourceId, normalize(it, { categorize: cat, fieldsOf, sourceName: 'AJO' })]));
   return { items, posts, calls, cache: m };
 }
@@ -429,6 +429,9 @@ test('IIT Mandi: teaching table, undated project adverts, PhD rows from the firs
   assert.equal(pdf.posted, '2026-11-26');
   assert.equal(cats(pdf), 'postdoc:medium');
   assert.equal(cats(t.find(/Assistant Professor/)), 'faculty:medium');
+  const links = t.items.flatMap((it) => [it.url, ...(it.pdfUrls ?? [])]).filter(Boolean);
+  assert.ok(links.some((u) => /iitmandi\.ac\.in\/recruitment\/.+\.pdf/.test(u)));
+  assert.ok(links.every((u) => !/^http:\/\/(www\.)?iitmandi\.ac\.in/.test(u)), 'httpsLinks: own-host http links go over https');
   const p = await crawlFx('iit-mandi-projects', { '': 'iit-mandi/projects.html' });
   assert.equal(p.posts.length, 3);
   assert.ok(p.posts.every((x) => x.deadline == null), 'no dates on the page: kept, flagged as no deadline');
@@ -548,4 +551,10 @@ test('dates: a day run into its month, applications windows, closing portals', a
   assert.equal(extractDeadlineInfo('Ph.D. applications window 13/10/2026 16/11/2026 Exams 18/11/2026').date, '2026-11-16');
   assert.equal(extractDeadlineInfo('Closing of Ph.D. application portal 13 Nov 2026').date, '2026-11-13');
   assert.ok(closedCue('Link to Apply: Portal is closed'));
+});
+
+test('AJO: job-page reads stop at the time budget (crawl-delay 5 s would otherwise trip the watchdog)', async () => {
+  const { items, calls } = await crawlAjo({ budgetSec: 0.05, slowMs: 80 });
+  assert.equal(calls.filter((u) => /\/ajo\/jobs\//.test(u)).length, 1, 'the first page is read, then the budget is spent');
+  assert.equal(items.backlog.waiting, 2);
 });

@@ -1206,6 +1206,7 @@ sources:
     country: IN
     # robots.txt has a Bingbot group only (disallowing /recruitment); nothing applies to other agents.
     url: https://iitmandi.ac.in/recruitments/teaching
+    httpsLinks: true          # PDFs are linked over http; port 80 doesn't answer
     columns: { title: title, start: posted, end: deadline, advt: pdf }
 
   - id: iit-mandi-projects
@@ -1215,6 +1216,7 @@ sources:
     institution: Indian Institute of Technology Mandi
     country: IN
     url: https://iitmandi.ac.in/recruitments/project
+    httpsLinks: true          # PDFs are linked over http; port 80 doesn't answer
     columns: { title: title, advt: pdf }
 
   - id: iit-mandi-phd
@@ -1224,6 +1226,7 @@ sources:
     institution: Indian Institute of Technology Mandi
     country: IN
     url: https://iitmandi.ac.in/phdadmissions
+    httpsLinks: true          # PDFs are linked over http; port 80 doesn't answer
     # The first table is the PhD tab (the second repeats it for the dual-degree tab).
     table: 'table:first-of-type'
     columns: { advertisement: [title, pdf], schools: subject, start: posted, end: deadline }

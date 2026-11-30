@@ -366,8 +366,8 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
    - Folded in (2026-11-30):
      - **AJO/MathJobs soft deadlines.** A board deadline without AJO's "deadline enforced" star, followed by a later
        "listed until" date, is a review date: the card reads "Rolling call · review from <date> · listed until <date>"
-       and the posting expires at listed-until. The star is read once per new job page (150 per run, the rest backfill;
-       cached in the Actions cache). Text saying review begins on the deadline and runs until filled gives the same
+       and the posting expires at listed-until. The star is read once per new job page (at most 150 or 5 minutes per run, since
+       AJO's crawl-delay is 5 s; the rest backfill; cached in the Actions cache). Text saying review begins on the deadline and runs until filled gives the same
        result before the page is read. MathJobs pages use the same markup.
      - **Mac dispatch safety net** (`mac/`; see Phase 5's schedule note).
      - **Actions on current majors:** checkout v7, setup-node v7, cache v6, upload-artifact v7, upload-pages-artifact v5,

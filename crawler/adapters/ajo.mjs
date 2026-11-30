@@ -9,6 +9,9 @@ import { postingAliases } from '../lib/aliases.mjs';
 // starts the review: the advert stays open until its listed-until date (close_date_raw). Each job
 // page is read once, at first sight, and only when it matters (a deadline before listed-until).
 export const ENFORCED_PER_RUN = 150;
+// AJO's crawl-delay is 5 s (about 6.5 s a page in practice), so 150 pages would take ~16 min and trip the
+// 10-minute watchdog. Stop reading job pages after this many seconds; the rest wait for the next run.
+export const ENFORCED_BUDGET_SEC = 300;
 const ENFORCED_KEY = 'ajo-enforced:v1:';
 
 /** "deadline enforced" on a job page: true, false, or null when the page has no deadline block. */
@@ -60,6 +63,8 @@ async function readEnforced(items, source, { http, log, cache, today }) {
   if (!cache || source.enforced === false) return;
   const day = today ?? todayISO();
   const perRun = source.enforcedPerRun ?? ENFORCED_PER_RUN;
+  const budgetMs = (source.enforcedBudgetSec ?? ENFORCED_BUDGET_SEC) * 1000;
+  const started = Date.now();
   let fetched = 0;
   let waiting = 0;
   for (const it of items) {
@@ -68,7 +73,7 @@ async function readEnforced(items, source, { http, log, cache, today }) {
     const key = ENFORCED_KEY + it.url;
     const known = await cache.get(key);
     if (known) { it.enforced = known.enforced ?? undefined; continue; }
-    if (fetched >= perRun) { waiting++; continue; }
+    if (fetched >= perRun || Date.now() - started > budgetMs) { waiting++; continue; }
     try {
       const res = await http.get(it.url, { conditional: false });
       const enforced = parseEnforced(res.body);

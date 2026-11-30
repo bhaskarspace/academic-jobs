@@ -17,6 +17,9 @@
 //   request: { method, body, encoding }   options for the list request (json-api endpoints).
 //   rollingRows: true   every row is a standing opening (a "current openings" list with no dates).
 //   titleStrip: regex   cut from every title (html-list applies it before reading titleDates).
+//   httpsLinks: true    http:// links to the list page's own host (with or without www.) are fetched over
+//                       https (IIT Mandi links its PDFs over http, and port 80 doesn't answer). Opt-in, since
+//                       changing a crawled source's links would change its postings' source ids.
 // A row is { title, url?, ref?, deadline?, posted?, body?, subject?, pi?, pdfUrls? }.
 import * as cheerio from 'cheerio';
 import { clean, canonicalUrl } from './text.mjs';
@@ -129,6 +132,12 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
       const rest = r.title.slice(m[0].length).trim();
       if (rest) r.title = rest.replace(/^[“"](.+?)[”"]/, '$1');
     }
+  }
+  if (source.httpsLinks) {
+    const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return null; } };
+    const own = host(source.url ?? source.urls?.[0]);
+    const up = (u) => (u && /^http:\/\//i.test(u) && host(u) === own ? u.replace(/^http:/i, 'https:') : u);
+    for (const r of rows) { r.url = up(r.url); if (r.pdfUrls) r.pdfUrls = r.pdfUrls.map(up); }
   }
   // titleStrip (any adapter): link text that is not part of the title ("… Click here to apply").
   if (source.titleStrip) {
