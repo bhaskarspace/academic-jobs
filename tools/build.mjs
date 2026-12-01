@@ -45,6 +45,8 @@ for (const f of ['index.html', 'status.html', 'styles.css']) await copyFile(path
 const { built, postings } = JSON.parse(await readFile(postingsFile, 'utf8'));
 const cfg = await loadIndexConfig();
 const idx = buildIndex(postings, { ...cfg, built });
+const unmapped = [...new Set(idx.docs.filter((d) => d.c && !d.rn).map((d) => d.c))];
+if (unmapped.length) console.error(`regions: no region for country code(s) ${unmapped.join(', ')} (config/regions.yaml)`);
 const json = JSON.stringify(idx.split.core);
 const pdfJson = JSON.stringify(idx.split.pdf);
 await writeFile(path.join(out, 'data', 'index.json'), json);

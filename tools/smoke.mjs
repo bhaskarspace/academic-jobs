@@ -180,6 +180,30 @@ check('… from INSPIRE and from AJO', r.jobs.some((j) => /INSPIRE/.test(j.sourc
 check('… with highlighted terms, or a "via" chip for hits in the ad text', r.jobs.slice(0, 5).every((j) => j.marks.length > 0 || j.via.length > 0));
 if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.png') });
 
+// Region filter (Phase 14): India alone shows only Indian postings; several regions; remembered, the URL wins.
+{
+  const where = () => page.evaluate(() => [...document.querySelectorAll('.job')].map((j) => j.querySelector('.where')?.textContent ?? ''));
+  const rgr = await run('?q=postdoc&rg=india&f=');
+  const places = await where();
+  const notIndia = places.filter((w) => !/India$|· India\b/.test(w));
+  check('region India: only Indian postings', rgr.jobs.length > 0 && notIndia.length === 0, `${rgr.jobs.length} cards; not India: ${notIndia.slice(0, 3).join(' | ')}`);
+  const chips = await page.evaluate(() => [...document.querySelectorAll('#regions .cat')].map((b) => `${b.firstChild.textContent}${b.getAttribute('aria-pressed') === 'true' ? '*' : ''}`));
+  check('… the India chip is pressed, "All regions" is not', chips.includes('India*') && chips.includes('All regions'), chips.join(', '));
+  await page.evaluate(() => [...document.querySelectorAll('#regions .cat')].find((b) => b.firstChild.textContent === 'Europe')?.click());
+  await page.waitForFunction(() => /rg=europe%2Cindia|rg=europe,india/.test(location.search));
+  const two = await where();
+  check('… adding Europe shows both (any of the chosen regions)', two.some((w) => /India/.test(w)) && two.some((w) => !/India/.test(w)), new URL(page.url()).search);
+  await page.goto(`${base}?q=postdoc`);
+  await page.waitForFunction(() => !/Loading/.test(document.getElementById('summary').textContent));
+  const kept = await page.evaluate(() => [...document.querySelectorAll('#regions .cat[aria-pressed="true"]')].map((b) => b.firstChild.textContent));
+  check('… remembered on the next visit', kept.join() === 'Europe,India', kept.join());
+  await page.goto(`${base}?q=postdoc&rg=`);
+  await page.waitForFunction(() => !/Loading/.test(document.getElementById('summary').textContent));
+  const cleared = await page.evaluate(() => document.querySelector('#regions .cat')?.getAttribute('aria-pressed'));
+  check('… and a URL with rg= (empty) overrides it: All regions', cleared === 'true');
+  await page.evaluate(() => document.querySelector('#regions .cat').click()); // leave "All regions" stored for later checks
+}
+
 // Footer link back to the homepage, on the search and status pages (Phase 13).
 for (const pg of ['', 'status.html']) {
   await page.goto(`${base}${pg}`);
