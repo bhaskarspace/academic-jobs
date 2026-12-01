@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 in review. Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 

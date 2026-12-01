@@ -132,3 +132,15 @@ test('an institute posting off its list page stays visible until its deadline; a
   const mixed = mergePostings([n('iiser-pune-openings', '2026-12-15', now, true), n('ajo', '2026-12-15', now, false)]);
   assert.equal(mixed.goneSoft, false, 'a board dropping it means it closed');
 });
+
+test('an emptyOk source with an open issue closes once a run resets its streak (no items needed)', () => {
+  const h = (o) => ({ sources: { niser: { crawled: true, ok: true, items: 0, zeroStreak: 0, ...o } }, certs: [] });
+  const open = [{ number: 13, body: '<!-- health:source:niser -->' }];
+  const [a] = planIssues(h({}), open);
+  assert.equal(a.action, 'close');
+  assert.equal(a.number, 13);
+  assert.match(a.comment, /empty by design/);
+  assert.deepEqual(planIssues(h({ ok: false, zeroStreak: 0 }), open), [], 'a failed run is not a recovery');
+  assert.deepEqual(planIssues(h({ zeroStreak: 1 }), open), [], 'a zero run that still counts is not a recovery');
+  assert.match(planIssues(h({ items: 4 }), open)[0].comment, /returned items again/);
+});
