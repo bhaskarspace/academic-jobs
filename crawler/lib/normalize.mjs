@@ -17,7 +17,7 @@ const RANK = { high: 3, medium: 2, low: 1 };
 // deadline: the source says so (`rolling:`), or the text does. An explicit "last date / deadline"
 // in the same text still wins over the text's rolling phrase (a rolling programme with a dated
 // round), but a walk-in or "within N days" date doesn't.
-function deadlineOf(raw, title, body, pdfText) {
+function deadlineOf(raw, title, body, pdfText, ocrText = '') {
   if (raw.deadline && raw.scheme) {
     // AJO / MathJobs: a deadline without the "deadline enforced" star only starts the review; the
     // advert stays listed (and open) until its listed-until date. The advert text can say the same
@@ -38,8 +38,20 @@ function deadlineOf(raw, title, body, pdfText) {
     const cue = rollingCue(body);
     return cue ? { rolling: true, from: 'page', cue, confidence: 'medium' } : null;
   }
-  for (const [from, text] of [['page', `${title}\n${body}`], ['pdf', pdfText]]) {
+  // OCR text of a scanned PDF last (crawler/lib/ocr.mjs): a misread digit is a wrong date, so whatever it gives is low.
+  for (const [from, text] of [['page', `${title}\n${body}`], ['pdf', pdfText], ['ocr', ocrText]]) {
     if (!text) continue;
+    if (from === 'ocr') {
+      const d0 = extractDeadlineInfo(text, { posted: raw.posted ?? null, latest: Boolean(raw.admissions) });
+      // A scan also carries old dates (a reference to a 2019 order): an OCR date before the posting date, or more
+      // than a year old with no posting date, is not this advert's deadline.
+      const floor = raw.posted ?? `${new Date().getUTCFullYear() - 1}-01-01`;
+      const d = d0 && d0.date >= floor ? d0 : null;
+      const cue = rollingCue(text);
+      if (d?.kind === 'deadline' || (d && !cue)) return { date: d.date, kind: d.kind, confidence: 'low', from, cue: d.cue };
+      if (cue) return { rolling: true, from, cue, confidence: 'low' };
+      continue;
+    }
     const d = extractDeadlineInfo(text, { posted: raw.posted ?? null, latest: Boolean(raw.admissions) });
     // A stated last date wins over a rolling phrase, except when that date only starts the review
     // of a call that runs until filled ("review will begin on …", "priority deadline").
@@ -85,9 +97,18 @@ export function normalize(raw, { categorize, fieldsOf, sourceName, gone = null, 
   const pdfText = board ? '' : String(raw.pdfText ?? '');
   const titleRaw = raw.titleOriginal ?? raw.title ?? '';
   const pdfDesc = pdfText ? postDescription(pdfText) : '';
-  const dl = applyCorrigenda(raw, deadlineOf(raw, titleRaw, body, pdfText));
-  const categories = categorize({ scheme: raw.scheme, values: raw.values, fixed: raw.fixedCategories, title: raw.title ?? '', body: pdfText ? `${body}\n${pdfDesc}` : body,
+  // OCR text of scanned PDFs: indexed (low weight) and a low-confidence fallback; never shipped.
+  const ocrText = board ? '' : String(raw.ocrText ?? '');
+  const dl = applyCorrigenda(raw, deadlineOf(raw, titleRaw, body, pdfText, ocrText));
+  let categories = categorize({ scheme: raw.scheme, values: raw.values, fixed: raw.fixedCategories, title: raw.title ?? '', body: pdfText ? `${body}\n${pdfDesc}` : body,
     institution: [raw.institution, raw.institutionAlt].filter(Boolean).join('; ') });
+  // A scanned advert's list title is often bare ("Advertisement No. 12/2026"): when nothing more specific than
+  // "other" fired, the categories of the scan's opening (where the post is named) are added, each at low confidence.
+  // A whole page mentions PhD, postdoc and faculty alike, so more than two at once is no answer.
+  if (ocrText && categories.every((c) => c.category === 'other')) {
+    const fromOcr = categorize({ title: '', body: ocrText.slice(0, 800), institution: '' }).filter((c) => c.category !== 'other');
+    if (fromOcr.length && fromOcr.length <= 2) categories = fromOcr.map((c) => ({ category: c.category, confidence: 'low' }));
+  }
   // An institute-wide rolling faculty advert names its departments further down than the usual
   // window ("in the departments of Aerospace Engineering, …, Physics, …"): read all of it.
   const generalFaculty = !board && Boolean(dl?.rolling) && categories.some((c) => c.category === 'faculty');
@@ -154,6 +175,7 @@ export function normalize(raw, { categorize, fieldsOf, sourceName, gone = null, 
     snippet: snippet(snippetText),
     body,
     pdfText,
+    ocrText: ocrText || undefined,
     _prio: prio(raw.source),
   };
 }
@@ -184,6 +206,8 @@ export function mergePostings(list, { namesSubject = null } = {}) {
     for (const k of ['posted', 'country', 'institution', 'institutionAlt', 'applyUrl', 'subject']) out[k] ??= q[k];
     for (const [k, f] of Object.entries(q.facts ?? {})) if (!out.facts?.[k] || RANK[f.confidence] > RANK[out.facts[k].confidence]) out.facts = { ...out.facts, [k]: f };
     if (q.pdfText && !(out.pdfText ?? '').includes(q.pdfText)) out.pdfText = [out.pdfText, q.pdfText].filter(Boolean).join('\n\n');
+    for (const c of q.corrigenda ?? []) if (!(out.corrigenda ?? []).some((x) => x.title === c.title && x.url === c.url)) out.corrigenda = [...(out.corrigenda ?? []), c];
+    if (q.ocrText && !(out.ocrText ?? '').includes(q.ocrText)) out.ocrText = [out.ocrText, q.ocrText].filter(Boolean).join('\n\n');
     out.pdfInfo = [...(out.pdfInfo ?? []), ...(q.pdfInfo ?? []).filter((i) => !(out.pdfInfo ?? []).some((x) => x.url === i.url))];
     if (q.body && !bodies.includes(q.body)) bodies.push(q.body);
     out.pdfUrls = [...new Set([...out.pdfUrls, ...q.pdfUrls])];

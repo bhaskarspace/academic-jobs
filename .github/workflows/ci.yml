@@ -15,8 +15,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Poppler (pdftotext, pdfinfo)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Poppler (pdftotext, pdfinfo, pdftoppm) and tesseract (OCR, English + script detection)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd
       - run: npm ci
       - run: npm test
       - name: No email addresses in fixtures

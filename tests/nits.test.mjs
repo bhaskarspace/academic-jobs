@@ -207,3 +207,12 @@ test('NIT Jamshedpur and NIT Delhi: JSON endpoints the pages load', async () => 
   assert.equal(ap.posted, '2026-10-19');
   assert.match(d.items[0].pdfUrls[0], /^https:\/\/media\.nitdelhi\.ac\.in\/uploads\//);
 });
+
+test('NIT Karnataka detail page: only the advert PDF, not the menu PDFs (brochure, organisation chart)', async () => {
+  const { parseDetail } = await import('../crawler/lib/listing.mjs');
+  const s = src('nit-karnataka-jobs');
+  const u = 'https://www.nitk.ac.in/advertisement-for-project-research-scientist-i-non-medical';
+  const d = parseDetail(await fx('karnataka-detail.html'), s, u);
+  assert.deepEqual(d.pdfUrls, ['https://www.nitk.ac.in/document/attachments/10374/15_NITK_Advt_MACS_Research_Scientist.pdf']);
+  assert.ok(s.detail.v >= 2, 'cached detail pages from before the fix are re-read');
+});

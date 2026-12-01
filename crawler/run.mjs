@@ -18,6 +18,9 @@ import { makeCategorizer, makeFieldTagger } from './lib/categorize.mjs';
 import { normalize, mergePostings } from './lib/normalize.mjs';
 import { findDuplicates } from './lib/dedupe.mjs';
 import { attachPdfs } from './lib/pdf.mjs';
+import { attachOcr } from './lib/ocr.mjs';
+import { foldAcross } from './lib/corrigenda.mjs';
+import { stripEmails } from './lib/text.mjs';
 import { carryForward } from './lib/listing.mjs';
 import { advtAlias } from './lib/advert.mjs';
 import { todayISO } from './lib/dates.mjs';
@@ -87,6 +90,7 @@ async function main() {
   const pdfReports = {};
   const itemsBySource = {};
   const goneBySource = {};
+  const noticesBySource = {}; // notices with no advert on their own page, this run (crawler/lib/corrigenda.mjs)
   // Sources crawl side by side, but not all at once: ~180 connection attempts in the same second made slow Indian
   // hosts miss undici's 10 s connect timeout from GitHub's runners (UND_ERR_CONNECT_TIMEOUT, robots.txt unreachable;
   // the same sources were fine in a run of 21). Per-host spacing (http.mjs) still sets the pace.
@@ -141,6 +145,7 @@ async function main() {
       const { added, gone } = prevState.links ? diffLinks(prevState.links, curIds) : { added: [], gone: [] };
       goneBySource[s.id] = updateGone(goneBySource[s.id], { prevItems, goneIds: gone, curIds, now, soft: SOFT_GONE_ADAPTERS.has(s.adapter) });
       itemsBySource[s.id] = items;
+      if (items.unmatchedNotices) noticesBySource[s.id] = items.unmatchedNotices;
       await cache.set(cachedKey, items);
       await cache.set(goneKey, goneBySource[s.id]);
       health[s.id] = { ok: true, items: items.length, new: added.length, gone: gone.length, firstRun: !prevState.links || undefined, ms: Date.now() - t0, links: curIds,
@@ -153,6 +158,28 @@ async function main() {
       log(`FAILED ${code}: ${e.message}${prevItems.length ? ` (using ${prevItems.length} cached items)` : ''}`);
     }
   });
+
+  // Corrigenda with no advert on their own page, tried against all of the institution's sources (Advt. No. first, then
+  // title). Every pending notice is kept in state (with firstSeen), matched or not, so a match holds in a run that
+  // doesn't crawl the notice's page; a source that failed or wasn't crawled keeps its notices from state.
+  const pendingNotices = {};
+  for (const s of all) {
+    const prev = state.sources[s.id]?.notices ?? [];
+    const fresh = noticesBySource[s.id];
+    const seen = (n) => prev.find((p) => p.title === n.title && p.url === n.url)?.firstSeen ?? now;
+    pendingNotices[s.id] = fresh ? fresh.map((n) => ({ ...n, firstSeen: seen(n) })) : prev;
+  }
+  const institutionOf = new Map(all.map((s) => [s.id, s.institution ?? s.name]));
+  const across = foldAcross(pendingNotices, itemsBySource, (id) => institutionOf.get(id));
+  if (across.matched) console.error(`[notices] ${across.matched} corrigenda matched to an advert on another page of their institution`);
+
+  // Scanned PDF adverts (no text layer): OCR, run-wide and capped (crawler/lib/ocr.mjs). Cached text is attached to
+  // every source's items, crawled this run or not.
+  let ocr = null;
+  if (!flag('no-ocr')) {
+    ocr = await attachOcr(itemsBySource, { http, cache, log: (m) => console.error(`[ocr] ${m}`), today: todayISO(), readFrom: new Set(selected.map((s) => s.id)) });
+    console.error(`[ocr] ${ocr.read} scanned PDFs read (${ocr.hindiPages} Hindi pages skipped, ${ocr.notices} result notices), ${ocr.cached} cached, ${ocr.waiting} waiting, ${ocr.failed.length} failed, ${(ocr.ms / 1000).toFixed(0)} s`);
+  }
 
   const categorize = makeCategorizer(cfg.categories);
   // A weak alias (an external URL a posting links to) is used only if exactly one item of that
@@ -219,6 +246,10 @@ async function main() {
     h.zeroStreak = state.sources[id].zeroStreak;
     h.lastOk = state.sources[id].lastOk;
   }
+  for (const s of all) {
+    if (!pendingNotices[s.id]?.length && !state.sources[s.id]?.notices) continue;
+    state.sources[s.id] = { ...(state.sources[s.id] ?? {}), notices: pendingNotices[s.id].slice(0, 100) };
+  }
   // Every source in the report, including ones not crawled this run.
   const report = {};
   for (const s of all) {
@@ -228,6 +259,10 @@ async function main() {
       const r = pdfReports[s.id];
       report[s.id].pdf = { fetched: r.fetched, skipped: r.skipped.length, truncated: r.truncated.length, imageOnly: r.imageOnly, notices: r.notices, deferred: r.deferred };
     }
+    if (ocr?.bySource[s.id]) report[s.id].ocr = ocr.bySource[s.id];
+    // Notices that match no advert on any of the institution's pages: listed on the status page, never postings.
+    const lone = across.remaining[s.id] ?? [];
+    if (lone.length) report[s.id].notices = lone.slice(0, 30).map((n) => ({ title: stripEmails(n.title).slice(0, 200), url: n.url, firstSeen: n.firstSeen }));
   }
   for (const s of linkOuts) report[s.id] = { name: s.name, institution: s.institution ?? s.name, url: s.url, linkOut: true, note: s.note ?? null, crawled: false, items: 0, zeroStreak: 0 };
   const certs = caExpiries(new Date(now));
@@ -240,6 +275,7 @@ async function main() {
       truncated: Object.entries(pdfReports).flatMap(([source, r]) => r.truncated.map((x) => ({ source, ...x }))),
       imageOnly: Object.values(pdfReports).reduce((a, r) => a + r.imageOnly, 0),
       deferred: Object.values(pdfReports).reduce((a, r) => a + r.deferred, 0),
+      ocr: ocr && { read: ocr.read, cached: ocr.cached, waiting: ocr.waiting, hindiPages: ocr.hindiPages, notices: ocr.notices, failed: ocr.failed, ms: ocr.ms },
     } };
   out.warnings = warningsFor(out);
 

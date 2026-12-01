@@ -120,7 +120,8 @@ function renderFields(counts) {
 }
 
 const resetPages = () => { state.shown = PAGE; state.generalShown = GENERAL_PAGE; };
-const where = (mask) => [1, 2, 4, 8].filter((b) => mask & b).map((b) => FIELD_HINT[b]).join(', ');
+// A scanned PDF read by OCR (scan 2): its text may be misread, so a hit there says so.
+const where = (mask, d) => [1, 2, 4, 8].filter((b) => mask & b).map((b) => (b === 8 && d?.scan === 2 ? 'scanned PDF, read by OCR' : FIELD_HINT[b])).join(', ');
 
 function marked(text, terms) {
   return highlight(text, terms, engine.variants).map((s) => (s.hit ? el('mark', {}, s.text) : s.text));
@@ -160,7 +161,7 @@ function deadlineLine(d) {
   // Read from the advert text rather than given by the list: say so, and how sure it is.
   const how = d.dc
     ? (d.dk === 'r' ? 'Estimated from "within N days of publication" and the posting date'
-      : `Read from the ${d.df === 'pdf' ? 'PDF advert' : 'advert text'}${d.dc === 'l' ? ' (uncertain)' : ''}`)
+      : `Read from the ${d.df === 'ocr' ? 'scanned PDF advert by OCR' : d.df === 'pdf' ? 'PDF advert' : 'advert text'}${d.dc === 'l' ? ' (uncertain)' : ''}`)
     : null;
   const mark = d.dc ? el('span', { class: 'guess', title: how }, d.dk === 'r' ? ' ~?' : '?') : null;
   if (left < 0) return el('span', { class: 'dl past', title: how }, `${d.dk === 'w' ? 'Walk-in was' : 'Closed'} ${fmtDate(d.d)}`, mark);
@@ -185,7 +186,9 @@ function factsLine(d, terms) {
     const relax = fx.ar ? el('span', { class: 'relax', title: fx.ar[0] }, ', relaxation possible') : null;
     parts.push(bit('Age limit', [v, c], [v, relax]));
   }
-  if (d.scan) parts.push(el('span', { class: 'fact', title: 'The PDF is a scan with no text layer, so its content is not searchable yet' }, 'Scanned PDF'));
+  if (d.scan) parts.push(d.scan === 2
+    ? el('span', { class: 'fact', title: 'The PDF is a scan; its text was read by OCR and is searchable, but may be misread' }, 'Scanned PDF (OCR)')
+    : el('span', { class: 'fact', title: 'The PDF is a scan with no text layer; it is waiting to be read by OCR' }, 'Scanned PDF'));
   return el('p', { class: 'facts' }, parts.flatMap((p, i) => (i ? [' · ', p] : [p])));
 }
 
@@ -218,14 +221,14 @@ function card({ doc: d, matched }) {
   const why = bySurface.size || byConcept.size
     ? el('p', { class: 'why' },
       'Matched: ',
-      [...bySurface].map(([surface, mask], i) => [i ? ', ' : '', el('b', {}, surface), ` (in ${where(mask)})`]),
+      [...bySurface].map(([surface, mask], i) => [i ? ', ' : '', el('b', {}, surface), ` (in ${where(mask, d)})`]),
       bySurface.size && byConcept.size ? ' ' : null,
       [...byConcept].map(([id, g]) => {
         const label = engine.concepts[id]?.label ?? id;
         const words = [...g];
         return el('span', { class: 'via', title: `Matched through the concept “${label}” in concepts/physics.yaml` },
           el('i', {}, `via ${label}: `), words.map(([w, mask], i) => [i ? ', ' : '', el('b', {}, w)]),
-          el('i', {}, ` (${where(words.reduce((a, [, m]) => a | m, 0))})`));
+          el('i', {}, ` (${where(words.reduce((a, [, m]) => a | m, 0), d)})`));
       }))
     : null;
   const sources = d.s.map((name, i) => (d.su ? el('a', { href: d.su[i], class: 'src', target: '_blank', rel: 'noopener' }, name) : el('span', { class: 'src' }, name)));
@@ -238,6 +241,9 @@ function card({ doc: d, matched }) {
       isNew ? el('span', { class: 'badge new', title: 'First seen since your last visit' }, 'New') : null),
     d.sn ? el('p', { class: 'snippet' }, marked(d.sn, terms)) : null,
     factsLine(d, terms),
+    // Corrigenda/addenda folded into this advert (list titles and links; the newest last).
+    d.cg ? el('p', { class: 'corr' }, d.cg.length > 1 ? 'Corrigenda: ' : 'Corrigendum: ',
+      d.cg.map(([t, u], i) => [i ? '; ' : '', u ? el('a', { href: u, target: '_blank', rel: 'noopener' }, t) : t])) : null,
     why,
     el('p', { class: 'sources' }, 'Via ', sources.flatMap((s, i) => (i ? [' + ', s] : [s])),
       d.pdf ? [' · ', el('a', { href: d.pdf, target: '_blank', rel: 'noopener' }, 'PDF advert')] : null),

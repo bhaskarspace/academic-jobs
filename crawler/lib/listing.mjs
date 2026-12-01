@@ -12,7 +12,7 @@
 //                     years of undated adverts, as SINP does).
 //   maxExpiredDays: N drop rows whose deadline passed more than N days ago (archives of hundreds of
 //                     closed adverts on one page: IIT Kanpur DoRD, IIT BHU, IIT Delhi IRD).
-//   detail:  { text?, rows?, rowMap?, pdf? }   fetched once per new, unexpired row.
+//   detail:  { text?, rows?, rowMap?, pdf?, v? }   fetched once per new, unexpired row (v: bump to re-read).
 //   pdfs: false       link to PDFs but never fetch them (robots.txt disallows the PDF folder).
 //   request: { method, body, encoding }   options for the list request (json-api endpoints).
 //   rollingRows: true   every row is a standing opening (a "current openings" list with no dates).
@@ -170,7 +170,7 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
     if (ext && (!r.deadline || ext > r.deadline)) r.deadline = ext;
   }
   // Corrigenda/addenda update their original advert instead of being postings (crawler/lib/corrigenda.mjs).
-  const fold = source.corrigenda === false ? { rows, folded: 0, unmatched: 0 } : foldCorrigenda(rows);
+  const fold = source.corrigenda === false ? { rows, folded: 0, unmatched: 0, unmatchedRows: [] } : foldCorrigenda(rows);
   // Announcement noise (tenders, quotations, GeM, EOIs, interview schedules, result lists) is not a posting.
   const noise = fold.rows.filter((r) => noiseKind(r.title));
   const kept = fold.rows.filter((r) => !noiseKind(r.title) && keepRow(r, source, year, today));
@@ -186,7 +186,8 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
     const url = row.url ?? row.pdfUrls?.[0] ?? `${source.url}#${slug(source.anchor === 'ref' && row.ref ? row.ref : row.title)}`;
     const ownUrl = Boolean(row.url ?? row.pdfUrls?.[0]);
     if (source.detail && row.url) {
-      const key = `detail:${row.url}`;
+      // `detail.v` re-reads a source's cached detail pages after its detail selectors change (NIT Karnataka, 2).
+      const key = source.detail.v ? `detail:v${source.detail.v}:${row.url}` : `detail:${row.url}`;
       detail = (await cache.get(key)) ?? null;
       const expired = row.deadline && row.deadline < today;
       if (!detail && !expired) {
@@ -234,6 +235,8 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
   Object.defineProperty(items, 'rowsSeen', { value: rows.length }); // before filters: the markup still matched
   Object.defineProperty(items, 'listFound', { value: listFound || rows.length > 0 }); // the list's markup is there, even if empty
   Object.defineProperty(items, 'notices', { value: { folded: fold.folded, unmatched: fold.unmatched, noise: noise.length } });
+  // Notices with no advert on this page: matched across the institution's sources in run.mjs (foldAcross).
+  Object.defineProperty(items, 'unmatchedNotices', { value: fold.unmatchedRows });
   if (fold.folded || fold.unmatched || noise.length) log(`notices: ${fold.folded} corrigenda folded into their adverts, ${fold.unmatched} with no advert on the page, ${noise.length} announcements dropped (tenders, results, schedules)`);
   log(`${items.length} rows${rows.length !== kept.length ? ` (${rows.length - kept.length} filtered out)` : ''} from ${pagesRead} page${pagesRead > 1 ? 's' : ''}${partial ? ' (stopped: the last page read had no open advert)' : ''}, ${fetched} detail pages fetched${detailErrors ? `, ${detailErrors} detail errors` : ''}`);
   return items;

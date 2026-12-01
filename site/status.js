@@ -15,34 +15,54 @@ function state(s) {
   if (s.linkOut) return ['idle', 'Link-out'];
   if (!s.crawled) return ['idle', 'Not crawled this run'];
   if (s.skipped) return ['skip', `Skipped: ${s.skipped}`];
-  if (!s.ok) return ['fail', 'Failed'];
+  // One failed run (a timeout; the previous postings are kept) is a warning; three in a row fail, as the health issue
+  // opens then (ISSUE_STREAK in crawler/lib/health.mjs; failed runs count in zeroStreak).
+  if (!s.ok) return s.zeroStreak >= STREAK_WARN ? ['fail', 'Failed'] : ['warn', 'Warning'];
   if (s.zeroStreak >= STREAK_WARN) return ['fail', `No items for ${s.zeroStreak} runs`];
   if (s.suspect) return ['warn', s.items ? 'Suspect drop' : 'Returned nothing'];
   // More new PDFs than one run may fetch (120 per source): working through the backlog.
   if (s.pdf?.deferred) return ['fill', `Backfilling, ${s.pdf.deferred} waiting`];
   // Job pages read once per posting, capped per run (AJO's "deadline enforced" star).
   if (s.backlog?.waiting) return ['fill', `Backfilling, ${s.backlog.waiting} waiting`];
+  // Scanned PDFs waiting for OCR (at most 40 a run, run-wide).
+  if (s.ocr?.waiting) return ['fill', `Backfilling, ${s.ocr.waiting} waiting`];
   return ['ok', 'OK'];
 }
 
 function note(s) {
   const bits = [];
   if (s.linkOut && s.note) bits.push(s.note);
-  if (s.error && !s.skipped) bits.push(s.error);
+  if (s.error && !s.skipped) bits.push(s.ok ? s.error : `${s.error}${s.zeroStreak > 1 ? ` (${s.zeroStreak} runs in a row)` : ' (this run)'}`);
   if (s.suspect) bits.push(s.suspect);
   if (s.staleItems) bits.push(`showing ${s.staleItems} items from the last good run`);
   if (s.firstRun) bits.push('first run: no previous list to compare');
   if (s.backlog?.waiting) bits.push(`${s.backlog.waiting} ${s.backlog.what} still to read (at most ${s.backlog.perRun} a run)`);
+  if (s.ocr?.waiting) bits.push(`${s.ocr.waiting} scanned PDFs waiting for OCR (at most 40 a run)`);
+  if (s.ocr?.read) bits.push(`${s.ocr.read} scanned PDFs read by OCR this run`);
   return bits.join('; ');
 }
 
+// Phase 11: corrigenda that matched no advert on any page of their institution (kept in state, never postings).
+function renderNotices(sources) {
+  const rows = Object.entries(sources ?? {}).flatMap(([id, s]) => (s.notices ?? []).map((n) => ({ id, ...n })))
+    .sort((a, b) => String(b.firstSeen ?? '').localeCompare(String(a.firstSeen ?? '')));
+  if (!rows.length) return;
+  $('notices-section').hidden = false;
+  $('notices').tBodies[0].replaceChildren(...rows.map((n) => el('tr', {},
+    el('th', { scope: 'row' }, n.id),
+    el('td', { class: 'note' }, n.url ? el('a', { href: n.url }, n.title) : n.title),
+    el('td', {}, n.firstSeen ? String(n.firstSeen).slice(0, 10) : ''))));
+}
+
 function renderPdfs(p) {
-  if (!p || (!p.skipped?.length && !p.truncated?.length && !p.imageOnly && !p.deferred)) return;
+  if (!p || (!p.skipped?.length && !p.truncated?.length && !p.imageOnly && !p.deferred && !p.ocr?.waiting)) return;
   $('pdfs-section').hidden = false;
   $('pdfs-note').textContent = [
     p.skipped?.length ? `${p.skipped.length} skipped` : '',
     p.truncated?.length ? `${p.truncated.length} read only in part (first 10 pages)` : '',
-    p.imageOnly ? `${p.imageOnly} scanned (no text layer; OCR comes later)` : '',
+    p.imageOnly ? `${p.imageOnly} scanned (no text layer)` : '',
+    // OCR (crawler/lib/ocr.mjs): English pages of open scanned adverts, at most 40 new PDFs a run.
+    p.ocr ? `OCR: ${p.ocr.read} read this run, ${p.ocr.cached} read before${p.ocr.hindiPages ? `, ${p.ocr.hindiPages} Hindi pages skipped` : ''}${p.ocr.waiting ? `, ${p.ocr.waiting} waiting (at most 40 a run)` : ''}${p.ocr.failed?.length ? `, ${p.ocr.failed.length} failed` : ''}` : '',
     p.deferred ? `${p.deferred} waiting for the next run (at most 120 new PDFs per source per run)` : '',
   ].filter(Boolean).join(' · ') + '.';
   $('pdfs').tBodies[0].replaceChildren(...[...(p.skipped ?? []), ...(p.truncated ?? [])].map((x) => el('tr', {},
@@ -61,6 +81,7 @@ async function main() {
     $('stale').textContent = `The data is ${Math.round(ageH)} hours old: no crawl has succeeded since ${when(h.built)}. Check the Actions tab for the scheduled runs.`;
   }
   renderPdfs(h.pdfs);
+  renderNotices(h.sources);
   $('lede').replaceChildren(...[`Last crawl ${when(h.built)}: ${h.postings} postings`, h.gone ? `, ${h.gone} of them removed from their source` : '', '. ',
     h.run ? el('a', { href: h.run }, 'Run log') : ''].filter((x) => x !== ''));
   if (h.warnings?.length) {

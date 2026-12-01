@@ -75,8 +75,8 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   - `--no-cache` ignores the ETag cache.
   - `--all` runs every source.
   - `--runner mac` runs only the sources marked `runner: mac`.
-- Poppler is needed for PDFs: `brew install poppler` on macOS (on CI it's `apt-get install
-  poppler-utils`).
+- Poppler is needed for PDFs, and tesseract for OCR: `brew install poppler tesseract` on macOS (on CI it's
+  `apt-get install poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd`). `--no-ocr` skips the OCR pass.
 
 ## Adding a source
 1. Check its access method (API, RSS or HTML), its robots.txt and its ToS. Add a row to
@@ -142,9 +142,18 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
 - Cron times are UTC, set on odd minutes, twice a day 12 h apart (00:43 and 12:43). `crawl.yml` runs in concurrency group `crawl` and uploads the state as an artifact on every run. Each crawl run re-enables its own workflow through the API when it isn't `active`, which works
   around the 60-day inactivity rule. The search and status pages warn when the data is over 26 h old.
 - PDFs (`crawler/lib/pdf.mjs`): at most 15 MB, the first 10 pages, 3 per posting, 120 new per source per run; text cached
-  under `pdf:v1:<url>` (bump `CACHE_VERSION` to re-extract). The text is indexed as the `pdf` field and never shipped.
+  under `pdf:v<CACHE_VERSION>:<url>` (bump `CACHE_VERSION` to re-extract). The text is indexed as the `pdf` field and never shipped.
   Result notices (selected candidates) are never indexed. Legacy-font (Kruti Dev) lines are dropped by
   `crawler/lib/garble.mjs`; regenerate its word list with `node tools/make-wordlist.mjs` after a full crawl.
+- OCR (`crawler/lib/ocr.mjs`, Phase 11) for scanned PDFs (`imageOnly`): pdftoppm at 300 dpi, the first 3 pages; tesseract
+  English only, after script detection (`--psm 0`, osd) skips Devanagari pages; if every page is Hindi, page 1 is read in
+  English anyway (two-column notices). Only lines with mean word confidence ≥ 65 are kept (English OCR of Devanagari
+  reads 7–56), then the garble filter. At most 40 PDFs (and 8 minutes) per run,
+  run-wide after every source has crawled, open adverts only, scanned NIT adverts first, then the soonest deadline; the
+  rest show as "Backfilling". Cached under `ocr:v2:<url>`. The text is indexed as the `ocr` field (the PDF's bit, half its
+  weight; the card says "scanned PDF, read by OCR"), gives only low-confidence deadlines and categories (the latter only
+  when nothing beyond "other" fired), and is never shipped. OCR fixtures are image-only PDFs of short excerpts, made with
+  `tools/make-scan-fixture.mjs`.
 - Card facts (`crawler/lib/advert.mjs`: Advt. No., PI, project/funding, age limit) and text-derived deadlines carry a
   confidence; the card marks anything not from the list page with "?".
 - AJO/MathJobs deadlines: a deadline without the job page's "deadline enforced" star, followed by a later "listed
