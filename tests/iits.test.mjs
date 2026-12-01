@@ -128,8 +128,9 @@ test('AJO job pages: the "deadline enforced" star', async () => {
   assert.equal(ajo.parseEnforced('<html><body>No deadline block</body></html>'), null);
 });
 
-async function crawlAjo({ perRun, cached = {}, budgetSec, slowMs = 0 } = {}) {
-  const feed = await fx('ajo/feed-soft.json');
+async function crawlAjo({ perRun, cached = {}, budgetSec, slowMs = 0, edit, tagger } = {}) {
+  let feed = await fx('ajo/feed-soft.json');
+  if (edit) feed = edit(feed);
   const pages = { 'https://academicjobsonline.org/ajo/jobs/32461': 'ajo/job-32461-enforced.html', 'https://academicjobsonline.org/ajo/jobs/32236': 'ajo/job-32236-soft.html',
     'https://academicjobsonline.org/ajo/jobs/32304': 'ajo/job-32236-soft.html' };
   const calls = [];
@@ -138,7 +139,7 @@ async function crawlAjo({ perRun, cached = {}, budgetSec, slowMs = 0 } = {}) {
     get: async (u, o) => { calls.push(u); if (slowMs) await new Promise((r) => setTimeout(r, slowMs)); assert.equal(o?.conditional, false, 'one-off page, no 304 body cache'); return { url: u, body: await fx(pages[u]) }; },
   };
   const m = new Map(Object.entries(cached));
-  const items = await ajo.crawl({ ...src('ajo'), enforcedPerRun: perRun, enforcedBudgetSec: budgetSec }, { http, log: () => {}, cache: { get: async (k) => m.get(k) ?? null, set: async (k, v) => { m.set(k, v); } }, today });
+  const items = await ajo.crawl({ ...src('ajo'), enforcedPerRun: perRun, enforcedBudgetSec: budgetSec }, { http, log: () => {}, cache: { get: async (k) => m.get(k) ?? null, set: async (k, v) => { m.set(k, v); } }, today, fieldsOf: tagger });
   const posts = Object.fromEntries(items.map((it) => [it.sourceId, normalize(it, { categorize: cat, fieldsOf, sourceName: 'AJO' })]));
   return { items, posts, calls, cache: m };
 }
@@ -557,4 +558,11 @@ test('AJO: job-page reads stop at the time budget (crawl-delay 5 s would otherwi
   const { items, calls } = await crawlAjo({ budgetSec: 0.05, slowMs: 80 });
   assert.equal(calls.filter((u) => /\/ajo\/jobs\//.test(u)).length, 1, 'the first page is read, then the budget is spent');
   assert.equal(items.backlog.waiting, 2);
+});
+
+test('AJO backlog order: physics first; soonest upcoming deadline, then past deadlines', async () => {
+  const edit = (f) => f.replace('"Astrophysics / Astronomy"', '"Economics"');
+  const read = async (perRun) => (await crawlAjo({ perRun, edit, tagger: fieldsOf })).calls.filter((u) => /\/ajo\/jobs\//.test(u)).map((u) => u.split('/').pop());
+  assert.deepEqual(await read(3), ['32304', '32236', '32461'], 'physics upcoming (20 Dec), physics past (1 Oct), then economics');
+  assert.deepEqual(await read(1), ['32304']);
 });

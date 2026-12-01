@@ -366,9 +366,13 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
    - Folded in (2026-11-30):
      - **AJO/MathJobs soft deadlines.** A board deadline without AJO's "deadline enforced" star, followed by a later
        "listed until" date, is a review date: the card reads "Rolling call · review from <date> · listed until <date>"
-       and the posting expires at listed-until. The star is read once per new job page (at most 150 or 5 minutes per run, since
-       AJO's crawl-delay is 5 s; the rest backfill; cached in the Actions cache). Text saying review begins on the deadline and runs until filled gives the same
+       and the posting expires at listed-until. The star is read once per new job page (at most 150 or 10 minutes per run, since
+       AJO's crawl-delay is 5 s; the watchdog is 12 min so the budget ends the read; physics postings first, then the
+       soonest upcoming deadline, then past deadlines; the rest backfill; cached in the Actions cache). Text saying review begins on the deadline and runs until filled gives the same
        result before the page is read. MathJobs pages use the same markup.
+     - **"Open calls" order** (decided 2026-12-01): deadlines within the next 30 days, then rolling calls, then later
+       deadlines, then undated calls; expired last. Sorting rolling calls after every dated call had buried IITB's L-10.
+     - **"On contract"** counts as faculty only next to a faculty title (confirmed 2026-12-01).
      - **Mac dispatch safety net** (`mac/`; see Phase 5's schedule note).
      - **Actions on current majors:** checkout v7, setup-node v7, cache v6, upload-artifact v7, upload-pages-artifact v5,
        deploy-pages v5.
@@ -377,6 +381,10 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
 
 9. **JS-rendered sites.**
    - Playwright in the crawl job, used only for sources marked `adapter: js-rendered`: IIT Tirupati, IIT Jammu, IIT Madras PhD admissions and IISER Tirupati. I'll first look for their JSON endpoints and use one wherever it exists (Phase 8 found Ropar's, so it left this phase).
+   - Also the four pages inside included IITs that need a session cookie or a browser: **IITB IRCC first**, then KGP
+     faculty/IPDF, IITM PhD and IITJ projects (decided 2026-12-01).
+   - A page that only sets an ordinary cookie for every visitor may be loaded in a headless browser with our honest
+     User-Agent. A bot challenge (Cloudflare or similar) stays a link-out, as with IMSc.
    - Acceptance: postings from those sites appear, and the crawl stays under 20 minutes.
 
 10. **Mac fallback hardening.** (Likely to be dropped: NCBS, the only host so far that answers from a residential connection but never from a runner, is a link-out instead. If Phases 6–8 find no other Mac-only host, drop this phase and renumber. Phase 7's IMSc and ISI Kolkata don't count: a bot-protected site is never reached from the Mac, since that gets past its protection like spoofing; decided 2026-11-24.)

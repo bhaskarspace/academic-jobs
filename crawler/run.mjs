@@ -59,6 +59,7 @@ function kv(dir) {
 
 async function main() {
   const cfg = await loadConfig();
+  const fieldsOf = makeFieldTagger(cfg.fields); // adapters use it too (AJO reads physics job pages first)
   const wanted = many('source');
   // Link-outs are listed on the status page but never crawled.
   const linkOuts = cfg.sources.filter((s) => s.adapter === 'link-out');
@@ -100,7 +101,7 @@ async function main() {
       const mod = await ADAPTERS[s.adapter]();
       const items = await withWatchdog(async (signal) => {
         const h = http.withSignal(signal);
-        const got = await mod.crawl(s, { http: h, log, cache });
+        const got = await mod.crawl(s, { http: h, log, cache, fieldsOf });
         // PDF adverts: text for matching, deadlines and card facts (fetched once per URL, capped).
         if (got.some((it) => it.pdfUrls?.length)) {
           pdfReports[s.id] = await attachPdfs(got, { http: h, cache, log, today: todayISO() });
@@ -147,7 +148,6 @@ async function main() {
   }));
 
   const categorize = makeCategorizer(cfg.categories);
-  const fieldsOf = makeFieldTagger(cfg.fields);
   // A weak alias (an external URL a posting links to) is used only if exactly one item of that
   // source claims it; an umbrella ad shared by several postings must not merge them.
   // The Advt. No. is one too, within an institution: the same advert often sits on two of its list

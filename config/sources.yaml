@@ -26,6 +26,7 @@ sources:
     url: https://academicjobsonline.org/ajo/public_job_boards
     pageSize: 500
     # robots.txt: Crawl-delay 5 (applied automatically)
+    timeoutMin: 12            # job pages are read for up to 10 min (ENFORCED_BUDGET_SEC); the budget ends the read
 
   - id: mathjobs
     name: MathJobs
@@ -33,6 +34,7 @@ sources:
     url: https://www.mathjobs.org/jobs/public_job_boards
     pageSize: 500
     # robots.txt is empty (allow all); default 2 s between requests.
+    timeoutMin: 12            # same job-page reader and 10-min budget as ajo
 
   - id: iiser-pune-openings
     name: IISER Pune
