@@ -47,7 +47,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
+      # The full suite (PDF/OCR tests need poppler and tesseract) runs in ci.yml; here the code this workflow uses.
+      - run: node --test tests/supervisors.test.mjs tests/regions.test.mjs tests/concepts.test.mjs
 
       - name: Load data branch
         run: |
