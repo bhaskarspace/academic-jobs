@@ -486,7 +486,10 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       - Computational tag: method cues (code development, scientific software, tensor-network methods, first
         principles, GPU, machine learning, quantum/numerical algorithms) and an `ignore:` list in `config/approach.yaml`
         (resource sentences, unit names: never from a department name). On the same 26: P 44 → 67, R 57 → 86
-        (small sample). The 26 cards are a trimmed fixture (`tests/fixtures/approach/labelled.json`).
+        (small sample). The 26 cards are a trimmed fixture (`tests/fixtures/approach/labelled.json`). One label was a
+        slip (the analog quantum simulator advert is fabrication work: experimental only, relabelled 2026-12-01); with
+        it computational is P 67 / R 100 and experimental P 69 / R 82. No further tuning against these 26 cards: with
+        this few it would only memorise them. Three documented disagreements remain in the fixture test.
       - "Missing: Krylov" on results when a word matches nothing (display only).
     - Acceptance: you can see the eval report. Embeddings ship only if they clear the bar.
 
