@@ -72,6 +72,12 @@ check('… from INSPIRE and from AJO', r.jobs.some((j) => /INSPIRE/.test(j.sourc
 check('… with highlighted terms, or a "via" chip for hits in the ad text', r.jobs.slice(0, 5).every((j) => j.marks.length > 0 || j.via.length > 0));
 if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.png') });
 
+// A word no posting has is dropped from the match, and the summary says so (code behaviour: strict on live too).
+r = await run('?q=holography+qzxwvjk');
+const struck = await page.evaluate(() => [...document.querySelectorAll('#summary .missing s')].map((x) => x.textContent));
+check('a query with a word no posting has still finds the rest and says "Missing: qzxwvjk"',
+  r.jobs.length > 0 && /Missing: qzxwvjk/.test(r.summary) && struck.join() === 'qzxwvjk', r.summary);
+
 // expired=1: Pune JRFs are walk-ins that close within weeks (their PDFs now give the dates).
 r = await run('?cat=phd&q=junior+research+fellow&expired=1');
 posted('a Pune JRF shows under PhD with a guessed marker', r.jobs.some((j) => /IISER Pune/.test(j.sources) && j.badges.includes('PhD?')), r.summary);

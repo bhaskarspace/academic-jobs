@@ -196,3 +196,13 @@ test('upward expansion (opt-in, Phase 12): a member term also brings in its conc
   // A query word of a concept is not expanded upward ("chaos" is already the concept).
   assert.deepEqual(parseQuery(engine, 'chaos', { upward: true }).clauses[0].up, []);
 });
+
+test('"Missing:" words: a typed word that matches no posting is reported, and the ranking is unchanged', () => {
+  const r = search(engine, 'Krylov chaos', { today });
+  assert.equal(r.mode, 'any');
+  assert.deepEqual(r.missing, ['Krylov']);
+  assert.deepEqual(ids(r), ids(search(engine, 'chaos', { today })), 'same postings, same order as the remaining word');
+  assert.deepEqual(search(engine, 'chaos', { today }).missing, []);
+  assert.deepEqual(search(engine, 'anyons SYK', { today }).missing, [], 'both words match somewhere: no "Missing"');
+  assert.equal(search(engine, 'qzxwvjk', { today }).mode, 'none');
+});

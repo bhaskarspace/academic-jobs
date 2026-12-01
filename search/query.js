@@ -180,7 +180,7 @@ export function approachFacet(d, key) {
 
 /**
  * @returns {{results: Array<{doc, score, matched: Array<{term, surface, mask, via?, exact?}>}>,
- *   mode: 'all'|'any'|'browse'|'none', counts: {all, [category]: n, fields: {[key]: n}},
+ *   mode: 'all'|'any'|'browse'|'none', missing: string[], counts: {all, [category]: n, fields: {[key]: n}},
  *   general: null | {fields: string[], results: Array<{doc}>}}}
  */
 export function search(engine, q, { category = null, field = null, approach = null, includeExpired = false, sort = 'relevance', today, facetKeys = [], upward = false } = {}) {
@@ -188,6 +188,7 @@ export function search(engine, q, { category = null, field = null, approach = nu
   const { clauses } = parseQuery(engine, q, { upward });
   let mode = 'browse';
   let scored;
+  let missing = [];
 
   const bm25 = (doc, e, df) => {
     const idf = Math.log(1 + (engine.n - df + 0.5) / (df + 0.5));
@@ -230,6 +231,8 @@ export function search(engine, q, { category = null, field = null, approach = nu
       // Fall back to "any word" so a typo or a rare word doesn't blank the page.
       cands = [...new Set(sat.flatMap((s) => [...s]))];
       mode = cands.length ? (clauses.length > 1 ? 'any' : 'all') : 'none';
+      // The typed words that match no posting at all, for a "Missing: Krylov" line (display only).
+      if (mode === 'any') missing = clauses.filter((c, i) => !sat[i].size).map((c) => c.surface);
     }
     scored = cands.map((di) => {
       const doc = engine.docs[di];
@@ -326,7 +329,7 @@ export function search(engine, q, { category = null, field = null, approach = nu
       .map((doc) => ({ doc, score: 0, matched: [] }));
     general = { fields, results: gen.sort(sort === 'newest' ? newest : openCalls) };
   }
-  return { results, mode, counts, general };
+  return { results, mode, missing, counts, general };
 }
 
 /** Terms to highlight for a result: single terms plus phrase keys (matched as word sequences). */

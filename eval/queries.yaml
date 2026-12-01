@@ -83,6 +83,15 @@ queries:
   - id: entanglement
     query: entanglement
     relevant: quantum entanglement (many-body, information, holographic entanglement entropy)
+  - id: krylov
+    query: Krylov complexity
+    relevant: Krylov complexity, operator growth, spread complexity; partly for quantum chaos or holographic complexity in general
+  - id: open-quantum
+    query: open quantum systems
+    relevant: open quantum systems, dissipative quantum dynamics, Lindblad/master equations, decoherence theory
+  - id: non-hermitian
+    query: non-Hermitian
+    relevant: non-Hermitian physics (PT symmetry, exceptional points, non-Hermitian topology, skin effect)
   # ---- Indian-style queries ----
   - id: jrf-physics
     query: JRF physics

@@ -271,7 +271,7 @@ function renderLinkouts(empty) {
 
 function update() {
   writeUrl();
-  const { results, mode, counts, general } = search(engine, state.q, {
+  const { results, mode, missing, counts, general } = search(engine, state.q, {
     category: state.category || null, field: state.field || null, approach: state.approach || null,
     includeExpired: state.expired, sort: state.sort, today, facetKeys: FIELD_KEYS,
   });
@@ -282,9 +282,12 @@ function update() {
   let msg = state.q.trim()
     ? `${n} ${what}position${n === 1 ? '' : 's'} matching “${state.q.trim()}”`
     : `${n} open ${what}position${n === 1 ? '' : 's'}`;
-  if (mode === 'any') msg += '. No posting has every word, so these match some of them';
+  if (mode === 'any' && !missing.length) msg += '. No posting has every word, so these match some of them';
   if (mode === 'none') msg = `Nothing matches “${state.q.trim()}”. Try a broader topic or another spelling`;
-  $('summary').textContent = msg + '.';
+  // A word no posting has is dropped from the match: say which, as a search engine does ("Missing: Krylov").
+  $('summary').replaceChildren(msg + '.', ...(missing.length
+    ? [' ', el('span', { class: 'missing' }, 'Missing: ', ...missing.flatMap((w, i) => [...(i ? [', '] : []), el('s', {}, w)]))]
+    : []));
   $('results').replaceChildren(...results.slice(0, state.shown).map(card));
   renderLinkouts(n === 0 && Boolean(state.q.trim()));
   const left = n - state.shown;
