@@ -9,7 +9,7 @@ import { readFile, writeFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT, loadSnapshot } from './rank.mjs';
-import { loadQueries, readJson } from './pool.mjs';
+import { labelQueries, readJson } from './pool.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -19,7 +19,7 @@ const GRADES = new Set([0, 1, 2]);
 const TAGS = new Set(['theory', 'computational', 'experimental']);
 
 const snap = await loadSnapshot();
-const queries = await loadQueries();
+const queries = await labelQueries(); // eval/queries.yaml `label:` order
 const poolFile = await readJson('eval/pool.json', null);
 if (!poolFile) throw new Error('eval/pool.json missing: run node tools/eval/pool.mjs first');
 if (poolFile.snapshot !== snap.meta.sha256) console.error('warning: eval/pool.json was pooled from another snapshot; re-run tools/eval/pool.mjs');

@@ -18,11 +18,20 @@ const pct = (x) => (x == null ? '–' : (x * 100).toFixed(1));
 const snap = await loadSnapshot();
 const queries = await loadQueries();
 const j = await readJson('eval/judgements.json', { queries: {}, approach: {} });
+const poolFile = await readJson('eval/pool.json', { queries: {} });
+// Only fully labelled queries count: every pooled posting graded. A partly labelled query is left out entirely, so an
+// unlabelled pooled posting is never scored as "not relevant".
 const judged = {};
+const partial = [];
 for (const q of queries) {
   const l = j.queries?.[q.id];
-  if (l?.query === q.query && Object.keys(l.labels ?? {}).length) judged[q.id] = l.labels;
+  const pooled = poolFile.queries[q.id]?.ids ?? [];
+  if (l?.query !== q.query || !Object.keys(l.labels ?? {}).length) continue;
+  if (pooled.length && pooled.every((id) => l.labels[id] != null)) judged[q.id] = l.labels;
+  else partial.push(`${q.query} (${pooled.filter((id) => l.labels[id] != null).length}/${pooled.length})`);
 }
+const qname = (id) => queries.find((x) => x.id === id).query;
+const INCONCLUSIVE = 3; // points either side of the bar
 const embeddings = !process.argv.includes('--no-embeddings');
 const runs = await runAll(queries.filter((q) => judged[q.id]), snap, { embeddings, log: (m) => console.error(m) });
 const sum = summarize(runs, judged);
@@ -38,17 +47,23 @@ const vhf = runs.hyb ? verdict(sumFound, { base: NON_EMBEDDING, candidate: 'hyb'
 
 const lines = [];
 lines.push('# Phase 12 evaluation report', '');
-lines.push(`Snapshot ${snap.meta.file.replace(/\.json$/, '')} (${snap.meta.postings} postings, built ${snap.meta.built}); ${Object.keys(judged).length} of ${queries.length} queries labelled; pool: top ${POOL_DEPTH} of v1 lexical, v1 + concepts and embeddings.`, '');
+lines.push(`Snapshot ${snap.meta.file.replace(/\.json$/, '')} (${snap.meta.postings} postings, built ${snap.meta.built}); ${Object.keys(judged).length} of ${queries.length} queries fully labelled; pool: top ${POOL_DEPTH} of v1 lexical, v1 + concepts and embeddings.`, '');
+lines.push(`Every metric is over the fully labelled queries only: ${Object.keys(judged).map(qname).join(', ') || 'none'}.${partial.length ? ` Partly labelled, left out: ${partial.join(', ')}.` : ''}`, '');
 lines.push('Relevant = graded 2 for P@10 and recall@50 (lenient columns count "partly" too); nDCG@10 uses gains 3/1/0. Recall@50 is pooled: relevant postings found by any variant in its top 15.', '');
 lines.push('| Variant | P@10 | P@10 lenient | nDCG@10 | recall@50 | recall@50 lenient |', '|---|---:|---:|---:|---:|---:|');
 for (const [k, s] of Object.entries(sum)) lines.push(`| ${NAMES[k]} | ${pct(s.p10)} | ${pct(s.p10Lenient)} | ${pct(s.ndcg10)} | ${pct(s.recall50)} | ${pct(s.recall50Lenient)} |`);
 lines.push('', '\\* not in the pool: its unjudged postings count as not relevant, so its numbers are a lower bound.');
 lines.push('', '## Go / no-go', '');
 lines.push(`Bar (PLAN.md, Matching): ship embeddings only if recall@50 is at least 10 points above the best non-embedding variant (v1 lexical, v1 + concepts, or upward expansion), enough to justify the model download (${MODEL}, q8: about 34 MB).`, '');
-lines.push(`- All labelled queries: embeddings ${v.reason} → **${v.go ? 'GO' : 'NO-GO'}**`);
-if (vh) lines.push(`  - Hybrid (lower bound): ${vh.reason} → ${vh.go ? 'clears the bar' : 'does not clear the bar'}`);
-lines.push(`- Leaving out the ${blank.length} quer${blank.length === 1 ? 'y' : 'ies'} where v1 + concepts finds nothing (${blank.map((q) => queries.find((x) => x.id === q).query).join(', ') || 'none'}): embeddings ${vf.reason} → **${vf.go ? 'GO' : 'NO-GO'}**`);
-if (vhf) lines.push(`  - Hybrid (lower bound): ${vhf.reason} → ${vhf.go ? 'clears the bar' : 'does not clear the bar'}`);
+// A gain within INCONCLUSIVE points of the bar is too close to call on this many queries.
+const call = (x) => (x.gain == null ? 'no verdict' : Math.abs(x.gain - 10) < INCONCLUSIVE ? `**inconclusive, label more** (within ${INCONCLUSIVE} points of the bar; ${x.go ? 'GO' : 'NO-GO'} as it stands)` : `**${x.go ? 'GO' : 'NO-GO'}**`);
+const hcall = (x) => (x.gain == null ? 'no verdict' : Math.abs(x.gain - 10) < INCONCLUSIVE ? 'inconclusive' : x.go ? 'clears the bar' : 'does not clear the bar');
+const all = Object.keys(judged), found = Object.keys(judgedFound);
+lines.push(`1. All ${all.length} fully labelled queries (${all.map(qname).join(', ')}): embeddings ${v.reason} → ${call(v)}`);
+if (vh) lines.push(`   - Hybrid (lower bound): ${vh.reason} → ${hcall(vh)}`);
+lines.push(`2. Leaving out the ${blank.length} where v1 + concepts finds nothing (${blank.map(qname).join(', ') || 'none'}): ${found.length} quer${found.length === 1 ? 'y' : 'ies'} (${found.map(qname).join(', ')}); embeddings ${vf.reason} → ${call(vf)}`);
+if (vhf) lines.push(`   - Hybrid (lower bound): ${vhf.reason} → ${hcall(vhf)}`);
+if (found.length < 15) lines.push('', `Line 2 rests on ${found.length} queries: one query moves recall@50 by about ${(100 / Math.max(found.length, 1)).toFixed(0)} points, so treat it as indicative.`);
 
 lines.push('', '## Per query', '', '| Query | relevant (partly) | P@10 lex / con / up / emb | recall@50 lex / con / up / emb |', '|---|---:|---|---|');
 for (const q of queries.filter((x) => judged[x.id])) {

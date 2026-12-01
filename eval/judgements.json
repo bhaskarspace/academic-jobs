@@ -1,6 +1,17 @@
 {
  "snapshot": "863fa5f2415b6546d47ba6697acdf2f97ebbb74047ffa3cebf3bfae4eb37aba7",
- "queries": {},
+ "queries": {
+  "chaos": {
+   "query": "chaos",
+   "labels": {
+    "p1ea80b6e12d1": 1,
+    "p8292fd8b1416": 2,
+    "pe19176b862f7": 2,
+    "paaf2c24cc211": 2,
+    "p58ba2f353b98": 0
+   }
+  }
+ },
  "approach": {},
  "stale": {}
 }

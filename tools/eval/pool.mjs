@@ -18,14 +18,22 @@ export const POOL_DEPTH = 15;
 const APPROACH_SAMPLE = { theory: 8, computational: 6, experimental: 6, none: 6 };
 
 export async function loadQueries() {
-  const { queries } = YAML.parse(await readFile(path.join(ROOT, 'eval/queries.yaml'), 'utf8'));
+  const { queries, label } = YAML.parse(await readFile(path.join(ROOT, 'eval/queries.yaml'), 'utf8'));
   const ids = new Set();
   for (const q of queries) {
     if (!q.id || !q.query) throw new Error(`eval/queries.yaml: every query needs an id and a query (${JSON.stringify(q)})`);
     if (ids.has(q.id)) throw new Error(`eval/queries.yaml: duplicate id ${q.id}`);
     ids.add(q.id);
   }
+  for (const id of label ?? []) if (!ids.has(id)) throw new Error(`eval/queries.yaml: label: names unknown query ${id}`);
   return queries;
+}
+
+/** The queries the labelling page shows, in the order of `label:` (all of them when it is absent). */
+export async function labelQueries() {
+  const queries = await loadQueries();
+  const { label } = YAML.parse(await readFile(path.join(ROOT, 'eval/queries.yaml'), 'utf8'));
+  return label ? label.map((id) => queries.find((q) => q.id === id)) : queries;
 }
 
 export async function readJson(rel, fallback) {

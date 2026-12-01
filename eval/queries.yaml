@@ -8,6 +8,19 @@
 #           worth a look but aren't really the topic (a broad theory call that lists it among many, an
 #           adjacent topic).
 # narrow:   true for queries that must stay narrow; `not` names what must not come up.
+# The queries the labelling page shows, in this order (then the approach tab). The others stay pooled, unlabelled.
+label:
+  - syk
+  - otoc
+  - floquet
+  - krylov
+  - non-hermitian
+  - open-quantum
+  - chaos
+  - inflation
+  - localization
+  - holography
+  - topological
 queries:
   # ---- my areas ----
   - id: chaos
