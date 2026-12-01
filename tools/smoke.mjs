@@ -120,12 +120,16 @@ const run = async (qs) => {
   await p2.route('**/data/index-pdf.json', async (route) => { await held; await route.continue().catch(() => {}); });
   await p2.goto(`${base}?q=postdoc&expired=1&f=`);
   await p2.waitForFunction(() => !/Loading/.test(document.getElementById('summary').textContent));
-  const before = await p2.evaluate(() => ({ note: document.getElementById('pdfnote').hidden ? '' : document.getElementById('pdfnote').textContent, expired: document.querySelectorAll('.job.expired').length }));
+  // Postings that closed since the build are in the first file and already show as expired; the ones expired or
+  // removed at build time come with the second file, so the count grows when it arrives.
+  const count = () => p2.evaluate(() => Number(/(\d+)/.exec(document.getElementById('summary').textContent)?.[1] ?? 0));
+  const before = await p2.evaluate(() => (document.getElementById('pdfnote').hidden ? '' : document.getElementById('pdfnote').textContent));
+  const n0 = await count();
   release();
   await p2.waitForFunction(() => document.getElementById('pdfnote').hidden, null, { timeout: 60000 });
-  const after = await p2.evaluate(() => document.querySelectorAll('.job.expired').length + Number(/(\d+)/.exec(document.getElementById('summary').textContent)?.[1] ?? 0));
-  check('"Show expired" before the second file arrives: no expired cards yet, and a note says they are loading', before.expired === 0 && /expired postings/i.test(before.note), before.note);
-  posted('… and expired postings appear once it has', after > 0);
+  const n1 = await count();
+  check('"Show expired" before the second file arrives: a note says expired postings are loading', /expired postings/i.test(before), before);
+  posted('… and the expired postings are added once it has', n1 > n0, `${n0} → ${n1}`);
   await p2.close();
 }
 
@@ -220,9 +224,15 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
     const msg = await sp.evaluate(() => document.getElementById('summary').textContent);
     posted('Find a supervisor: lists built (none yet: the page says so)', false, msg);
   } else {
-    let at = 0;
-    for (const c of supIdx.concepts) at += (await (await fetch(`${base}supervisors/${c.id}.json`)).text()).split('@').length - 1;
-    check('no "@" in any supervisor file', at === 0, `${at} found`);
+    // People's entries: no "@" at all. Open positions joined from the jobs index keep their public titles
+    // ("@NDB Hub Postdoctoral Fellow"), so only email addresses count there.
+    let at = 0, mails = 0;
+    for (const c of supIdx.concepts) {
+      const j = await (await fetch(`${base}supervisors/${c.id}.json`)).json();
+      at += JSON.stringify(j.people.map(({ jobs, ...p }) => p)).split('@').length - 1;
+      mails += (JSON.stringify(j.people.map((p) => p.jobs ?? [])).match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]+/g) ?? []).length;
+    }
+    check('no "@" in any person\'s entry, no email address in the open positions', at === 0 && mails === 0, `${at} "@", ${mails} addresses`);
     const cid = withPeople.some((c) => c.id === 'chaos') ? 'chaos' : withPeople[0].id;
     const people = async () => sp.evaluate(() => [...document.querySelectorAll('#people .person')].map((li) => ({
       counts: li.querySelector('.counts').textContent, where: li.querySelector('.where').textContent,
@@ -282,7 +292,8 @@ posted('… a bundled JRF + postdoc advert also shows under Postdoc (incl. expir
 
 r = await run('?sort=deadline');
 const dl = await page.evaluate(() => [...document.querySelectorAll('.job .dl')].map((e) => e.textContent));
-const dates = dl.filter((l) => /^Deadline/.test(l)).map((l) => new Date(l.replace(/^Deadline (.*?) \(.*$/, '$1')).getTime());
+// Guessed dates carry "?" (and "~" for an estimate): strip the markers before parsing.
+const dates = dl.filter((l) => /^Deadline/.test(l)).map((l) => new Date(l.replace(/^Deadline (.*?) \(.*$/, '$1').replace(/[?~]/g, '').trim()).getTime());
 check('sort by deadline is ascending', dates.length > 3 && dates.every((t, i) => i === 0 || t >= dates[i - 1]), dl[0]);
 check('expired hidden by default', !r.jobs.some((j) => j.expired));
 r = await run('?sort=deadline&expired=1&q=postdoc');

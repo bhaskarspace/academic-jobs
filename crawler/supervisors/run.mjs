@@ -94,6 +94,9 @@ const instCache = await readJson('institutions.json', {});
 const cache = { get: async (k) => instCache[k] ?? null, set: async (k, v) => { instCache[k] = v; } };
 const instIds = [...new Set([...candidates].map((a) => A.keptPosition(authors[a])?.inst).filter(Boolean))];
 const insts = await I.institutions(http, instIds, cache, log);
+// Positions typed in without a record link, or whose record has no country: by name.
+const unlinked = [...new Set([...candidates].map((a) => A.keptPosition(authors[a])).filter((p) => p && (!p.inst || !insts.get(p.inst)?.country)).map((p) => p.institution).filter(Boolean))];
+const byName = await I.institutionsByName(http, unlinked, cache, log);
 await writeJson('institutions.json', instCache);
 
 // Subset read: the share's denominator from one count query per listed person.
@@ -112,7 +115,7 @@ for (const id of matcher.ids) {
     const rec = authors[a];
     const pos = A.keptPosition(rec);
     if (!pos || !rec?.name) continue;
-    const inst = insts.get(pos.inst);
+    const inst = (pos.inst && insts.get(pos.inst)?.country ? insts.get(pos.inst) : null) ?? byName.get(pos.institution) ?? insts.get(pos.inst);
     const total = Math.max(e.n, SUBSET ? subsetTotals.get(a) ?? 0 : inspireTotals.get(a) ?? 0);
     people[id].push(A.scrubPerson({
       key: `inspire:${a}`, src: 'inspire', name: rec.name, rank: pos.rank,

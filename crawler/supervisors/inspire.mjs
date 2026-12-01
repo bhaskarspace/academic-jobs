@@ -120,3 +120,31 @@ const flipName = (v) => (v && v.includes(',') ? v.split(',').map((x) => x.trim()
 
 /** Institution records (full name, country) through the jobs adapter's resolver and cache. */
 export const institutions = (http, ids, cache, log) => resolveInstitutions(ids, { http, cache, log });
+
+/**
+ * A position with no institution record link ("Princeton U." typed in): look the name up as an ICN; failing that, a
+ * free-text institution search gives the country only. One or two requests per distinct name, cached.
+ */
+export async function institutionsByName(http, names, cache, log) {
+  const out = new Map();
+  for (const name of names) {
+    const key = `inspire-inst-name:${name}`;
+    const hit = await cache.get(key);
+    if (hit) { out.set(name, hit); continue; }
+    const clean = name.replace(/"/g, '');
+    const find = async (q) => (await http.json(`${API}/institutions?size=1&fields=control_number,institution_hierarchy,addresses.country_code&q=${encodeURIComponent(q)}`, { conditional: false })).data.hits?.hits?.[0]?.metadata;
+    try {
+      // The ICN first (exact, full name too); else a free-text search, of which only the country is taken.
+      const icn = await find(`legacy_ICN:"${clean}"`);
+      const text = icn ? null : await find(clean);
+      const rec = icn ? { name: (icn.institution_hierarchy ?? []).map((x) => x.name).filter(Boolean).reverse().join(', ') || name, country: icn.addresses?.[0]?.country_code ?? null }
+        : { name, country: text?.addresses?.[0]?.country_code ?? null };
+      await cache.set(key, rec);
+      out.set(name, rec);
+    } catch (e) {
+      log?.(`institution "${name}" not looked up (${e.message})`);
+    }
+  }
+  if (names.length) log?.(`looked up ${names.length} institutions by name`);
+  return out;
+}

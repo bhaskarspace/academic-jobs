@@ -151,4 +151,32 @@ test('check-emails --supervisors: any "@", or the key, in any output file fails'
   await writeFile(path.join(dir, 'out', 'key.json'), '{"u":"https://api.openalex.org/works?api_key=secret-key-123456"}');
   const leaks = await supervisorLeaks(dir, { key: 'secret-key-123456' });
   assert.equal(leaks.length, 2, leaks.join('\n'));
+  // An open position joined from the jobs index: a title with "@" is not an address; an address is.
+  await writeFile(path.join(dir, 'out', 'bad.json'), JSON.stringify({ people: [{ name: 'A', jobs: [{ t: '@NDB Hub Postdoctoral Fellow', u: 'https://x/1' }] }] }));
+  await writeFile(path.join(dir, 'out', 'key.json'), '{}');
+  assert.deepEqual(await supervisorLeaks(dir, { key: 'secret-key-123456' }), []);
+  await writeFile(path.join(dir, 'out', 'bad.json'), JSON.stringify({ people: [{ name: 'A', jobs: [{ t: 'Write to someone@example.org', u: 'https://x/1' }] }] }));
+  assert.equal((await supervisorLeaks(dir)).length, 1);
+});
+
+test('a position typed in without an institution record: the ICN, else only the country of a free-text match', async () => {
+  const { institutionsByName } = await import('../crawler/supervisors/inspire.mjs');
+  const asked = [];
+  const http = { json: async (url) => {
+    const q = decodeURIComponent(new URL(url).searchParams.get('q'));
+    asked.push(q);
+    const hit = (m) => ({ data: { hits: { hits: m ? [{ metadata: m }] : [] } } });
+    if (q === 'legacy_ICN:"Princeton U."') return hit({ institution_hierarchy: [{ name: 'Department of Physics' }, { name: 'Princeton University' }], addresses: [{ country_code: 'US' }] });
+    if (q === 'Niels Bohr Institute') return hit({ institution_hierarchy: [{ name: 'Niels Bohr Institute' }], addresses: [{ country_code: 'DK' }] });
+    return hit(null);
+  } };
+  const m = {};
+  const cache = { get: async (k) => m[k], set: async (k, v) => { m[k] = v; } };
+  const out = await institutionsByName(http, ['Princeton U.', 'Niels Bohr Institute', 'Nowhere'], cache);
+  assert.deepEqual(out.get('Princeton U.'), { name: 'Princeton University, Department of Physics', country: 'US' });
+  assert.deepEqual(out.get('Niels Bohr Institute'), { name: 'Niels Bohr Institute', country: 'DK' });
+  assert.deepEqual(out.get('Nowhere'), { name: 'Nowhere', country: null });
+  const n = asked.length;
+  await institutionsByName(http, ['Princeton U.'], cache);
+  assert.equal(asked.length, n, 'cached');
 });

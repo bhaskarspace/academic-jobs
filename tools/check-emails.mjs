@@ -58,13 +58,24 @@ export async function fixtureLeaks(dir) {
   return leaks;
 }
 
-/** Supervisor data: any "@" in any file is a failure (no homepage or name has one), and so is the API key. */
+/**
+ * Supervisor data: any "@" in what is about people (names, institutions, links) is a failure, and so is the API key.
+ * The open positions joined in from the jobs index (`jobs`) are already public in the job search; their titles and
+ * links get the email-address check ("@NDB Hub Postdoctoral Fellow" is a title, not an address).
+ */
 export async function supervisorLeaks(dir, { key = process.env.OPENALEX_API_KEY } = {}) {
   const leaks = [];
   for await (const f of walk(dir)) {
     const text = await readFile(f, 'utf8').catch(() => '');
-    const at = text.indexOf('@');
-    if (at >= 0) leaks.push(`${f}: "@" at ${at}`);
+    let people = text, jobs = '';
+    try {
+      const j = JSON.parse(text);
+      jobs = JSON.stringify((j.people ?? []).map((p) => p.jobs ?? []));
+      people = JSON.stringify({ ...j, people: (j.people ?? []).map(({ jobs: _, ...p }) => p) });
+    } catch { /* not JSON: checked whole */ }
+    const at = people.indexOf('@');
+    if (at >= 0) leaks.push(`${f}: "@" in a person's entry: ${people.slice(Math.max(0, at - 40), at + 20)}`);
+    for (const e of findEmails(jobs)) leaks.push(`${f}: email address in an open position: ${e}`);
     if (key && key.length >= 8 && text.includes(key)) leaks.push(`${f}: contains the OpenAlex key`);
   }
   return leaks;
