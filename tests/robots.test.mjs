@@ -51,3 +51,13 @@ test('read-only callers do not update the cache', async () => {
   await fetchRobots(O, { ...opts(seq({ status: 200, text: '' }), cache), readOnly: true });
   assert.deepEqual(cache, {});
 });
+
+test('RFC 9309: only a bare "*" is the wildcard; "User-agent: *A" names no crawler (NIT Hamirpur)', async () => {
+  const body = 'User-agent: *A\nUser-agent: AdsBot-Google\nDisallow: /\n';
+  const r = await fetchRobots('https://nith.ac.in', { get: async () => ({ status: 200, text: body }), readOnly: true });
+  assert.equal(r.allowed('https://nith.ac.in/recruitment'), true);
+  const star = await fetchRobots('https://x.org', { get: async () => ({ status: 200, text: 'User-agent: *\nDisallow: /\n' }), readOnly: true });
+  assert.equal(star.allowed('https://x.org/a'), false);
+  const starComment = await fetchRobots('https://y.org', { get: async () => ({ status: 200, text: 'User-agent: * # all\nDisallow: /p\n' }), readOnly: true });
+  assert.equal(starComment.allowed('https://y.org/p/1'), false);
+});

@@ -2077,7 +2077,10 @@ sources:
     url: https://nith.ac.in/
     institution: National Institute of Technology Hamirpur
     country: IN
-    note: "robots.txt puts `User-agent: *A` in a group that disallows everything; read strictly, crawling is not allowed."
+    # Deliberate link-out (decided 2026-12-01, PR #17). robots.txt reads "User-agent: *A / User-agent: AdsBot-Google /
+    # Disallow: /". Under RFC 9309 (and Google's parser) "*A" is not the wildcard, so the letter of the file blocks only
+    # AdsBot-Google; the evident intent is to block every crawler, and we follow the intent.
+    note: "Its robots.txt evidently means to block every crawler (a mistyped \"User-agent: *A\" group with Disallow: /), so it is not crawled."
 
   - id: nit-jaipur-jobs
     name: MNIT Jaipur

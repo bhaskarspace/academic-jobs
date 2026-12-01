@@ -272,7 +272,7 @@ same page) and a PhD admissions page; "–" means the NIT has no separate page o
 | Delhi | `nit-delhi-jobs`: `media.nitdelhi.ac.in/api/announcements?announcementType=Recruitment` | JSON GET the Next.js site loads | `nit-delhi-phd` | media host has no robots.txt (404); www allows | include (json-api) |
 | Durgapur | `nit-durgapur-projects` (`#p1`), `nit-durgapur-faculty` (`#p2`) | one page, tabs, dated items, 339 + 134 | `nit-durgapur-phd` | allowed | include |
 | Goa | `nit-goa-notices` (home announcements), `nit-goa-faculty` (page) | list; single advert page | `nit-goa-phd` | allowed | include |
-| Hamirpur | – | – | – | robots.txt has a group `User-agent: *A` (with AdsBot) that disallows `/`; our strict parser applies it to us | **link-out** (`nit-hamirpur`) |
+| Hamirpur | – | – | – | robots.txt: `User-agent: *A` / `User-agent: AdsBot-Google` / `Disallow: /`. Under RFC 9309 (and Google's parser) `*A` is not the wildcard, so the letter blocks only AdsBot-Google; the evident intent is to block every crawler, and we follow the intent | **link-out, deliberate** (`nit-hamirpur`; decided 2026-12-01) |
 | Jaipur (MNIT) | `nit-jaipur-jobs` (Vacancies + Latest News tabs) | links → detail page → PDF | `nit-jaipur-phd` | allowed | include |
 | Jalandhar | `nit-jalandhar-jobs` (`/research/jobs.html`) | built in the browser from the bundle, no data request | `nit-jalandhar-phd` (rendered) | allowed | include (js-rendered) |
 | Jamshedpur | `nit-jamshedpur-jobs`: `/backend/api/notices?rec=1` | JSON GET, dates in Unix ms | – (none found) | allowed | include (json-api) |

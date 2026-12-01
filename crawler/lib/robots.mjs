@@ -18,9 +18,14 @@ export class RobotsDisallowed extends Error {
   }
 }
 
+// robots-parser reads any user-agent value that starts with "*" as the wildcard. Under RFC 9309 (and Google's
+// parser) only a bare "*" is; "*A" (NIT Hamirpur) names no crawler, so it is renamed to a token nothing matches.
+export const standardAgents = (body) =>
+  String(body ?? '').replace(/^(\s*user-agent\s*:\s*)\*(?=[^\s#])(\S*)/gim, (_, k, rest) => `${k}nonstandard-star-${rest.replace(/[^a-z0-9_-]/gi, '')}`);
+
 function rules(url, status, body) {
   if (status >= 400 && status < 500) return { allowed: () => true, delayMs: 0 };
-  const r = robotsParser(url, body ?? '');
+  const r = robotsParser(url, standardAgents(body));
   return { allowed: (u) => r.isAllowed(u, UA_TOKEN) !== false, delayMs: (r.getCrawlDelay(UA_TOKEN) ?? 0) * 1000 };
 }
 
