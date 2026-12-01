@@ -25,6 +25,12 @@ export function clean(s) {
 // one. The snippet ships verbatim in the public index, which never carries an address.
 const SNIPPET_EMAIL = /(?:\b(?:e-?mail|email\s+id|contact)\s*(?:id\s*)?[:\-–]?\s*)?[A-Za-z0-9._%+-]+(?:@|%40|\s?[[(]\s*at\s*[\])]\s?|_at_)[A-Za-z0-9-]+(?:\s?(?:\.|[[(]\s*dot\s*[\])])\s?[A-Za-z0-9-]+)+/gi;
 
+/** A title or other shipped text with any email address (and its "Email:" label) removed (NIT Raipur
+ *  puts the contact address in a list title). */
+export function stripEmails(text) {
+  return String(text ?? '').replace(SNIPPET_EMAIL, ' ').replace(/[([]\s*[)\]]/g, ' ').replace(/\s+/g, ' ').replace(/\s+([,;.)])/g, '$1').replace(/[\s,;:(–-]+$/, '').trim();
+}
+
 export function snippet(text, max = 240) {
   const t = clean(String(text ?? '').replace(SNIPPET_EMAIL, ' ')).replace(/\s+/g, ' ').replace(/\s+([,;.)])/g, '$1');
   if (t.length <= max) return t;

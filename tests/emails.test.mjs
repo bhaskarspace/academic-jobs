@@ -42,3 +42,12 @@ test('snippets drop email addresses (IIT Bhilai PI addresses, IITH "Email Id :" 
   assert.equal(snippet(cases[0]), 'Principal Investigator: Dr. A B, Associate Professor, IIT Bhilai, Chhattisgarh- 491001 Co-Principal Investigator');
   assert.equal(snippet('Assistant Professor at IIT (Physics) at 5 pm'), 'Assistant Professor at IIT (Physics) at 5 pm');
 });
+
+test('Phase 10: an address in a list title is removed; a file name with "@" is not an address', async () => {
+  const { normalize } = await import('../crawler/lib/normalize.mjs');
+  const p = normalize({ sourceId: 't', sourceName: 'NIT Raipur', title: 'Walk-in interview for JRF (Email: jrf.chem@nitrr.ac.in)', url: 'https://www.nitrr.ac.in/a.pdf' }, { categorize: () => [], fieldsOf: () => [], sourceName: 'NIT Raipur', today: '2026-12-01' });
+  assert.equal(p.title, 'Walk-in interview for JRF');
+  const { findEmails } = await import('../tools/check-emails.mjs');
+  assert.deepEqual(findEmails('https://media.nitdelhi.ac.in/uploads/announcements/Recruitment/JRF%20Advt%20Nov2026@nitdelhi07eec522-5433-426a-a6ef-df1ebca6e0a5.pdf'), []);
+  assert.equal(findEmails('write to jrf.chem@nitrr.ac.in').length, 1);
+});

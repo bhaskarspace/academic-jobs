@@ -20,7 +20,9 @@ const isPlaceholder = (m) => /placeholder(@|%40)example\.org$/i.test(m);
 
 /** Email-like strings in a text, placeholders excluded. */
 export function findEmails(text) {
-  return [...String(text).matchAll(EMAIL)].map((m) => m[0]).filter((m) => !isPlaceholder(m));
+  // A file name with an "@" in it ("…Nov2026@nitdelhi07eec522-….pdf", NIT Delhi's uploads) is not an address:
+  // no address ends in a document or image extension.
+  return [...String(text).matchAll(EMAIL)].map((m) => m[0]).filter((m) => !isPlaceholder(m) && !/\.(?:pdf|docx?|xlsx?|pptx?|odt|jpe?g|png|gif|webp)$/i.test(m));
 }
 
 export const strip = (email) => email.toLowerCase().replace(/%40/g, '@').replace(/[^a-z0-9]/g, '');

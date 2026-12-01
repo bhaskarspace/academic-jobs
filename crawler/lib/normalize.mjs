@@ -1,6 +1,6 @@
 // Raw adapter item -> Posting (see PLAN.md "Normalisation"), and merging of items that resolved
 // to the same stable ID.
-import { snippet, clean, englishText, englishTitle } from './text.mjs';
+import { snippet, clean, englishText, englishTitle, stripEmails } from './text.mjs';
 import { extractDeadlineInfo, rollingCue, reviewStart, closedCue } from './dates.mjs';
 import { extensionDate } from './corrigenda.mjs';
 import { restrictedCue, restrictedTo } from './eligibility.mjs';
@@ -122,7 +122,7 @@ export function normalize(raw, { categorize, fieldsOf, sourceName, gone = null, 
     url: raw.url,
     applyUrl: raw.applyUrl ?? null,
     // Cleaned here, not in the adapter, so clean-up fixes apply to cached items without a recrawl.
-    title: englishTitle(raw.titleOriginal ?? raw.title ?? ''),
+    title: stripEmails(englishTitle(raw.titleOriginal ?? raw.title ?? '')),
     institution: clean(raw.institution ?? '').replace(/\s+/g, ' '),
     institutionAlt: raw.institutionAlt ?? null,
     country: raw.country ?? null,
