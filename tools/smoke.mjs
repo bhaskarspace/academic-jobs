@@ -271,7 +271,7 @@ check('status page lists every Phase 7 institute source (crawled, partial or lin
   const states = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#sources tbody tr')]
     .map((tr) => [tr.querySelector('.id')?.textContent, tr.querySelector('.pill')?.textContent]).filter(([id]) => id)));
   const bad = iitIds.filter((id) => !/^(OK|Link-out|Backfilling, \d+ waiting)$/.test(states[id] ?? ''));
-  check('every IIT source on the status page is OK, backfilling or a link-out', iitIds.length >= 65 && bad.length === 0,
+  check('every IIT source on the status page is OK, backfilling or a link-out', iitIds.length >= 70 && bad.length === 0,
     `${iitIds.length} IIT sources${bad.length ? `; ${bad.map((id) => `${id}: ${states[id] ?? 'missing'}`).join(', ')}` : ''}`);
 }
 

@@ -70,6 +70,13 @@ const CUE_WINDOW = 120;
 // "within 21 days of (the date of) publication / from the date of this advertisement"
 const RELATIVE = /\bwithin\s+(\d{1,3}|[a-z]+(?:[\s-][a-z]+)?)\s*(?:\(\s*\d{1,3}\s*\)\s*)?days?\s+(?:of|from|after)\s+(?:the\s+)?(?:date\s+of\s+)?(?:the\s+)?(?:publication|advertisement|advt|issue|appearance|notification|release)/i;
 
+/** A later date within 100 characters after `pick`, with "extended" between them. */
+function extendedAfter(text, dates, pick) {
+  const next = dates.find((x) => x.index > pick.at && x.index - pick.at < 100);
+  if (!next || next.date <= pick.date) return null;
+  return /\bextended\b/i.test(text.slice(pick.at, next.index)) ? { date: next.date, at: next.index } : null;
+}
+
 const addDays = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 /**
@@ -95,7 +102,7 @@ export function extractDeadlineInfo(text, { posted = null, latest = false } = {}
       // Walk-ins can run over several days ("on 3 and 4 December"): every date in the window counts.
       // A range ("13/10/2026 16/11/2026", "20 November 2026 to 6 December 2026"): its end.
       const pick1 = range && near[1] && near[1].index - near[0].index < 40 ? near[1] : near[0];
-      for (const d of kind === 'walk-in' ? near : pick1 ? [pick1] : []) found.push({ date: d.date, dist: d.index - end, cue: m[0].trim().replace(/\s+/g, ' ') });
+      for (const d of kind === 'walk-in' ? near : pick1 ? [pick1] : []) found.push({ date: d.date, at: d.index, dist: d.index - end, cue: m[0].trim().replace(/\s+/g, ' ') });
     }
     if (!found.length) continue;
     // A PhD admissions page lists several rounds (each with its last date, and old extension
@@ -113,9 +120,12 @@ export function extractDeadlineInfo(text, { posted = null, latest = false } = {}
       }).sort((a, b) => b.date.localeCompare(a.date));
       return { date: all[0].date, kind, confidence: 'medium', cue: all[0].cue, rank };
     }
-    const pick = kind === 'walk-in'
+    let pick = kind === 'walk-in'
       ? found.sort((a, b) => b.date.localeCompare(a.date))[0]
       : found.sort((a, b) => a.dist - b.dist)[0];
+    // "Closing Date 09.05.2026 (Up to 5:00 PM) - Extended to 29.05.2026": the extension, written
+    // next to the date, wins (repeatedly, for a second extension).
+    for (let next; kind === 'deadline' && (next = extendedAfter(text, dates, pick));) pick = { ...pick, ...next, cue: `${pick.cue} (extended)` };
     return { date: pick.date, kind, confidence: 'medium', cue: pick.cue, rank };
   }
   const r = RELATIVE.exec(text);

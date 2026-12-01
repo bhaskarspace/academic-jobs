@@ -72,6 +72,9 @@ export class Http {
       get: (url, o = {}) => this.get(url, { ...o, signal }),
       json: (url, o = {}) => this.json(url, { ...o, signal }),
       isAllowed: (url) => this.isAllowed(url),
+      robotsBlock: (url) => this.robotsBlock(url),
+      slot: (url, fn) => this.slot(url, fn),
+      signal,
       stats: this.stats,
     };
   }
@@ -107,6 +110,19 @@ export class Http {
   async isAllowed(url) {
     const r = await this.robotsFor(new URL(url).origin);
     return r.allowed(url);
+  }
+
+  /** Why robots.txt blocks this URL ('disallowed' | 'unreachable'), or null. Counted like get(). */
+  async robotsBlock(url) {
+    const why = blockedReason(await this.robotsFor(new URL(url).origin), url);
+    if (why) this.stats.robotsSkipped[why]++;
+    return why;
+  }
+
+  /** Run fn (a headless-browser page load) in this host's queue: same gap and crawl-delay as get(). */
+  slot(url, fn) {
+    this.stats.requests++;
+    return this.#schedule(new URL(url).host, fn);
   }
 
   // Serialise requests per host and keep the gap.

@@ -9,6 +9,7 @@
 //   request:  { method: POST, body: {...}, encoding: windows-1252 }   optional. A POST is only for a
 //             read-only query API that takes its paging as a body; it is never a form submission.
 //   rows:     dotted path to the array in the response ('' or absent: the response is the array)
+//   single:   true   `rows` reaches one object, read as a one-row list (IIT Madras's active admission cycle)
 //   where:    { field: regex }  keep only rows whose field matches (all must match)
 //   map:      { title, url, deadline, posted, ref, pi, subject, body, pdf, rolling, key }
 //             (key: a row id, when one advert number covers several posts)
@@ -79,9 +80,11 @@ export function apiDate(v, tz = '+05:30') {
 export function parseRows(body, source, baseUrl) {
   const data = typeof body === 'string' ? JSON.parse(body.replace(/^﻿/, '')) : body;
   const at = source.rows ? valuesAt(data, source.rows) : [data];
-  // The path must reach an array (an empty one is fine: no adverts today).
-  const list = at.length && at.every(Array.isArray) ? at.flat() : null;
-  if (!Array.isArray(list)) throw new Error(`${source.id}: no array at rows "${source.rows ?? ''}"`);
+  // The path must reach an array (an empty one is fine: no adverts today), or one object with `single`.
+  const list = source.single
+    ? (at.length === 1 && at[0] && typeof at[0] === 'object' && !Array.isArray(at[0]) ? at : null)
+    : at.length && at.every(Array.isArray) ? at.flat() : null;
+  if (!Array.isArray(list)) throw new Error(`${source.id}: no ${source.single ? 'object' : 'array'} at rows "${source.rows ?? ''}"`);
   const where = Object.entries(source.where ?? {}).map(([f, re]) => [f, new RegExp(re, 'i')]);
   const M = source.map ?? {};
   const out = [];

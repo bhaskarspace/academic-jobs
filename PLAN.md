@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 in review. Old Phase 10 (Mac fallback) dropped 2026-12-01; Phase 10 is now the NITs. Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -47,7 +47,7 @@ Every institute's posting fields are title, a posted date and/or last date, and 
 |---|---|---|---|---|
 | **IISERs** | Pune (phase 1). Kolkata: table, `DD.MM.YYYY`, encrypted IDs, so key on PDF URL + title. Mohali: Joomla RSS `?format=feed&type=rss`. TVM: `table.data_table` with ISO dates, paginated. Berhampur: table per advert | Bhopal (`/assets/*` disallowed) | Tirupati: AJAX list; the JS phase may recover it | Pune about 216 rows, Berhampur 86 PDFs |
 | **Research institutes** | IISc, ICTS (crawl-delay 10), IMSc (crawl-delay 10, 125 PDFs), IOP (RSS `/feed/?post_type=job_opening`), SINP (236-row table), RRI, S.N. Bose (ISO-8859-1), IACS (483-row table), IUCAA, TIFR-H (RSS), NCRA, CMI, ISI Kolkata, ISI Bangalore, ARIES (very slow; one request hung 18 minutes, so it needs hard timeouts), NCBS | NISER (`/storage/` disallowed), JNCASR (`/sites/default/files/` disallowed), IIA (`*.pdf` disallowed) | TIFR Mumbai, HRI and IPR (`Disallow: /`). PRL: robots.txt itself returns 403; treat as link-out until clarified | IACS, SINP, PRL and IMSc each 100–500 PDFs |
-| **IITs** (23; re-audited 2026-11-30, see docs/AUDIT.md) | KGP, B, M (crawl-delay 10), K, D, G, R (URL-encode paths with spaces), BBS (www only), H, J, Indore, Mandi, BHU, Palakkad, ISM, Goa, Dharwad, Bhilai (intermediate CA shipped), Ropar (public JSON API). Several lists come from the public JSON endpoints their pages load (KGP and BBS SRIC, IITM IC&SR, IITD IRD, Ropar) | KGP faculty, IITB IRCC, IITM PhD and IITJ projects are link-outs inside an included IIT (session cookie, browser-only portal or JS app) | Gandhinagar (Cloudflare), Patna (data under a disallowed `/api/`), Tirupati and Jammu (lists built in the browser; Phase 9) | IITK DoRD 722 rows, BHU 695, IITD IRD 630, Palakkad 257: cut by date |
+| **IITs** (23; re-audited 2026-11-30, see docs/AUDIT.md) | KGP, B, M (crawl-delay 10), K, D, G, R (URL-encode paths with spaces), BBS (www only), H, J, Indore, Mandi, BHU, Palakkad, ISM, Goa, Dharwad, Bhilai (intermediate CA shipped), Ropar (public JSON API). Several lists come from the public JSON endpoints their pages load (KGP and BBS SRIC, IITM IC&SR, IITD IRD, Ropar) | IITB IRCC is a link-out inside an included IIT (its SAP portal refuses any client without a browser's User-Agent). KGP faculty/IPDF, IITJ projects (visitor session cookie), IITM PhD (public JSON) were added in Phase 9 | Gandhinagar (Cloudflare), Patna (data under a disallowed `/api/`). Tirupati and Jammu are rendered headless since Phase 9 | IITK DoRD 722 rows, BHU 695, IITD IRD 630, Palakkad 257: cut by date |
 | Suggested additions | TIFR-H, NCBS, CMI, ISI Kolkata/Bangalore, IIA, ARIES, NCRA (all above); later: IMSc-affiliated HBNI, which is HTTP only | | | |
 
 Problems the crawler has to handle (all were seen in the audit):
@@ -73,8 +73,9 @@ GitHub Actions (cron 00:43 and 12:43 UTC, off the busy :00/:30 slots; plus workf
   upload-pages-artifact → deploy-pages        (no data in main history)
 [safety net] Mac launchd job (mac/, 06:30 and 18:30 IST): dispatches crawl.yml when the newest
            successful run on main is over 14 h old and none is queued; it crawls nothing.
-[fallback, Phase 10] Mac launchd crawl of hosts flagged `runner: mac`, pushed to an `inbox-mac` branch
-           that Actions merges on its next run (likely dropped; see Phase 10).
+[browser] headless Chromium (Playwright, headless shell only, cached per version) for sources marked
+           `adapter: js-rendered`; launched only when one runs. Our UA, robots.txt per request, host rate
+           limit, document/script/data requests only, a fresh context per page (Phase 9).
 Browser: index.html + app.js (~20 KB) fetch data/index.json(.gz by Pages) → search locally
 ```
 
@@ -379,19 +380,45 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
      - **Empty by design.** NISER fixed-term (header-only table) and IISER Bhopal (the whole listing commented out)
        get `emptyOk`; issues #12 and #13 close on the next run.
 
-9. **JS-rendered sites.**
-   - Playwright in the crawl job, used only for sources marked `adapter: js-rendered`: IIT Tirupati, IIT Jammu, IIT Madras PhD admissions and IISER Tirupati. I'll first look for their JSON endpoints and use one wherever it exists (Phase 8 found Ropar's, so it left this phase).
-   - Also the four pages inside included IITs that need a session cookie or a browser: **IITB IRCC first**, then KGP
-     faculty/IPDF, IITM PhD and IITJ projects (decided 2026-12-01).
-   - A page that only sets an ordinary cookie for every visitor may be loaded in a headless browser with our honest
-     User-Agent. A bot challenge (Cloudflare or similar) stays a link-out, as with IMSc.
-   - Acceptance: postings from those sites appear, and the crawl stays under 20 minutes.
+9. **JS-rendered sites.** (In review, 2026-12-01.)
+   - **JSON first.** IIT Madras PhD admissions come from the portal's public `api/site-assets` (json-api with
+     `single: true`: one object, one posting per admission cycle). No browser.
+   - **New adapter `js-rendered`** (`crawler/lib/browser.mjs`): renders the list page in headless Chromium, then hands
+     the HTML (or, with `render.capture`, the page's own data response) to an existing parser (`parse:` html-list,
+     html-table, html-page or json-api). Detail pages and PDFs stay plain HTTP. Rules:
+     - Chromium's headless shell only, installed in the crawl job and cached per Playwright version; launched only when
+       a `js-rendered` source runs.
+     - Our User-Agent, never HeadlessChrome's. robots.txt is checked for the page and for every script and data request
+       it makes (a disallowed request is aborted).
+     - Only the document, scripts and xhr/fetch load; images, fonts, media, stylesheets and analytics are blocked.
+       The page load runs in the host's queue (per-host gap, crawl-delay).
+     - A fresh browser context per page: no cookies or storage kept, no logins. An ordinary visitor cookie lives only
+       for that page load. A bot challenge is an error (`BOT_CHALLENGE`) and makes the site a link-out.
+   - **Sources.** IIT Tirupati (projects table, faculty advert, MS/PhD admissions: data compiled into the bundle),
+     IIT Jammu (faculty, contract/project staff, PhD), IIT Kharagpur faculty and IPDF (the list call needs the session
+     cookie the page gives every visitor), IIT Jodhpur project staff (same; empty today, `emptyOk`).
+   - **IITB IRCC (checked first) stays a link-out.** `ep.iitb.ac.in/jobsearch` answers HTTP 500 "This browser is not
+     supported" to our UA in headless Chromium too; it serves only clients claiming a browser's User-Agent.
+   - Folded in: an extension written next to a deadline ("Closing Date 09.05.2026 … Extended to 29.05.2026") now wins
+     over the original date (IIT Tirupati faculty; IIT Goa's special drive moves from 31 Mar to 15 Apr 2026).
+   - Acceptance: postings from those sites appear, every IIT on the status page is OK, backfilling or a link-out, and
+     the crawl stays under 20 minutes.
 
-10. **Mac fallback hardening.** (Likely to be dropped: NCBS, the only host so far that answers from a residential connection but never from a runner, is a link-out instead. If Phases 6–8 find no other Mac-only host, drop this phase and renumber. Phase 7's IMSc and ISI Kolkata don't count: a bot-protected site is never reached from the Mac, since that gets past its protection like spoofing; decided 2026-11-24.)
-    - This phase only exists if Phase 1's probe found blocked hosts; otherwise I drop it and renumber.
-    - Phase 8's `mac/` dispatch agent is not this fallback: it only asks GitHub to run the crawl and fetches nothing.
-    - It covers launchd scheduling, retry when the Mac was asleep, and a stale-inbox warning on the status page.
-    - Acceptance: hosts marked `runner: mac` update after the Mac's run, and the status page shows when the inbox was last pushed.
+10. **NITs.** All 31 National Institutes of Technology (31 per the Ministry of Education and the
+    NITSER Act's First Schedule, and in JoSAA 2026; no new NIT found on 2026-12-01. Recheck at the start of the phase): Agartala, Allahabad (MNNIT), Andhra Pradesh, Arunachal Pradesh, Bhopal
+    (MANIT), Calicut, Delhi, Durgapur, Goa, Hamirpur, Jaipur (MNIT), Jalandhar, Jamshedpur, Karnataka (Surathkal),
+    Kurukshetra, Manipur, Meghalaya, Mizoram, Nagaland, Nagpur (VNIT), Patna, Puducherry, Raipur, Rourkela, Sikkim,
+    Silchar, Srinagar, Surat (SVNIT), Tiruchirappalli, Uttarakhand, Warangal.
+    - Per NIT: the recruitment page (faculty), project positions (sponsored research / R&D office) and PhD admissions,
+      audited for robots.txt, ToS and access method in `docs/AUDIT.md`, using the Phase 9 browser where a site needs it.
+    - **Announcement-noise filter.** NIT recruitment pages mix adverts with tenders, quotations, GeM/e-procurement
+      notices, EOIs, interview schedules and result lists. A shared filter drops them (title and list-text cues), with
+      fixtures for each kind.
+    - **Corrigenda and addenda.** A notice that extends or changes a deadline ("Corrigendum", "Addendum", "Extension of
+      last date") updates its original advert (matched by advert number, else by title and institution) instead of
+      becoming a new posting. Applied to the existing IIT and IISER sources too (e.g. KGP's `facAppAddendumJson.htm`).
+    - Acceptance (Phase 8 style): every NIT on the status page shows OK, backfilling or link-out, none unknown.
+      NIT-specific category fixtures and tender-filter fixtures are strict; live-posting checks warn.
 
 11. **OCR for scanned PDFs.** `tesseract` (eng + hin) on flagged image-only PDFs, with the results cached.
     - Acceptance: a known scanned notice becomes searchable.

@@ -1,0 +1,359 @@
+{
+ "success": true,
+ "result": {
+  "stats": {
+   "programmes": 3,
+   "departments": 20,
+   "partnerUniversities": 19
+  },
+  "pmrfLinks": [
+   {
+    "url": "https://sites.google.com/smail.iitm.ac.in/pmrfiitm/home",
+    "label": "Click here to view more details related to PMRF programme"
+   },
+   {
+    "url": "https://pmrf.in/",
+    "label": "PMRF NCC website (https://pmrf.in/)"
+   }
+  ],
+  "quickLinks": [
+   {
+    "url": "https://research.iitm.ac.in/documents/Admission Brochure JAN 2027_V1.pdf",
+    "label": "Admission Brochure (Jan 2027)"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/JUL.-.NOV.2026.Scholars_F_9.pdf",
+    "label": "Fee Details"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/HTRA.Vacancy.for.Jan.-.May.2027_V1.pdf",
+    "label": "HTRA Vacancy"
+   },
+   {
+    "url": "https://research.iitm.ac.in/?tab=terms",
+    "label": "Terms and Conditions"
+   },
+   {
+    "url": "https://ge.iitm.ac.in/programs/student-inbound/ms-phd",
+    "label": "For Foreign Nationals/Non-OCI Holders - M.S. and Ph.D."
+   },
+   {
+    "url": "https://ge.iitm.ac.in/programs/student-inbound/ms",
+    "label": "For Foreign Nationals - IITM-AARDO fellowship - M.S. and Ph.D."
+   }
+  ],
+  "activeCycle": {
+   "id": 12,
+   "cycle_name": "January 2027 Admissions",
+   "cycle_year": "2026-27",
+   "cycle": "January-2027",
+   "open_date": "2026-04-09T18:30:00.000Z",
+   "close_date": "2026-10-30T12:00:00.000Z",
+   "is_active": true
+  },
+  "feeDocuments": [],
+  "announcements": [
+   {
+    "text": "The application window for Ph.D. and M.S. (by Research) for the academic year 2026-27 (Jan - May 2027) is now open and will close on ",
+    "linkUrl": null,
+    "highlight": "30th October 2026 @ 5.00 p.m.",
+    "linkLabel": null
+   },
+   {
+    "text": "Eligible Degrees — Medical Sciences & Technology (M.S. / Ph.D.)",
+    "linkUrl": "/documents/Eligible-degree-MS-PhD-admission_MST_Final.pdf",
+    "highlight": null,
+    "linkLabel": "Eligible Degrees — Medical Sciences & Technology (M.S. / Ph.D.)"
+   },
+   {
+    "text": "Eligible Degrees — Data Science & Artificial Intelligence",
+    "linkUrl": "https://research.iitm.ac.in/documents/Home-Page-DSAI_10.pdf",
+    "highlight": null,
+    "linkLabel": "Eligible Degrees — Data Science & Artificial Intelligence"
+   }
+  ],
+  "externalLinks": {
+   "faq": {
+    "url": "/?tab=FAQ",
+    "label": "FAQ"
+   },
+   "terms": {
+    "url": "https://research.iitm.ac.in/?tab=terms",
+    "label": "application fee"
+   },
+   "jdpPage": {
+    "url": "/?tab=Joint Degrees",
+    "label": "More info"
+   },
+   "pmrfIitm": {
+    "url": "/?tab=PMRF",
+    "label": "PMRF at IIT Madras"
+   },
+   "sieApply": {
+    "url": "placeholder@example.org",
+    "label": "placeholder@example.org"
+   },
+   "sieWebsite": {
+    "url": "https://sie.iitm.ac.in/programs/ms/",
+    "label": "SIE website"
+   },
+   "dsaiDegrees": {
+    "url": "https://research.iitm.ac.in/documents/Home-Page-DSAI_10.pdf",
+    "label": "Click Here"
+   },
+   "jointDegrees": {
+    "url": "/?tab=Joint Degrees",
+    "label": "click here"
+   },
+   "msOrdinances": {
+    "url": "https://research.iitm.ac.in/documents/ms-admission-categories.pdf",
+    "label": "M.S."
+   },
+   "sidisWebsite": {
+    "url": "https://sites.google.com/smail.iitm.ac.in/sidis",
+    "label": "SiDiS Website"
+   },
+   "phdOrdinances": {
+    "url": "https://research.iitm.ac.in/documents/phd-admission-categories.pdf",
+    "label": "Ph.D."
+   },
+   "researchPortal": {
+    "url": "https://research.iitm.ac.in/login",
+    "label": "Application Portal"
+   },
+   "sidisAdmissions": {
+    "url": "https://sites.google.com/a/smail.iitm.ac.in/iitm-idrp/Current_Admissions",
+    "label": "SiDiS Current Admissions"
+   },
+   "admissionBrochure": {
+    "url": "https://research.iitm.ac.in/documents/Admission Brochure JAN 2027_V1.pdf",
+    "label": "Admission Brochure"
+   },
+   "departmentContacts": {
+    "url": "/?tab=Departments",
+    "label": "Contact details of various Departments"
+   },
+   "guidelinesAdmission": {
+    "url": "https://research.iitm.ac.in/documents/Guidelines-of-Admission.pdf",
+    "label": "Guidelines for Admission"
+   },
+   "guidelinesAdmissionBrochure2025": {
+    "url": "https://research.iitm.ac.in/documents/Admission-Brochure-JUL-2025_F10b.pdf",
+    "label": "Guidelines for Admission"
+   }
+  },
+  "applicationFee": [
+   {
+    "fee": "Rs. 1,000/-",
+    "category": "GN / EWS / OBC-NCL Male candidates"
+   },
+   {
+    "fee": "Rs. 1,000/-",
+    "category": "GN / EWS / OBC-NCL Transgender candidates"
+   },
+   {
+    "fee": "Rs. 500/-",
+    "category": "GN / EWS / OBC-NCL Female candidates"
+   },
+   {
+    "fee": "Rs. 1,000/-",
+    "category": "OCI candidates"
+   },
+   {
+    "fee": "Rs. 500/-",
+    "category": "SC / ST candidates"
+   },
+   {
+    "fee": "Rs. 500/-",
+    "category": "PwD candidates"
+   }
+  ],
+  "jdpMouDocuments": [
+   {
+    "url": "https://research.iitm.ac.in/documents/Heildelberg.pdf",
+    "label": "Heidelberg University, Germany"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/PhD-DD_INDE_IITM_2017-2021.pdf",
+    "label": "Ecole Centrale De Nantes, France"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/NCTU.pdf",
+    "label": "National Chiao Tung University, Taiwan"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/RWTH-Aachen-University-JDP.pdf",
+    "label": "RWTH Aachen, Germany"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/Deakin-University-JDP.pdf",
+    "label": "Deakin University, Australia"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/Queensland-University-of-Technology.pdf",
+    "label": "Queensland University of Technology, Australia"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/University-of-Duisburg-Essen-JDP.pdf",
+    "label": "University of Duisburg, Germany"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/Curtin-University-JDP-Australia.pdf",
+    "label": "Curtin University, Australia"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/The-University-of-Technology-Sydney.pdf",
+    "label": "University of Technology, Sydney, Australia"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/University-of-Melbourne.pdf",
+    "label": "The University of Melbourne, Australia"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/NTUJointdeg.pdf",
+    "label": "National University of Singapore, Singapore"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/SwinburneUniversityAustralia.pdf",
+    "label": "Swinburne University, Australia"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/NationalTsingHuaUniversity.pdf",
+    "label": "National Tsing Hua University, Taiwan, Education Program 2013"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/University_of_Passau_Germany.pdf",
+    "label": "University of Passau, Germany"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/University_of_boredeaux.pdf",
+    "label": "University of Bordeaux"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/Aalto-JDP.pdf",
+    "label": "Aalto University"
+   },
+   {
+    "url": "https://research.iitm.ac.in/documents/JDP-Michigam-State-University.pdf",
+    "label": "Michigan State University"
+   }
+  ],
+  "academicYearLabel": "2026-27",
+  "admissionSchedule": [
+   {
+    "date": "10th April 2026",
+    "description": "Portal Open for Online Application"
+   },
+   {
+    "date": "30th October 2026 @ 5.00 p.m.",
+    "description": "Last date of Receipt of Online Application"
+   },
+   {
+    "date": "To be announced by the concerned departments",
+    "description": "Written Test and Interview"
+   }
+  ],
+  "requirementImages": {
+   "ms": "/api/getMsRqmnt",
+   "phd": "/api/getPhdRqmnt",
+   "dphd": "/api/getDphdRqmnt"
+  },
+  "partnerUniversities": [
+   {
+    "url": "https://www.anu.edu.au/",
+    "name": "Australian National University",
+    "country": "Australia"
+   },
+   {
+    "url": "https://www.deakin.edu.au/",
+    "name": "Deakin University",
+    "country": "Australia"
+   },
+   {
+    "url": "https://www.qut.edu.au/",
+    "name": "Queensland University of Technology",
+    "country": "Australia"
+   },
+   {
+    "url": "https://curtin.edu.au",
+    "name": "Curtin University",
+    "country": "Australia"
+   },
+   {
+    "url": "https://www.uts.edu.au/",
+    "name": "University of Technology, Sydney",
+    "country": "Australia"
+   },
+   {
+    "url": "https://www.unimelb.edu.au/",
+    "name": "The University of Melbourne",
+    "country": "Australia"
+   },
+   {
+    "url": "https://www.swinburne.edu.au/",
+    "name": "Swinburne University",
+    "country": "Australia"
+   },
+   {
+    "url": "https://www.ualberta.ca/index.html",
+    "name": "University of Alberta",
+    "country": "Canada"
+   },
+   {
+    "url": "https://www.aalto.fi/fi",
+    "name": "Aalto University",
+    "country": "Finland"
+   },
+   {
+    "url": "https://www.ec-nantes.fr/version-anglaise/",
+    "name": "Ecole Centrale de Nantes",
+    "country": "France"
+   },
+   {
+    "url": "https://www.u-bordeaux.com/",
+    "name": "University of Bordeaux",
+    "country": "France"
+   },
+   {
+    "url": "https://www.rwth-aachen.de/go/id/a/?lidx=1",
+    "name": "RWTH Aachen",
+    "country": "Germany"
+   },
+   {
+    "url": "https://www.uni-due.de/en/international.php/",
+    "name": "University of Duisburg-Essen",
+    "country": "Germany"
+   },
+   {
+    "url": "https://www.uni-passau.de/en/",
+    "name": "University of Passau, Germany",
+    "country": "Germany"
+   },
+   {
+    "url": "https://www.ntu.edu.sg/Pages/home.aspx",
+    "name": "Nanyang Technological University",
+    "country": "Singapore"
+   },
+   {
+    "url": "https://cde.nus.edu.sg/",
+    "name": "National University of Singapore",
+    "country": "Singapore"
+   },
+   {
+    "url": "https://www.nctu.edu.tw/en",
+    "name": "National Yang Ming Chiao Tung University",
+    "country": "Taiwan"
+   },
+   {
+    "url": "https://nthu-en.site.nthu.edu.tw/",
+    "name": "National Tsing Hua University",
+    "country": "Taiwan"
+   },
+   {
+    "url": "https://msu.edu/",
+    "name": "Michigan State University",
+    "country": "USA"
+   }
+  ]
+ }
+}

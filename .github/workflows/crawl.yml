@@ -80,6 +80,20 @@ jobs:
       - run: npm ci
       - run: npm test
 
+      # Headless Chromium for sources marked `adapter: js-rendered` (crawler/lib/browser.mjs launches it
+      # only when such a source runs). Chromium's headless shell alone, cached per Playwright version.
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-shell-${{ steps.pw.outputs.version }}-${{ runner.os }}
+      - name: Chromium (headless shell only)
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --only-shell chromium
+
       - name: Crawl
         env:
           BOOTSTRAP: ${{ inputs.bootstrap }}
