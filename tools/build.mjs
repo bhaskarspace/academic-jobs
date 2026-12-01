@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Build the static site into dist/:
 //   dist/index.html, dist/styles.css, dist/app.js (bundled with esbuild)
-//   dist/data/index.json   search index built from .out/postings.json
+//   dist/data/index.json      search index built from .out/postings.json, without the PDF/OCR terms (loads first)
+//   dist/data/index-pdf.json  the PDF/OCR terms, merged in the browser once loaded (search/query.js mergePdfIndex)
 //   dist/data/health.json  last crawl's per-source report
 //   dist/data/variant-candidates.yaml  variant pairs for review (also .out/variant-candidates.yaml)
 // Usage: node tools/build.mjs [--postings .out/postings.json] [--health .out/health.json] [--out dist]
@@ -42,8 +43,10 @@ for (const f of ['index.html', 'status.html', 'styles.css']) await copyFile(path
 const { built, postings } = JSON.parse(await readFile(postingsFile, 'utf8'));
 const cfg = await loadIndexConfig();
 const idx = buildIndex(postings, { ...cfg, built });
-const json = JSON.stringify(idx);
+const json = JSON.stringify(idx.split.core);
+const pdfJson = JSON.stringify(idx.split.pdf);
 await writeFile(path.join(out, 'data', 'index.json'), json);
+await writeFile(path.join(out, 'data', 'index-pdf.json'), pdfJson);
 const review = variantCandidatesYaml(variantCandidates(idx, { rejected: cfg.notVariants }), built);
 await writeFile(path.join(out, 'data', 'variant-candidates.yaml'), review);
 await mkdir(path.dirname(postingsFile), { recursive: true });
@@ -51,4 +54,6 @@ await writeFile(path.join(path.dirname(postingsFile), 'variant-candidates.yaml')
 try { await copyFile(healthFile, path.join(out, 'data', 'health.json')); } catch { /* optional */ }
 
 const appSize = (await readFile(path.join(out, 'app.js'))).length;
-console.error(`dist: app.js ${(appSize / 1024).toFixed(1)} KB, index ${(json.length / 1e6).toFixed(2)} MB, ${idx.n} postings`);
+const { gzipSync } = await import('node:zlib');
+const mb = (s) => `${(s.length / 1e6).toFixed(2)} MB (${(gzipSync(s).length / 1e6).toFixed(2)} MB gzipped)`;
+console.error(`dist: app.js ${(appSize / 1024).toFixed(1)} KB, index ${mb(json)} + PDF part ${mb(pdfJson)}, ${idx.n} postings`);

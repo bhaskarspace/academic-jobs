@@ -18,6 +18,8 @@ import { stripEmails } from '../crawler/lib/text.mjs';
 // "in PDF advert".
 // ocr: OCR text of a scanned PDF advert (crawler/lib/ocr.mjs): the PDF's bit, at half its weight (misreads), never shipped.
 export const FIELDS = { title: { bit: 1, w: 3 }, meta: { bit: 2, w: 2 }, body: { bit: 4, w: 1 }, pdf: { bit: 8, w: 0.7 }, ocr: { bit: 8, w: 0.35 } };
+// The PDF and OCR fields ship in a second file (data/index-pdf.json, loaded after the page is usable): see splitIndex.
+export const DEFERRED_FIELDS = ['pdf', 'ocr'];
 // Bits above the field bits record which surface forms of a term a document used (see `forms`).
 export const FORM_SHIFT = 4;
 const MAX_FORMS = 7;
@@ -36,7 +38,8 @@ const SHORT_CONF = { high: 'h', medium: 'm', low: 'l' };
  * @param {object} [o.concepts]  the YAML `concepts:` map
  * @param {object} [o.approach]  config/approach.yaml
  */
-export function buildIndex(postings, { variants = {}, concepts = {}, approach = {}, built = new Date().toISOString() } = {}) {
+export function buildIndex(postings, { variants = {}, concepts = {}, approach = {}, built = new Date().toISOString(), deferFields = DEFERRED_FIELDS } = {}) {
+  const PDF_FIELDS = new Set(deferFields);
   const compiled = compileConcepts(concepts, variants);
   const phrases = makePhraseMatcher(phraseList(compiled));
   // concept key -> concept ids, for "which concepts does this posting mention"
@@ -47,7 +50,7 @@ export function buildIndex(postings, { variants = {}, concepts = {}, approach = 
   const approachOf = makeApproachTagger(approach);
 
   const docs = [];
-  const perDoc = [];   // [Map term -> {wtf, mask, forms:Set}]
+  const perDoc = [];   // [Map term -> {cw, pw, cmask, pmask, cforms:Set, pforms:Set}] (core fields / PDF+OCR)
   const df = new Map();
   const formCount = new Map(); // term -> Map(form -> docs)
   const plainTerms = new Set(); // terms seen at least once as a plain word, not only as a joined compound
@@ -62,17 +65,16 @@ export function buildIndex(postings, { variants = {}, concepts = {}, approach = 
     };
     const terms = new Map();
     const hitConcepts = { title: new Set(), meta: new Set(), body: new Set(), pdf: new Set(), ocr: new Set() };
-    let len = 0;
+    let len = 0, pdfLen = 0;
     for (const [name, text] of Object.entries(fields)) {
       const f = FIELDS[name];
+      const pdf = PDF_FIELDS.has(name);
       const toks = tokenize(text, { variants });
       for (const t of [...toks, ...phrases(toks)]) {
-        const e = terms.get(t.term) ?? { wtf: 0, mask: 0, forms: new Set() };
-        e.wtf += f.w;
-        e.mask |= f.bit;
-        e.forms.add(t.form);
+        const e = terms.get(t.term) ?? { cw: 0, pw: 0, cmask: 0, pmask: 0, cforms: new Set(), pforms: new Set() };
+        if (pdf) { e.pw += f.w; e.pmask |= f.bit; e.pforms.add(t.form); } else { e.cw += f.w; e.cmask |= f.bit; e.cforms.add(t.form); }
         terms.set(t.term, e);
-        if (!t.phrase) len += f.w;
+        if (!t.phrase) { if (pdf) pdfLen += f.w; else len += f.w; }
         if (!t.joined && !t.phrase) plainTerms.add(t.term);
         for (const id of keyConcepts.get(t.term) ?? []) hitConcepts[name].add(id);
       }
@@ -89,6 +91,9 @@ export function buildIndex(postings, { variants = {}, concepts = {}, approach = 
     }
     perDoc.push(terms);
     for (const [t, e] of terms) {
+      e.wtf = e.cw + e.pw;
+      e.mask = e.cmask | e.pmask;
+      e.forms = new Set([...e.cforms, ...e.pforms]);
       df.set(t, (df.get(t) ?? 0) + 1);
       const fc = formCount.get(t) ?? new Map();
       for (const form of e.forms) fc.set(form, (fc.get(form) ?? 0) + 1);
@@ -96,7 +101,7 @@ export function buildIndex(postings, { variants = {}, concepts = {}, approach = 
     }
     const bodyConcepts = new Set([...hitConcepts.meta, ...hitConcepts.body, ...hitConcepts.pdf, ...hitConcepts.ocr]);
     const general = hitConcepts.title.size === 0 && (bodyConcepts.size === 0 || bodyConcepts.size >= UMBRELLA_CONCEPTS);
-    docs.push({ p, len, general, approach: approachOf({ title: p.title ?? '', body: p.body ?? '', unit: p.institution ?? '' }) });
+    docs.push({ p, len: len + pdfLen, coreLen: len, pdfLen, general, approach: approachOf({ title: p.title ?? '', body: p.body ?? '', unit: p.institution ?? '' }) });
   }
 
   // Surface forms: only for terms written in more than one way; the most common first.
@@ -120,21 +125,27 @@ export function buildIndex(postings, { variants = {}, concepts = {}, approach = 
     for (const [t] of bodyOnly.slice(BODY_TERMS_MAX)) terms.delete(t);
   }
 
-  // Inverted index: term -> flat [docDelta, wtf, mask, docDelta, wtf, mask, ...]
-  const inv = new Map();
+  // Inverted index: term -> flat [docDelta, wtf, mask, docDelta, wtf, mask, ...]. Built three ways: the full index,
+  // the core part (title, meta, body) and the PDF/OCR part, so that merging the two parts gives the full index exactly.
+  const inv = { full: new Map(), core: new Map(), pdf: new Map() };
+  const push = (m, t, i, wtf, mask) => {
+    if (!m.has(t)) m.set(t, { last: 0, list: [] });
+    const x = m.get(t);
+    x.list.push(i - x.last, wtf, mask);
+    x.last = i;
+  };
   perDoc.forEach((terms, i) => {
     for (const [t, e] of terms) {
-      if (!inv.has(t)) inv.set(t, { last: 0, list: [] });
-      const x = inv.get(t);
-      let mask = e.mask;
       const fi = formIndex.get(t);
-      if (fi) for (const form of e.forms) if (fi.has(form)) mask |= 1 << (FORM_SHIFT + fi.get(form));
-      x.list.push(i - x.last, e.wtf, mask);
-      x.last = i;
+      const formBits = (set) => { let b = 0; if (fi) for (const form of set) if (fi.has(form)) b |= 1 << (FORM_SHIFT + fi.get(form)); return b; };
+      const cm = e.cmask | formBits(e.cforms), pm = e.pmask | formBits(e.pforms);
+      push(inv.full, t, i, e.wtf, cm | pm);
+      if (e.cw) push(inv.core, t, i, e.cw, cm);
+      if (e.pw) push(inv.pdf, t, i, e.pw, pm);
     }
   });
-  const index = {};
-  for (const t of [...inv.keys()].sort()) index[t] = inv.get(t).list;
+  const flat = (m) => { const o = {}; for (const t of [...m.keys()].sort()) o[t] = m.get(t).list; return o; };
+  const index = flat(inv.full);
   const shippedForms = {};
   for (const t of Object.keys(forms)) if (index[t]) shippedForms[t] = forms[t];
 
@@ -150,6 +161,21 @@ export function buildIndex(postings, { variants = {}, concepts = {}, approach = 
     docs: docs.map((d) => displayRecord(d, built)),
     index,
   };
+  // The split for shipping (splitIndex): core = everything but the PDF/OCR terms; pdf = those terms' weights and bits
+  // plus each document's added length, merged in the browser by mergePdfIndex (search/query.js).
+  const coreIndex = flat(inv.core), pdfIndex = flat(inv.pdf);
+  const coreTotal = docs.reduce((a, d) => a + d.coreLen, 0);
+  const lenAdd = [];
+  docs.forEach((d, i) => { if (d.pdfLen) lenAdd.push(i, d.pdfLen); });
+  Object.defineProperty(idx, 'split', {
+    value: {
+      core: { ...idx, avgLen: N ? coreTotal / N : 0, docs: idx.docs.map((r, i) => ({ ...r, len: docs[i].coreLen })), index: coreIndex,
+        forms: Object.fromEntries(Object.entries(shippedForms).filter(([t]) => coreIndex[t])), pdf: 'data/index-pdf.json' },
+      pdf: { v: 2, built, avgLen: idx.avgLen, lenAdd, index: pdfIndex,
+        forms: Object.fromEntries(Object.entries(shippedForms).filter(([t]) => !coreIndex[t])) },
+    },
+    enumerable: false,
+  });
   // The most common surface form of every term, for the variant review (not shipped).
   const topForm = new Map();
   for (const [t, fc] of formCount) topForm.set(t, [...fc].sort((a, b) => b[1] - a[1])[0][0]);

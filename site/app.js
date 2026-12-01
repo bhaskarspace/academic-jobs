@@ -1,5 +1,5 @@
 // Search page. Loads the prebuilt index once and searches in the browser.
-import { prepare, search, highlight, isExpired } from '../search/query.js';
+import { prepare, search, highlight, isExpired, mergePdfIndex } from '../search/query.js';
 
 const PAGE = 50;
 const GENERAL_PAGE = 10;
@@ -345,6 +345,20 @@ async function init() {
   $('general-more').addEventListener('click', () => { state.generalShown += GENERAL_PAGE; update(); });
   $('related-more').addEventListener('click', () => { state.relatedShown += GENERAL_PAGE; update(); });
   update();
+  // The PDF/OCR terms come in a second file, after search already works; results refresh when it arrives.
+  if (idx.pdf) {
+    $('pdfnote').hidden = false;
+    try {
+      const r = await fetch(idx.pdf);
+      if (!r.ok) throw new Error(`pdf index ${r.status}`);
+      engine = prepare(mergePdfIndex(idx, await r.json()));
+      update();
+    } catch (e) {
+      console.warn('PDF text index not loaded:', e);
+    } finally {
+      $('pdfnote').hidden = true;
+    }
+  }
 }
 
 init().catch((e) => {

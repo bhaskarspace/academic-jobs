@@ -178,3 +178,4 @@ td.date { white-space: nowrap; }
 .guess { color: var(--muted); font-size: 0.85em; margin-left: 0.1em; cursor: help; }
 .relax { text-decoration: underline dotted; cursor: help; }
 .summary .missing { white-space: nowrap; }
+.pdfnote { color: var(--muted); font-size: 0.85rem; margin: 0 0 0.25rem; }

@@ -3,7 +3,9 @@
 // the rest by
 //   1. institution block: the two institutions agree (config/institutions.yaml aliases, or a shared
 //      distinctive word: "Universität Hamburg" / "University of Hamburg"),
-//   2. deadline check: both deadlines within DEADLINE_DAYS (or both missing, with a higher bar),
+//   2. deadline check: both deadlines within DEADLINE_DAYS (or both missing, with a higher bar). A rolling call has no
+//      deadline: the other posting's deadline must fall by the rolling call's "listed until" date (plus DEADLINE_DAYS);
+//      with no such date, or both rolling, there is no date check and the higher bar applies,
 //   3. description similarity: word 3-shingles over the first ~300 words; containment (shared
 //      shingles / the smaller set) >= MIN_CONTAINMENT, so a trimmed copy of a longer advert counts.
 // Only postings from different sources merge, and a merged group holds at most one posting per
@@ -96,7 +98,19 @@ export function findDuplicates(postings, { aliases = {}, notDuplicates = [] } = 
   const rows = postings.map((p) => ({
     p, srcs: new Set(p.sources.map((s) => s.source)), ids: p.sources.map((s) => s.sourceId),
     inst: instKey([p.institution, p.institutionAlt].filter(Boolean).join('; ')) /* plus the INSPIRE ICN */, sh: shingles(p.body ?? ''), tt: titleSet(p.title), subj: titleSubject(p.title), day: p.deadline ? Date.parse(p.deadline) / 86_400_000 : null,
+    roll: Boolean(p.rolling), until: p.rolling && p.until ? Date.parse(p.until) / 86_400_000 : null,
   }));
+  // 'dated': deadlines agree (normal bar); 'undated': no date evidence (higher bar); false: dates disagree.
+  const dates = (a, b) => {
+    if (a.roll || b.roll) {
+      const [r, o] = a.roll ? [a, b] : [b, a];
+      if (!o.roll && o.day != null && r.until != null) return o.day <= r.until + DEADLINE_DAYS ? 'dated' : false;
+      return 'undated';
+    }
+    if ((a.day == null) !== (b.day == null)) return false;
+    if (a.day == null) return 'undated';
+    return Math.abs(a.day - b.day) <= DEADLINE_DAYS ? 'dated' : false;
+  };
   // Candidate pairs come from shared distinctive words or keys (cheap blocking).
   const byTok = new Map();
   rows.forEach((r, i) => { for (const t of [...r.inst.keys, ...r.inst.toks]) { if (!byTok.has(t)) byTok.set(t, []); byTok.get(t).push(i); } });
@@ -113,11 +127,11 @@ export function findDuplicates(postings, { aliases = {}, notDuplicates = [] } = 
       const b = rows[j];
       if (overlap(a.srcs, b.srcs)) continue;
       if (a.ids.some((ia) => b.ids.some((ib) => blocked.has([ia, ib].sort().join('|'))))) continue;
-      if ((a.day == null) !== (b.day == null)) continue;
-      if (a.day != null && Math.abs(a.day - b.day) > DEADLINE_DAYS) continue;
+      const d = dates(a, b);
+      if (!d) continue;
       if (a.sh.size < MIN_SHINGLES || b.sh.size < MIN_SHINGLES) continue;
       const c = containment(a.sh, b.sh);
-      if (c < (a.day == null ? MIN_CONTAINMENT_NO_DEADLINE : MIN_CONTAINMENT)) continue;
+      if (c < (d === 'undated' ? MIN_CONTAINMENT_NO_DEADLINE : MIN_CONTAINMENT)) continue;
       if (a.subj.size && b.subj.size && !overlap(a.subj, b.subj) && c < MIN_CONTAINMENT_SUBJECTS_DIFFER) continue;
       cands.push({ i, j, c, score: c + TITLE_WEIGHT * jaccard(a.tt, b.tt) });
     }
