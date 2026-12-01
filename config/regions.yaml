@@ -1,0 +1,21 @@
+# Regions for the region filter (Phase 14), as INSPIRE groups job postings: a posting's country (ISO 3166 code) maps to
+# one region; with no country, INSPIRE's own region(s) for the posting are used as given. A posting with neither
+# appears only under "All regions". India is also its own option (it stays in Asia too).
+# Where INSPIRE's own postings show a grouping, it is followed (country/region pairs in the INSPIRE feed, 2026-12-01):
+# Russia is Europe; Israel is Middle East; Turkey is both Europe and Middle East (INSPIRE postings give it as
+# "Europe" or "Europe, Middle East"), so it is listed under each. Mexico, Central America and the Caribbean are North
+# America (INSPIRE has no separate region for them). The Caucasus is Europe; Central Asia is Asia.
+# Codes that are not countries (AJO's "VarLoc" for various locations, "UKWN" for unknown) are listed nowhere.
+regions:
+  africa: [DZ, AO, BJ, BW, BF, BI, CM, CV, CF, TD, KM, CD, CG, CI, DJ, GQ, ER, SZ, ET, GA, GM, GH, GN, GW, KE, LS, LR, LY,
+    MG, MW, ML, MR, MU, MA, MZ, NA, NE, NG, RW, ST, SN, SC, SL, SO, ZA, SS, SD, TZ, TG, TN, UG, ZM, ZW, EH, RE, YT]
+  asia: [AF, BD, BT, BN, KH, CN, HK, MO, IN, ID, JP, KZ, KG, LA, MY, MV, MN, MM, NP, KP, KR, PK, PH, SG, LK, TW, TJ, TH,
+    TL, TM, UZ, VN]
+  australasia: [AU, NZ, FJ, PG, NC, PF, WS, TO, VU, SB, KI, FM, MH, PW, NR, TV, GU]
+  europe: [AL, AD, AM, AT, AZ, BY, BE, BA, BG, HR, CY, CZ, DK, EE, FI, FR, GE, DE, GR, HU, IS, IE, IT, XK, LV, LI, LT, LU,
+    MT, MD, MC, ME, NL, MK, NO, PL, PT, RO, RU, SM, RS, SK, SI, ES, SE, CH, TR, UA, GB, VA, FO, GI, GL, IM, JE, GG]
+  middle-east: [TR, BH, EG, IR, IQ, IL, JO, KW, LB, OM, PS, QA, SA, SY, AE, YE]
+  north-america: [US, CA, MX, BZ, CR, SV, GT, HN, NI, PA, CU, DO, HT, JM, TT, BS, BB, PR, AG, DM, GD, KN, LC, VC, BM, KY,
+    CW, AW]
+  south-america: [AR, BO, BR, CL, CO, EC, GY, PY, PE, SR, UY, VE, GF]
+  india: [IN]

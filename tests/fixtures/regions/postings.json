@@ -1,0 +1,82 @@
+[
+ {
+  "note": "IL, INSPIRE",
+  "source": "inspire",
+  "title": "Postdoctoral Position in Theoretical Physics",
+  "institution": "Ben Gurion U. of Negev",
+  "country": "IL",
+  "region": "Middle East"
+ },
+ {
+  "note": "RU",
+  "source": "inspire",
+  "title": "PostDoc in theoretical and mathematical physics",
+  "institution": "Lomonosov Moscow State University",
+  "country": "RU",
+  "region": "Europe"
+ },
+ {
+  "note": "TR",
+  "source": "inspire",
+  "title": "PhD/Master positions in string theory",
+  "institution": "Izmir Institute of Technology, Department of Physics",
+  "country": "TR",
+  "region": "Europe, Middle East"
+ },
+ {
+  "note": "region only",
+  "source": "inspire",
+  "title": "PhD opportunities in cosmology",
+  "institution": "Ariel U.",
+  "country": null,
+  "region": "Middle East"
+ },
+ {
+  "note": "regions only, several",
+  "source": "inspire",
+  "title": "Applications for 12 Marie Skłodowska-Curie Doctoral Candidate positions are open",
+  "institution": "Cyprus U.; Cyprus Inst.; Institut Polytechnique de Paris; Consiglio Nazionale delle Ricerc",
+  "country": null,
+  "region": "Europe"
+ },
+ {
+  "note": "IN",
+  "source": "iiser-pune-openings",
+  "title": "Project Associate-I",
+  "institution": "IISER Pune",
+  "country": "IN",
+  "region": null
+ },
+ {
+  "note": "US",
+  "source": "ajo",
+  "title": "2027 Owen Chamberlain Fellowships",
+  "institution": "Lawrence Berkeley National Laboratory - Physics",
+  "country": "US",
+  "region": null
+ },
+ {
+  "note": "VarLoc",
+  "source": "ajo",
+  "title": "FirstPrinciples Foundation AI-Native Physicist Fellowship",
+  "institution": "FirstPrinciples Foundation, FirstPrinciples Foundation",
+  "country": "VarLoc",
+  "region": null
+ },
+ {
+  "note": "LB",
+  "source": "ajo",
+  "title": "Full-Time, Tenure-Track, Open-Rank Position in Computational Science",
+  "institution": "American University of Beirut, School of Computing and Data Sciences",
+  "country": "LB",
+  "region": null
+ },
+ {
+  "note": "MX",
+  "source": "mathjobs",
+  "title": "Associate Research Position in Probability and/or Statistics (Postdoctoral position)",
+  "institution": "Centro de Investigación en Matemáticas",
+  "country": "MX",
+  "region": null
+ }
+]

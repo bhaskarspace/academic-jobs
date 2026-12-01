@@ -1,5 +1,6 @@
 // Search page. Loads the prebuilt index once and searches in the browser.
 import { prepare, search, highlight, isExpired, mergePdfIndex } from '../search/query.js';
+import { REGIONS, REGION_KEYS } from '../search/regions.js';
 
 const PAGE = 50;
 const GENERAL_PAGE = 10;
@@ -54,14 +55,14 @@ const visits = (() => {
 })();
 const lastVisitDay = visits.previous ? new Date(visits.previous).toISOString().slice(0, 10) : null;
 
-const state = { q: '', category: '', field: '', approach: '', sort: 'relevance', expired: false, shown: PAGE, generalShown: GENERAL_PAGE, relatedShown: GENERAL_PAGE };
+const state = { q: '', category: '', field: '', approach: '', sort: 'relevance', expired: false, regions: [], shown: PAGE, generalShown: GENERAL_PAGE, relatedShown: GENERAL_PAGE };
 let engine = null;
 
-// The field facet and the approach filter are remembered (a physicist picks Physics once). A URL
+// The field facet, the approach filter and the regions are remembered (a physicist picks Physics once). A URL
 // parameter, when present, wins over the stored choice.
 const PREFS = 'aj-prefs';
 const loadPrefs = () => { try { return JSON.parse(localStorage.getItem(PREFS)) ?? {}; } catch { return {}; } };
-const savePrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify({ field: state.field, approach: state.approach })); } catch { /* storage blocked */ } };
+const savePrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify({ field: state.field, approach: state.approach, regions: state.regions })); } catch { /* storage blocked */ } };
 
 function readUrl() {
   const p = new URLSearchParams(location.search);
@@ -72,6 +73,8 @@ function readUrl() {
   state.field = FIELD_KEYS.includes(f) ? f : '';
   const ap = p.has('ap') ? p.get('ap') : prefs.approach;
   state.approach = APPROACHES[ap] ? ap : '';
+  const rg = p.has('rg') ? p.get('rg').split(',') : prefs.regions ?? [];
+  state.regions = REGION_KEYS.filter((k) => Array.isArray(rg) && rg.includes(k));
   state.sort = ['relevance', 'deadline', 'newest'].includes(p.get('sort')) ? p.get('sort') : 'relevance';
   state.expired = p.get('expired') === '1';
   $('q').value = state.q;
@@ -88,6 +91,7 @@ function writeUrl() {
   const prefs = loadPrefs();
   if (state.field || prefs.field) p.set('f', state.field);
   if (state.approach || prefs.approach) p.set('ap', state.approach);
+  if (state.regions.length || prefs.regions?.length) p.set('rg', state.regions.join(','));
   if (state.sort !== 'relevance') p.set('sort', state.sort);
   if (state.expired) p.set('expired', '1');
   const qs = p.toString();
@@ -117,6 +121,24 @@ function renderFields(counts) {
       onclick: () => { state.field = key; savePrefs(); resetPages(); update(); },
     }, label, el('span', { class: 'n' }, String(n)));
   }));
+}
+
+// Regions: several can be chosen (any of them matches); "All regions" clears the choice. A region shows when something
+// is in it under the other filters, or when it is chosen.
+function renderRegions(counts) {
+  const toggle = (key) => {
+    state.regions = key ? (state.regions.includes(key) ? state.regions.filter((k) => k !== key) : REGION_KEYS.filter((k) => k === key || state.regions.includes(k))) : [];
+    savePrefs(); resetPages(); update();
+  };
+  const shown = REGIONS.filter(([key]) => state.regions.includes(key) || (counts[key] ?? 0) > 0);
+  $('regions').replaceChildren(
+    el('button', { type: 'button', class: 'cat', 'aria-pressed': String(!state.regions.length), onclick: () => toggle('') }, 'All regions', el('span', { class: 'n' }, String(counts.all ?? 0))),
+    ...shown.map(([key, label]) => el('button', {
+      type: 'button', class: `cat${key === 'india' ? ' group' : ''}`, 'aria-pressed': String(state.regions.includes(key)),
+      title: key === 'india' ? 'Postings in India (also counted under Asia)' : null,
+      onclick: () => toggle(key),
+    }, label, el('span', { class: 'n' }, String(counts[key] ?? 0)))),
+  );
 }
 
 const resetPages = () => { state.shown = PAGE; state.generalShown = GENERAL_PAGE; state.relatedShown = GENERAL_PAGE; };
@@ -273,10 +295,11 @@ function update() {
   writeUrl();
   const { results, mode, missing, counts, general, related } = search(engine, state.q, {
     category: state.category || null, field: state.field || null, approach: state.approach || null,
-    includeExpired: state.expired, sort: state.sort, today, facetKeys: FIELD_KEYS,
+    includeExpired: state.expired, sort: state.sort, today, facetKeys: FIELD_KEYS, regions: state.regions,
   });
   renderCats(counts);
   renderFields(counts);
+  renderRegions(counts.regions);
   const n = results.length;
   const what = state.category ? CAT_LABEL[state.category].toLowerCase() + ' ' : '';
   let msg = state.q.trim()

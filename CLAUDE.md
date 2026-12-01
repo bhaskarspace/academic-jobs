@@ -19,7 +19,8 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
 - `config/categories.yaml`, `config/institutions.yaml`, `config/linkouts.yaml`: category rules,
   institution aliases (plus `notDuplicates`, to block a wrong merge, and `display`, to show a generic
   name with its city: `crawler/lib/display.mjs`, after dedupe), and the link-out boards (bundled into
-  `app.js` at build time). A source with `adapter: link-out` is listed, never crawled.
+  `app.js` at build time). `config/regions.yaml`: ISO country → region for the region filter (`search/regions.js`;
+  INSPIRE's region when there is no country). A source with `adapter: link-out` is listed, never crawled.
 - `crawler/lib/dedupe.mjs` merges cross-source duplicates that share no URL (institution + deadline
   + description shingles). A rolling call has no deadline: the other copy's deadline must fall by its "listed until"
   date; with no such date there is no date check and the higher similarity bar applies. Run `node crawler/run.mjs --all --dry --verbose-dedupe` to see every merge.

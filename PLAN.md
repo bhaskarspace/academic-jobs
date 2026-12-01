@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache (expired postings in the second index file, service worker). Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache #25 (expired postings in the second index file, service worker). Phase 14 (region filter) in review. Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -498,6 +498,19 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
     it here →" to `/academic-jobs/`. No separate page. The search and status pages get a footer link back to
     codebpr.com (smoke-checked).
     - Acceptance: codebpr.com shows the link and it opens the search.
+
+14. **Region filter.** Regions as INSPIRE groups them (Africa, Asia, Australasia, Europe, Middle East, North America,
+    South America), plus India as its own option (also within Asia).
+    - `config/regions.yaml` maps ISO country codes to regions, following INSPIRE's own country/region pairs where its
+      feed shows them: Russia → Europe, Israel → Middle East, Turkey → Europe and Middle East (INSPIRE postings give it
+      as either). With no country, INSPIRE's region(s) are used as given; a posting with neither (AJO's "VarLoc" or
+      "UKWN") appears only under "All regions". The build warns about country codes with no region.
+    - Each card ships its region keys (`rn`, computed at build time by `search/regions.js`); several chosen regions
+      match any of them; counts per region under the other filters.
+    - Multi-select chips, URL parameter `rg=europe,india`, remembered in localStorage like the field filter (the URL,
+      even an empty `rg=`, wins).
+    - Acceptance: fixture tests for the mapping (Israel, Russia, Turkey, Lebanon, Mexico, an INSPIRE posting with a
+      region but no country, "VarLoc"); strict smoke check that India alone shows only Indian postings.
 
 After approval, the first steps are to write this plan to `PLAN.md` and write `CLAUDE.md`. `CLAUDE.md` will cover the layout, `node crawler/run.mjs --source iiser-pune --dry` to run one source locally, the steps for adding a source (registry entry, fixture, test, `docs/AUDIT.md` row), the robots/permission policy, and the rule that state lives on the `state` branch.
 

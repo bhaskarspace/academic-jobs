@@ -13,6 +13,7 @@ import { makeApproachTagger, APPROACH_SHORT } from './approach.mjs';
 import { loadYaml } from '../crawler/lib/config.mjs';
 import { stripEmails } from '../crawler/lib/text.mjs';
 import { isExpired } from './query.js';
+import { makeRegionMapper } from './regions.js';
 
 // Field weights (BM25F-style: weighted term frequency).
 // pdf: text of the PDF advert (Indian institutes), indexed but never shipped; a hit there shows
@@ -39,7 +40,8 @@ const SHORT_CONF = { high: 'h', medium: 'm', low: 'l' };
  * @param {object} [o.concepts]  the YAML `concepts:` map
  * @param {object} [o.approach]  config/approach.yaml
  */
-export function buildIndex(postings, { variants = {}, concepts = {}, approach = {}, built = new Date().toISOString(), deferFields = DEFERRED_FIELDS } = {}) {
+export function buildIndex(postings, { variants = {}, concepts = {}, approach = {}, regions = {}, built = new Date().toISOString(), deferFields = DEFERRED_FIELDS } = {}) {
+  const regionOf = makeRegionMapper(regions);
   const PDF_FIELDS = new Set(deferFields);
   const compiled = compileConcepts(concepts, variants);
   const phrases = makePhraseMatcher(phraseList(compiled));
@@ -128,7 +130,7 @@ export function buildIndex(postings, { variants = {}, concepts = {}, approach = 
 
   // Documents in shipping order: open postings first, then the ones hidden by default (expired or removed from every
   // source as of the build), so the first file can hold exactly the open ones (see `split` below).
-  const records = docs.map((d) => displayRecord(d, built));
+  const records = docs.map((d) => displayRecord(d, built, regionOf));
   const builtDay = built.slice(0, 10);
   const order = [...docs.keys()].sort((a, b) => Number(isExpired(records[a], builtDay)) - Number(isExpired(records[b], builtDay)) || a - b);
   const L = order.filter((i) => !isExpired(records[i], builtDay)).length;
@@ -258,7 +260,8 @@ export function variantCandidatesYaml(cands, built) {
   ].join('\n');
 }
 
-function displayRecord({ p, len, general, approach }, built) {
+function displayRecord({ p, len, general, approach }, built, regionOf = () => []) {
+  const rn = regionOf(p);
   const r = {
     id: p.id,
     t: p.title,
@@ -266,6 +269,7 @@ function displayRecord({ p, len, general, approach }, built) {
     i: p.institution || undefined,
     c: p.country || undefined,
     rg: p.region || undefined,
+    rn: rn.length ? rn : undefined, // region filter keys (search/regions.js)
     cat: p.categories.map((c) => `${SHORT_CAT[c.category]}:${SHORT_CONF[c.confidence]}`),
     f: p.fields?.length ? p.fields : undefined,
     p: p.posted || undefined,
@@ -321,8 +325,8 @@ export async function loadVariants() {
 
 /** Everything buildIndex needs from the repo's YAML files. */
 export async function loadIndexConfig() {
-  const [c, approach] = await Promise.all([loadYaml('concepts/physics.yaml'), loadYaml('config/approach.yaml')]);
-  return { variants: buildVariants(c?.variants ?? []), concepts: c?.concepts ?? {}, approach: approach ?? {}, notVariants: c?.notVariants ?? [] };
+  const [c, approach, rg] = await Promise.all([loadYaml('concepts/physics.yaml'), loadYaml('config/approach.yaml'), loadYaml('config/regions.yaml')]);
+  return { variants: buildVariants(c?.variants ?? []), concepts: c?.concepts ?? {}, approach: approach ?? {}, regions: rg?.regions ?? {}, notVariants: c?.notVariants ?? [] };
 }
 
 // CLI: node search/build-index.mjs [in=.out/postings.json] [out=.out/index.json]

@@ -80,7 +80,7 @@ a { color: var(--accent); }
   color: var(--fg);
   cursor: pointer;
 }
-.cat[aria-checked="true"] { background: var(--chip-on); color: var(--chip-on-fg); }
+.cat[aria-checked="true"], .cat[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-fg); }
 .cat .n { margin-left: 0.4rem; opacity: 0.65; font-variant-numeric: tabular-nums; }
 .fields { margin-top: 0; }
 .fields .cat { font-size: 0.84rem; padding: 0.2rem 0.6rem; }

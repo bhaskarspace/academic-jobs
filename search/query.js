@@ -9,6 +9,7 @@
 import { tokenize, surfaceKey } from './tokenize.js';
 import { stem } from './stem.js';
 import { makePhraseMatcher, fieldsPass, isPhysicsField } from './concepts.js';
+import { regionFacet } from './regions.js';
 
 export const CATEGORY = { phd: 'phd', pd: 'postdoc', fac: 'faculty', fel: 'fellowship', oth: 'other' };
 export const CONFIDENCE = { h: 'high', m: 'medium', l: 'low' };
@@ -233,7 +234,7 @@ export function sparseMembers(engine, q, { includeExpired = false, today } = {})
   return found;
 }
 
-export function search(engine, q, { category = null, field = null, approach = null, includeExpired = false, sort = 'relevance', today, facetKeys = [], literalFirst = true, related = true } = {}) {
+export function search(engine, q, { category = null, field = null, approach = null, includeExpired = false, sort = 'relevance', today, facetKeys = [], literalFirst = true, related = true, regions = [] } = {}) {
   today ??= new Date().toISOString().slice(0, 10);
   const { clauses } = parseQuery(engine, q);
   let mode = 'browse';
@@ -361,11 +362,20 @@ export function search(engine, q, { category = null, field = null, approach = nu
 
   const live = scored.filter((r) => includeExpired || !isExpired(r.doc, today));
   const byApproach = live.filter((r) => approachFacet(r.doc, approach));
+  // Region counts: under every other filter (category, field), each region on its own.
+  const inCatField = (r) => (!category || r.doc.cats.some((c) => c.category === category)) && fieldFacet(r.doc, field);
+  const regionCounts = { all: 0 };
+  for (const r of byApproach) {
+    if (!inCatField(r)) continue;
+    regionCounts.all++;
+    for (const k of r.doc.rn ?? []) regionCounts[k] = (regionCounts[k] ?? 0) + 1;
+  }
+  const inRegion = byApproach.filter((r) => regionFacet(r.doc, regions));
   // Facet counts: each facet counts under the other facets' filters.
-  const inField = byApproach.filter((r) => fieldFacet(r.doc, field));
-  const counts = { all: inField.length, fields: {} };
+  const inField = inRegion.filter((r) => fieldFacet(r.doc, field));
+  const counts = { all: inField.length, fields: {}, regions: regionCounts };
   for (const r of inField) for (const c of new Set(r.doc.cats.map((x) => x.category))) counts[c] = (counts[c] ?? 0) + 1;
-  const inCat = category ? byApproach.filter((r) => r.doc.cats.some((c) => c.category === category)) : byApproach;
+  const inCat = category ? inRegion.filter((r) => r.doc.cats.some((c) => c.category === category)) : inRegion;
   for (const k of facetKeys) counts.fields[k] = inCat.filter((r) => fieldFacet(r.doc, k)).length;
   counts.anyField = inCat.length;
   let results = inCat.filter((r) => fieldFacet(r.doc, field));
@@ -397,7 +407,7 @@ export function search(engine, q, { category = null, field = null, approach = nu
     const gen = engine.docs.filter((d) => d.gen && !inResults.has(d.ix)
       && (d.f ?? []).some((f) => fields.includes(f))
       && (includeExpired || !isExpired(d, today))
-      && approachFacet(d, approach) && fieldFacet(d, field)
+      && approachFacet(d, approach) && fieldFacet(d, field) && regionFacet(d, regions)
       && (!category || d.cats.some((c) => c.category === category)))
       .map((doc) => ({ doc, score: 0, matched: [] }));
     general = { fields, results: gen.sort(sort === 'newest' ? newest : openCalls) };
@@ -411,7 +421,7 @@ export function search(engine, q, { category = null, field = null, approach = nu
       const shown = new Set(results.map((r) => r.doc.ix));
       const out = [];
       for (const id of ids) {
-        const sub = search(engine, engine.concepts[id].query[0].surface, { category, field, approach, includeExpired, sort, today, literalFirst, related: false });
+        const sub = search(engine, engine.concepts[id].query[0].surface, { category, field, approach, includeExpired, sort, today, literalFirst, related: false, regions });
         for (const r of sub.results) if (!shown.has(r.doc.ix)) { shown.add(r.doc.ix); out.push(r); }
       }
       rel = { missing: sparse.map((m) => m.surface), concepts: ids, labels: ids.map((id) => engine.concepts[id].label ?? id), results: out };
