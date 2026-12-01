@@ -6,7 +6,8 @@
 // of the concept's member terms. Expanded hits count only when the posting's fields pass the
 // concept's field gate, and they score below literal hits. Literal hits on a different surface
 // form of the same stem ("Topology" for "topological") score below exact-form hits.
-import { tokenize } from './tokenize.js';
+import { tokenize, surfaceKey } from './tokenize.js';
+import { stem } from './stem.js';
 import { makePhraseMatcher, fieldsPass, isPhysicsField } from './concepts.js';
 
 export const CATEGORY = { phd: 'phd', pd: 'postdoc', fac: 'faculty', fel: 'fellowship', oth: 'other' };
@@ -19,7 +20,18 @@ const FORM_SHIFT = 4;   // must match build-index.mjs
 const STEM_ONLY = 0.6;  // a stem-only hit when the typed form exists elsewhere in the corpus
 const SYNONYM = 0.9;    // another `query:` entry of the concept
 const EXPANDED = 0.5;   // a member term of the concept
+// Related section: a typed member term ("SYK") with fewer than this many direct hits lists its concept's results
+// below, as "No postings mention SYK. Related: quantum chaos". Never mixed into the main results.
+export const RELATED_BELOW = 3;
 const FIELD_MASK = 15;  // title 1, meta 2, body 4, pdf 8
+
+// Is a document form the typed word itself, for the literal-first tier? Yes for the typed form, a plural of it, or
+// a form the variant list merged (different Porter stems: holography / holographic). No for a form that only Porter
+// stemming conflates ("local" / "localization", "theory" / "theorem").
+// (Two forms with different Porter stems share an index term only through the variant list.)
+const porter = new Map();
+const porterOf = (w) => { if (!porter.has(w)) porter.set(w, stem(w)); return porter.get(w); };
+export const sameWord = (typed, form) => typed === form || surfaceKey(typed) === surfaceKey(form) || porterOf(typed) !== porterOf(form);
 
 export function prepare(idx) {
   const docs = idx.docs.map((d, ix) => ({
@@ -45,15 +57,24 @@ export function prepare(idx) {
   // query key -> concept ids; multi-word query keys are found with a phrase matcher
   const queryKeys = new Map();
   const queryPhrases = [];
+  // member key -> concept ids (strong members only: a weak one is too broad to stand for its concept)
+  const memberKeys = new Map();
+  const memberPhrases = [];
   for (const [id, c] of Object.entries(concepts)) {
     for (const e of c.query) {
       queryKeys.set(e.key, [...(queryKeys.get(e.key) ?? []), id]);
       if (e.terms.length > 1) queryPhrases.push(e.terms);
     }
+    for (const e of c.members) {
+      if (e.weak) continue;
+      memberKeys.set(e.key, [...new Set([...(memberKeys.get(e.key) ?? []), id])]);
+      if (e.terms.length > 1) memberPhrases.push(e.terms);
+    }
   }
   return {
-    idx, docs, postings, concepts, queryKeys,
+    idx, docs, postings, concepts, queryKeys, memberKeys,
     matchQueryPhrases: makePhraseMatcher(queryPhrases),
+    matchMemberPhrases: makePhraseMatcher(memberPhrases),
     variants: idx.variants ?? {}, forms: idx.forms ?? {}, n: idx.n, avgLen: idx.avgLen || 1,
   };
 }
@@ -150,14 +171,43 @@ export function approachFacet(d, key) {
 
 /**
  * @returns {{results: Array<{doc, score, matched: Array<{term, surface, mask, via?, exact?}>}>,
- *   mode: 'all'|'any'|'browse'|'none', counts: {all, [category]: n, fields: {[key]: n}},
+ *   mode: 'all'|'any'|'browse'|'none', missing: string[], counts: {all, [category]: n, fields: {[key]: n}},
  *   general: null | {fields: string[], results: Array<{doc}>}}}
  */
-export function search(engine, q, { category = null, field = null, approach = null, includeExpired = false, sort = 'relevance', today, facetKeys = [] } = {}) {
+/**
+ * Member terms typed in the query (a concept's `terms`, not its query words) with fewer than RELATED_BELOW live
+ * postings that contain them: [{surface, concepts}].
+ */
+export function sparseMembers(engine, q, { includeExpired = false, today } = {}) {
+  const toks = tokenize(q ?? '', { variants: engine.variants });
+  const found = [];
+  const seen = new Set();
+  const consider = (key, surface) => {
+    if (seen.has(key) || engine.queryKeys.has(key) || !engine.memberKeys.has(key)) return;
+    seen.add(key);
+    const l = engine.postings(key);
+    const live = l ? [...l.keys()].filter((d) => includeExpired || !isExpired(engine.docs[d], today)).length : 0;
+    if (live < RELATED_BELOW) found.push({ surface, concepts: engine.memberKeys.get(key) });
+  };
+  const inPhrase = [];
+  for (const h of engine.matchMemberPhrases(toks)) {
+    inPhrase.push(h);
+    const words = toks.filter((t) => t.start >= h.start && t.end <= h.end);
+    consider(h.term, q.slice(Math.min(...words.map((t) => typedWord(q, t.start, t.end).a)), Math.max(...words.map((t) => typedWord(q, t.start, t.end).b))).trim());
+  }
+  for (const t of toks) {
+    if (inPhrase.some((h) => t.start >= h.start && t.end <= h.end)) continue;
+    consider(t.term, typedWord(q, t.start, t.end).text);
+  }
+  return found;
+}
+
+export function search(engine, q, { category = null, field = null, approach = null, includeExpired = false, sort = 'relevance', today, facetKeys = [], literalFirst = true, related = true } = {}) {
   today ??= new Date().toISOString().slice(0, 10);
   const { clauses } = parseQuery(engine, q);
   let mode = 'browse';
   let scored;
+  let missing = [];
 
   const bm25 = (doc, e, df) => {
     const idf = Math.log(1 + (engine.n - df + 0.5) / (df + 0.5));
@@ -200,16 +250,25 @@ export function search(engine, q, { category = null, field = null, approach = nu
       // Fall back to "any word" so a typo or a rare word doesn't blank the page.
       cands = [...new Set(sat.flatMap((s) => [...s]))];
       mode = cands.length ? (clauses.length > 1 ? 'any' : 'all') : 'none';
+      // The typed words that match no posting at all, for a "Missing: Krylov" line (display only).
+      if (mode === 'any') missing = clauses.filter((c, i) => !sat[i].size).map((c) => c.surface);
     }
     scored = cands.map((di) => {
       const doc = engine.docs[di];
       let score = 0;
       const matched = [];
+      // Ranking tier (literalFirst), relevance within each:
+      //   0 the typed words themselves (exact form), inside the fields of the concepts they invoke or with no field
+      //     known, ordered by how strongly those words match, as plain lexical search would
+      //   1 matched in the concept's sense: its other query words or its members (field-gated), by full score
+      //   2 the typed words outside the concepts' fields ("localization" in a robotics post)
+      //   3 the rest: another form of the stem only ("local" for "localization"), or some words missing
+      let allOwn = true, allSense = true, outside = false, direct = 0;
       for (const c of clauses) {
         // Literal: the best alternative.
-        let best = 0, bestMatched = [];
+        let best = 0, bestMatched = [], own = 0;
         for (const alt of c.alts) {
-          let s = 0;
+          let s = 0, stemOnly = false;
           const m = [];
           for (const t of alt.terms) {
             const l = engine.postings(t.term);
@@ -220,13 +279,25 @@ export function search(engine, q, { category = null, field = null, approach = nu
             const forms = t.form && engine.forms[t.term];
             if (forms) {
               const fi = forms.indexOf(t.form);
-              if (fi >= 0) { exact = Boolean(e.mask & (1 << (FORM_SHIFT + fi))); if (!exact) factor *= STEM_ONLY; }
+              if (fi >= 0) {
+                exact = Boolean(e.mask & (1 << (FORM_SHIFT + fi)));
+                if (!exact) {
+                  factor *= STEM_ONLY;
+                  stemOnly = !forms.some((f, i) => (e.mask & (1 << (FORM_SHIFT + i))) && sameWord(t.form, f));
+                }
+              }
             }
             s += factor * bm25(doc, e, l.size);
             m.push({ term: t.term, surface: alt.surface ?? c.surface, mask: e.mask & FIELD_MASK, via: alt.via, exact });
           }
           if (s > best) { best = s; bestMatched = m; }
+          // Only the typed word in its typed form counts as the word itself ("local" is a stem-only hit for "localization").
+          if (!alt.via && !stemOnly && s > own) own = s;
         }
+        direct += own;
+        const viaHit = bestMatched.some((m) => m.via);
+        if (own <= 0) allOwn = false;
+        else if (c.concepts.length && doc.f?.length && !c.concepts.some((id) => fieldsPass(doc.f, engine.concepts[id]))) outside = true;
         // Expanded: member terms of the clause's concepts, if the posting passes the field gate.
         const exp = [];
         for (const id of c.concepts) {
@@ -242,13 +313,16 @@ export function search(engine, q, { category = null, field = null, approach = nu
           if (strong || best > 0 || hits.length >= 2) exp.push(...hits);
         }
         exp.sort((a, b) => b.s - a.s);
+        const inSense = (viaHit || exp.length) && c.concepts.some((id) => fieldsPass(doc.f, engine.concepts[id]));
+        if (!(own > 0 && !outside) && !inSense) allSense = false;
         const expScore = exp.length ? exp[0].s + 0.3 * exp.slice(1, 4).reduce((a, x) => a + x.s, 0) : 0;
         score += best + EXPANDED * expScore;
         matched.push(...bestMatched);
         const seenM = new Set(bestMatched.map((m) => m.term));
         for (const x of exp) if (!seenM.has(x.m.term)) { seenM.add(x.m.term); matched.push(x.m); }
       }
-      return { doc, score, matched };
+      const tier = allOwn && !outside ? 0 : allSense ? 1 : allOwn ? 2 : 3;
+      return { doc, score, matched, tier, direct };
     });
   } else {
     scored = engine.docs.map((doc) => ({ doc, score: 0, matched: [] }));
@@ -278,7 +352,9 @@ export function search(engine, q, { category = null, field = null, approach = nu
   const soon = new Date(Date.parse(today) + 30 * 864e5).toISOString().slice(0, 10);
   const openRank = (d) => (isExpired(d, today) ? 4 : d.d && d.d <= soon ? 0 : d.roll ? 1 : d.d ? 2 : 3);
   const openCalls = (a, b) => openRank(a.doc) - openRank(b.doc) || (a.doc.d ?? '').localeCompare(b.doc.d ?? '') || newest(a, b);
-  const relevance = (a, b) => b.score - a.score || newest(a, b);
+  const relevance = literalFirst
+    ? (a, b) => (a.tier ?? 0) - (b.tier ?? 0) || (a.tier === 0 || a.tier === 2 ? (b.direct ?? 0) - (a.direct ?? 0) : 0) || b.score - a.score || newest(a, b)
+    : (a, b) => b.score - a.score || newest(a, b);
   results = [...results].sort(sort === 'deadline' ? deadline : sort === 'newest' ? newest : mode === 'browse' ? newest : relevance);
 
   // General calls: postings in the concepts' fields that name no topic, so a topic query misses them.
@@ -295,7 +371,22 @@ export function search(engine, q, { category = null, field = null, approach = nu
       .map((doc) => ({ doc, score: 0, matched: [] }));
     general = { fields, results: gen.sort(sort === 'newest' ? newest : openCalls) };
   }
-  return { results, mode, counts, general };
+  // Related: a member term with almost no postings ("SYK") lists its concept's results in their own section.
+  let rel = null;
+  if (related && clauses.length) {
+    const sparse = sparseMembers(engine, q, { includeExpired, today });
+    const ids = [...new Set(sparse.flatMap((m) => m.concepts))];
+    if (ids.length) {
+      const shown = new Set(results.map((r) => r.doc.ix));
+      const out = [];
+      for (const id of ids) {
+        const sub = search(engine, engine.concepts[id].query[0].surface, { category, field, approach, includeExpired, sort, today, literalFirst, related: false });
+        for (const r of sub.results) if (!shown.has(r.doc.ix)) { shown.add(r.doc.ix); out.push(r); }
+      }
+      rel = { missing: sparse.map((m) => m.surface), concepts: ids, labels: ids.map((id) => engine.concepts[id].label ?? id), results: out };
+    }
+  }
+  return { results, mode, missing, counts, general, related: rel };
 }
 
 /** Terms to highlight for a result: single terms plus phrase keys (matched as word sequences). */

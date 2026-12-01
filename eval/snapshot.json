@@ -1,0 +1,9 @@
+{
+  "file": "snapshot-2026-12-01-863fa5f2.json",
+  "sha256": "863fa5f2415b6546d47ba6697acdf2f97ebbb74047ffa3cebf3bfae4eb37aba7",
+  "built": "2026-12-01T08:06:36.296Z",
+  "postings": 3908,
+  "sources": 161,
+  "stateCommit": "6ae0db9bdf1f809e911174190bf82616971c7347",
+  "note": "Postings with advert text live outside git, in EVAL_DIR (default ~/.cache/academic-jobs/eval). Only this record is committed."
+}

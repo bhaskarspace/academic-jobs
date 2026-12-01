@@ -1,0 +1,9 @@
+{
+  "name": "academic-jobs-eval",
+  "private": true,
+  "description": "Phase 12 evaluation tools; kept apart so the crawler's npm ci doesn't install the embedding model runtime.",
+  "type": "module",
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
+  }
+}

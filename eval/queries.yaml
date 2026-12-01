@@ -1,0 +1,128 @@
+# Phase 12 evaluation queries. Bhaskar edits this list before labelling; after an edit, run
+# `node tools/eval/pool.mjs` to pool the new or changed queries (labels of unchanged queries are kept).
+#
+# id:       stable key for the labels (keep it when rewording a query only slightly; change it when the
+#           query means something else)
+# query:    exactly what is typed in the search box
+# relevant: one line on what counts, so the labels stay consistent. "Partly" is for postings that would be
+#           worth a look but aren't really the topic (a broad theory call that lists it among many, an
+#           adjacent topic).
+# narrow:   true for queries that must stay narrow; `not` names what must not come up.
+# The queries the labelling page shows, in this order (then the approach tab). The others stay pooled, unlabelled.
+label:
+  - syk
+  - otoc
+  - floquet
+  - krylov
+  - non-hermitian
+  - open-quantum
+  - chaos
+  - inflation
+  - localization
+  - holography
+  - topological
+queries:
+  # ---- my areas ----
+  - id: chaos
+    query: chaos
+    relevant: quantum or classical chaos in physics (many-body chaos, scrambling, ergodicity, dynamical systems in physics)
+    narrow: true
+    not: chaos in control engineering, power systems, secure communication or finance; "chaotic" as an everyday word
+  - id: quantum-chaos
+    query: quantum chaos
+    relevant: quantum chaos, many-body chaos, random-matrix spectral statistics, ETH
+  - id: syk
+    query: SYK
+    relevant: Sachdev-Ye-Kitaev models; partly for broad holography / strange-metal calls that would plausibly include SYK
+  - id: otoc
+    query: OTOC
+    relevant: out-of-time-order correlators, scrambling, quantum Lyapunov exponents; partly for quantum chaos in general
+  - id: scrambling
+    query: scrambling
+    relevant: information scrambling in quantum many-body systems or black holes
+    narrow: true
+    not: scrambling in signal processing, cryptography or network coding
+  - id: holography
+    query: holography
+    relevant: holographic duality (AdS/CFT, gauge/gravity, holographic QCD or condensed matter)
+    narrow: true
+    not: optical or display holography, holographic imaging
+  - id: ads-cft
+    query: AdS/CFT
+    relevant: AdS/CFT and gauge/gravity duality; partly for string theory or quantum gravity calls without it
+  - id: black-holes
+    query: black holes
+    relevant: black hole physics (theory, observation, gravitational waves from black holes, black hole information)
+  - id: string-theory
+    query: string theory
+    relevant: string theory and closely related formal hep-th; partly for broad hep-th calls
+  - id: integrability
+    query: integrability
+    relevant: integrable systems in physics (spin chains, integrable QFT, AdS/CFT integrability, classical integrable models)
+    narrow: true
+    not: system integration, integrated circuits, "integrity"
+  - id: rmt
+    query: random matrix theory
+    relevant: random matrix theory in physics or mathematics; partly for quantum chaos without RMT
+  # ---- condensed matter ----
+  - id: mbl
+    query: many-body localization
+    relevant: many-body localization, localization-protected phases; partly for disorder and thermalization
+  - id: topological
+    query: topological phases
+    relevant: topological phases of matter, topological insulators/superconductors, topological order
+  - id: strongly-correlated
+    query: strongly correlated systems
+    relevant: strongly correlated electrons and quantum materials (theory or experiment)
+  - id: superconductivity
+    query: superconductivity
+    relevant: superconductivity (theory, materials, devices); partly for superconducting qubits hardware
+  - id: tensor-networks
+    query: tensor networks
+    relevant: tensor-network methods (MPS, PEPS, DMRG); partly for quantum many-body numerics in general
+  - id: floquet
+    query: Floquet
+    relevant: periodically driven quantum systems, Floquet engineering, time crystals
+  - id: quantum-simulation
+    query: quantum simulation
+    relevant: analog or digital quantum simulation (cold atoms, trapped ions, superconducting qubits, algorithms)
+    narrow: true
+    not: classical molecular or materials simulation, "quantum chemistry simulations" on classical computers
+  - id: thermalization
+    query: thermalization
+    relevant: thermalization in isolated quantum systems, ETH, prethermalization
+    narrow: true
+    not: thermal management, heat transfer, plasma heating
+  - id: entanglement
+    query: entanglement
+    relevant: quantum entanglement (many-body, information, holographic entanglement entropy)
+  - id: krylov
+    query: Krylov complexity
+    relevant: Krylov complexity, operator growth, spread complexity; partly for quantum chaos or holographic complexity in general
+  - id: open-quantum
+    query: open quantum systems
+    relevant: open quantum systems, dissipative quantum dynamics, Lindblad/master equations, decoherence theory
+  - id: non-hermitian
+    query: non-Hermitian
+    relevant: non-Hermitian physics (PT symmetry, exceptional points, non-Hermitian topology, skin effect)
+  # ---- Indian-style queries ----
+  - id: jrf-physics
+    query: JRF physics
+    relevant: JRF / project fellow positions in physics or with a physics degree as the qualification; partly for JRF in adjacent sciences (materials, chemistry with physics eligibility)
+  - id: project-scientist-quantum
+    query: project scientist quantum
+    relevant: project scientist / research scientist / project associate posts on quantum technologies or quantum physics
+  - id: phd-cmt
+    query: PhD condensed matter theory
+    relevant: PhD positions or admissions in condensed matter theory; partly for physics PhD admissions that cover it
+  # ---- must stay narrow ----
+  - id: inflation
+    query: inflation
+    relevant: cosmic inflation (cosmology)
+    narrow: true
+    not: economic inflation, inflation in finance or macroeconomics posts
+  - id: localization
+    query: localization
+    relevant: localization in physics (Anderson or many-body localization, localized states)
+    narrow: true
+    not: robot or indoor localization, sensor/source localization, software localization

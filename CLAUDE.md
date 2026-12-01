@@ -60,6 +60,9 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
 - Each build writes `variant-candidates.yaml` to `.out/` and to the site's `data/`, for approving
   variant pairs in batches (into `variants:`, or reject them into `notVariants:`).
 - `site/` is the frontend: vanilla JS with no framework, bundled by esbuild into `dist/`.
+- `tools/eval/` and `eval/` (Phase 12): the labelled evaluation (see `eval/README.md`). The frozen corpus, vectors and
+  model live in `~/.cache/academic-jobs/eval`, never in git; `eval/` holds queries, posting IDs, grades and numbers only.
+  `tools/eval` has its own package.json (transformers.js), installed with `npm install --prefix tools/eval`.
 - `tests/` runs with `node --test`. `tests/fixtures/` holds saved HTML/JSON/PDF responses for
   each adapter. The repo is public, so trim advert text in fixtures to short excerpts (INSPIRE
   metadata is CC0 and can stay whole).
@@ -160,6 +163,11 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   until" date, is a review date (rolling, expires at listed-until). Each new job page is read once (at most 150 or 10 minutes per run,
   since AJO's crawl-delay is 5 s; watchdog 12 min, so the budget ends the read; physics postings first, then the
   soonest deadline; cached as `ajo-enforced:v1:<url>`); the rest show as a backlog on the status page.
+- Relevance order (`search/query.js`, Phase 12): literal hits first, in tiers. Tier 0 is the typed word itself (exact
+  form, a plural, or a curated variant; not a Porter-only conflation) in its concepts' fields, ranked as plain lexical.
+  Then hits in the concept's sense, then the word outside the fields, then the rest. A concept member with fewer than
+  3 postings ("SYK") gets a separate "Related: <concept>" section, never mixed into the results. Measure ranking
+  changes with `node tools/eval/report.mjs` on the existing labels.
 - "Open calls" order (`search/query.js`): deadlines within 30 days, then rolling calls, then later deadlines, then
   undated; expired last.
 - Special recruitment drives (`crawler/lib/eligibility.mjs`) are flagged on the card, never filtered out. A closed

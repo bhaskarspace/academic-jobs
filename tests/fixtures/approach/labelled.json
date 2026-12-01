@@ -1,0 +1,237 @@
+{
+ "note": "Phase 12: the 26 postings labelled for the theory/computational/experimental check (eval/judgements.json). Title, institution and the cue-bearing sentences only (at most 600 characters, emails stripped); labels are the hand labels.",
+ "cards": [
+  {
+   "id": "p58a34d22a0e5",
+   "title": "Engagement of TA and JRF under the project.",
+   "institution": "National Institute of Technology Delhi",
+   "excerpt": "",
+   "labels": [
+    "experimental"
+   ]
+  },
+  {
+   "id": "p638cb8e1b500",
+   "title": "Postdoctoral Researcher in FPGA-based AI for Neutrino Astronomy",
+   "institution": "Tsung-Dao Lee Institute",
+   "excerpt": "The experiment features innovative hybrid Digital Optical Modules (hDOMs) that combine photomultiplier tubes (PMTs) and silicon photomultipliers (SiPMs), with high-precision timing and multichannel full-waveform readout capabilities. Key research activities include: • FPGA-based Edge AI: Develop and deploy lightweight neural networks on TRIDENT hDOM FPGAs for real-time waveform processing, signal identification, and intelligent triggering. Machine learning and deep learning, particularly for scientific applications.",
+   "labels": [
+    "computational"
+   ]
+  },
+  {
+   "id": "pd54377ab77b7",
+   "title": "Quantitative Researcher – PhD Hire – New York/Philadelphia area",
+   "institution": "Susquehanna International Group, LLP, Quantitative Research",
+   "excerpt": "Their work spans statistical inference, optimization, market microstructure, simulation, forecasting, and large-scale data analysis, drawing on a broad quantitative toolkit to develop new insights and approaches As a Quantitative Researcher, you’ll blend strong research capabilit. You’ll have access to Susquehanna’s extensive proprietary datasets and large-scale computing infrastructure—including a rapidly growing cluster of thousands of high-end GPUs—support computationally intensive research, large-scale simulation, and rapid experimentation.",
+   "labels": [
+    "computational"
+   ]
+  },
+  {
+   "id": "p9e99310daba7",
+   "title": "Faculty Positions in Theoretical and Experimental Fundamental Physics",
+   "institution": "Huazhong University of Science & Technology",
+   "excerpt": "The Institute of Fundamental Theoretical Physics (IFTP) at Huazhong University of Science and Technology (HUST) invites applications for multiple faculty positions at the ranks of Professor and Associate Professor. xisting research programs in Particle Physics and Nuclear Physics Gravitation and Cosmology We highly value candidates who utilize advanced computational tools, such as Artificial Intelligence (AI) and Quantum Computing, as integral methods to address fundamental problems in the. Applications from experimentalists in related areas are also strongly encouraged.",
+   "labels": [
+    "theory"
+   ]
+  },
+  {
+   "id": "pbfda808668b6",
+   "title": "PhD positions in Theoretical and Mathematical Physics",
+   "institution": "Durham University",
+   "excerpt": "The Mathematical & Theoretical Physics (MTP) group at Durham University is inviting applications for PhD positions. The MTP group is a large and diverse group with interests across formal theory, including generalised symmetries, scattering amplitudes and correlators, supersymmetric field theory, GR, string theory and holography.",
+   "labels": [
+    "theory"
+   ]
+  },
+  {
+   "id": "pd33f4ed5cf47",
+   "title": "Postdoctoral Research Associate High-Energy Physics",
+   "institution": "University of Illinois at Urbana-Champaign, Physics",
+   "excerpt": "The High-Energy Physics (HEP) Group at the University of Illinois Urbana-Champaign (UIUC) invites applications for a Postdoctoral Research Associate with the ATLAS experiment at the Large Hadron Collider. The successful candidate will play a leadership role in searches for physics beyond the Standard Model, machine learning applications, and Phase-2 trigger upgrades.",
+   "labels": [
+    "experimental"
+   ]
+  },
+  {
+   "id": "p30988dd1393d",
+   "title": "NIT Delhi Ph.D. admissions",
+   "institution": "National Institute of Technology Delhi",
+   "excerpt": "",
+   "labels": []
+  },
+  {
+   "id": "pb0a6f6585738",
+   "title": "Postdoctoral Position in Experimental Particle Physics",
+   "institution": "Chinese Academy of Sciences, Institute of Theoretical Physics",
+   "excerpt": "We invite applications for one postdoctoral position in experimental searches for light dark matter using superconducting qubit arrays. The project aims to develop ultra-low-threshold quantum detectors for light dark matter searches, and the successful candidate will be expected to conduct research partly at the Beijing Academy of Information Sciences (BAQIS) and the China Jinping Underground Laboratory (CJPL). Candidates with backgrounds in superconducting quantum circuits, quantum sensing, cryogenic detectors, or related experimental fields are particularly encouraged to apply.",
+   "labels": [
+    "experimental"
+   ]
+  },
+  {
+   "id": "p007888a1eef1",
+   "title": "Postdoc Position",
+   "institution": "Ben Gurion U. of Negev",
+   "excerpt": "",
+   "labels": [
+    "theory"
+   ]
+  },
+  {
+   "id": "p1927af3a062f",
+   "title": "Postdoctoral Fellow in Experimental Cosmology",
+   "institution": "The University of Texas at Austin, Physics",
+   "excerpt": "Job Description Summary The Simons Observatory (SO) is a leading cosmic microwave background (CMB) experiment located in the Atacama Desert of northern Chile. A postdoctoral position in experimental cosmology is available in the research group of Prof. They will develop expertise in critical subsystems, including cryogenic, optical, and calibration elements, and lead data analysis efforts to assess instrument performance and characterize systematic effects. Candidates with experience in experimental physics or astrophysics are encouraged to apply. experiment operations;",
+   "labels": [
+    "experimental"
+   ]
+  },
+  {
+   "id": "p075d2ec93cdb",
+   "title": "Postdoctoral Position in String Theory, Gravitation and Cosmology",
+   "institution": "Universitat de Barcelona, Institut de Ciencies del Cosmos",
+   "excerpt": "The String Theory, Gravitation and Cosmology group at the Institute of Cosmos Sciences (ICCUB), University of Barcelona, invites applications for a postdoctoral position. welcome applications from candidates working in areas not explicitly covered by the research fields listed on the network website, such as theoretical cosmology.",
+   "labels": [
+    "theory"
+   ]
+  },
+  {
+   "id": "pf9554b590449",
+   "title": "Joint Postdoctoral Research Position in Condensed Matter Theory Tsung-Dao Lee Institute, Shanghai Jiao Tong University",
+   "institution": "Shanghai Jiao Tong University, Tsung-Dao Lee Institute",
+   "excerpt": "This position focuses on a theoretical studies of condensed matter physics, with emphasis on the following frontier topics: - Topological quantum matter, non-Abelian braiding statistics and their applications - Quantum geometry effects (Berry phase, quantum metric) in condensed matter physics. - Semiclassical theory of Bloch electrons The position is for a full-time employment for an initial appointment for 2 years, extendable to 3 years based on performance.",
+   "labels": [
+    "theory"
+   ]
+  },
+  {
+   "id": "p407fb6f62e6f",
+   "title": "SMU Physics Department Chair (Tenured Senior Faculty)",
+   "institution": "Southern Methodist University, Physics Department",
+   "excerpt": "We seek an accomplished experimental physicist with an internationally recognized research program and a record of scientific leadership who can help shape the Department’s next phase of research growth. Candidates from experimental physics and closely aligned areas that complement or extend our existing research strengths are encouraged to apply. Our Department’s theory and high-energy/nuclear groups pursue collider phenomenology, higher-order QCD calculations, and precision determinations of proton and nuclear structure. an NVIDIA SuperPOD enables advanced HPC and AI/ML research;",
+   "labels": []
+  },
+  {
+   "id": "p9bdd2cbb297f",
+   "title": "Post-Doc Research Associate",
+   "institution": "University of North Carolina",
+   "excerpt": "The Department of Physics and Astronomy at the University of North Carolina at Chapel Hill invites applications for a postdoctoral research position in theoretical nuclear and high-energy physics, with emphasis on lattice QCD. Kostas Orginos on first-principles calculations of hadron structure, including parton distribution functions, generalized parton distributions, and related quantities obtained from non-local matrix elements, as well as on the development of algorithms and software for large-scale.",
+   "labels": [
+    "computational",
+    "theory"
+   ]
+  },
+  {
+   "id": "pd9292c8d97cb",
+   "title": "Assistant Professor",
+   "institution": "Cornell University, Physics",
+   "excerpt": "The Department of Physics at Cornell University invites applications for a tenure-track appointment at the assistant professor level in experimental quantum physics. The search is open to all areas of experimental quantum science. quantum sensing and measurement, including the development of new probes and instrumentation; Research in the department is organized through two laboratories: Laboratory of Atomic and Solid State Physics (LASSP) and the Laboratory for Elementary-Particle Physics (LEPP).",
+   "labels": [
+    "experimental"
+   ]
+  },
+  {
+   "id": "pc28dbdce0b32",
+   "title": "Postdoctoral Researcher",
+   "institution": "Argonne National Laboratory, Condensed Matter Theory Group, Material Sciences Divison",
+   "excerpt": "The Condensed Matter Theory Group at Argonne National Laboratory is looking to hire up to two postdoctoral scholars. The group is broadly interested in topics in topological and strongly correlated electronic systems, quantum dynamics and information theory including in connection to simulations on quantum simulators and computers, and applications of machine learning, including neural quantum states.",
+   "labels": [
+    "computational",
+    "theory"
+   ]
+  },
+  {
+   "id": "pcbf9f4da5a90",
+   "title": "Faculty Position in Experimental or Theoretical Physics",
+   "institution": "California Institute of Technology",
+   "excerpt": "The Division of Physics, Mathematics, and Astronomy at the California Institute of Technology invites applications for faculty positions in all areas of experimental and theoretical physics. an education statement that addresses the applicant’s thoughts on classroom and laboratory instruction, mentorship of students and postdoctoral scholars, and ways to foster an inclusive environment for the development of scholars who come to Caltech with many different perspectives and experiences.",
+   "labels": [
+    "experimental",
+    "theory"
+   ]
+  },
+  {
+   "id": "pe535c266bd27",
+   "title": "Postdoctoral Fellow",
+   "institution": "Center for Astrophysics | Harvard & Smithsonian",
+   "excerpt": "2027 Postdoctoral Appointment in Time-Domain Astrophysics and/or Instrumentation The Center for Astrophysics | Harvard & Smithsonian (CfA) invites applications for a postdoctoral appointment with Dr. The postdoc will build a research program in time-domain astrophysics and/or astronomical instrumentation. We welcome applicants from time-domain science, instrumentation, or both. • Future instruments: lab characterization of detectors, future instrument planning, and planning for GMT instrumentation.",
+   "labels": [
+    "experimental"
+   ]
+  },
+  {
+   "id": "p82edf98c7f79",
+   "title": "Faculty Positions at Institute of Physics (IOP), Chinese Academy of Sciences",
+   "institution": "Institute of Physics, Chinese Academy of Sciences",
+   "excerpt": "The institute's current research activities concentrate on condensed matter physics, optical physics, atomic and molecular physics, plasma physics, soft matter physics, and condensed matter theory and computational physics. There are 13 laboratories and 8 centers in our research system together with a strong technical support system. Children to be enrolled into good schools Preferred fields of research: Condensed matter theory and computational physics; Experimental condensed matter physics;",
+   "labels": [
+    "experimental",
+    "theory"
+   ]
+  },
+  {
+   "id": "p54f8ad1099a5",
+   "title": "Post-doctoral positions in theoretical physics (String theory, QFT, and related topics)",
+   "institution": "Scuola Internazionale Superiore di Studi Avanzati",
+   "excerpt": "The Theoretical Particle Physics (TPP) group at SISSA invites applications for several postdoctoral positions funded by the “Simons Collaboration on the Virtue of Defects” and the ERC Starting Grant \"Extended Probes in Quantum Field Theory: from Impurities to Confining Strings\" (PI: G. The successful applicants will be part of a vibrant research environment at the interface between quantum field theory, holography, string theory, condensed matter physics, and mathematical physics.",
+   "labels": [
+    "theory"
+   ]
+  },
+  {
+   "id": "pb55daea69f3c",
+   "title": "IIT Tirupati M.S. (Research) and Ph.D. admissions",
+   "institution": "Indian Institute of Technology Tirupati",
+   "excerpt": "",
+   "labels": []
+  },
+  {
+   "id": "p27c350ad58cc",
+   "title": "Ph.D. Position in Neutrino Physics At IMP, Huizhou Campus",
+   "institution": "Chinese Academy of Sciences, Institute of Modern Physics",
+   "excerpt": "Successful candidates will choose to work on the JUNO or NvDEx experiments, focusing on the MC simulations and data analysis. NvDEx: NvDEx is a novel neutrinoless double-beta decay experiment using a high-pressure 82SeF6 gas TPC, developed at IMP. It will be located at Jinping Underground Laboratory and, thanks to the strong background suppression and the very high Q-value of 82Se, it will be able to achieve a extremely low background index. Our research interests include precision calculations, effective field theories, nuclear physics, neutrino and BSM physics.",
+   "labels": [
+    "computational"
+   ]
+  },
+  {
+   "id": "pdfaf050eeaed",
+   "title": "Assistant Professor, Quantum Computing Algorithms - The Department of Physics & Astronomy, Western University",
+   "institution": "Western University, Physics & Astronomy",
+   "excerpt": "The area of research is broadly defined as quantum computing algorithms, with teaching responsibilities to include an existing 100+ student course in ‘Quantum Computing and Information’ for physics and software engineering students. The successful candidate will have expertise in quantum algorithm development as demonstrated by a record of publication in high-quality journals or conference proceedings.",
+   "labels": [
+    "computational"
+   ]
+  },
+  {
+   "id": "p0fe290fe0041",
+   "title": "Advertisement for the Post of Research Associate-I, Department of Physics, IIT Hyderabad",
+   "institution": "Indian Institute of Technology Hyderabad",
+   "excerpt": "",
+   "labels": [
+    "experimental"
+   ]
+  },
+  {
+   "id": "p0e8c17f9361b",
+   "title": "Muon Tomography Engineer (m/f/d)",
+   "institution": "MuRay Tech",
+   "excerpt": "Numerical methods for performance. You take a reconstruction method from research code to a maintained, standalone tool with a fixed input/output format. Data: MuRay has on-demand time at multi-GeV beamlines, including DESY's PRIMA.",
+   "labels": [
+    "experimental"
+   ]
+  },
+  {
+   "id": "pc5f749077740",
+   "title": "Postdoctoral Researcher Position Analog Quantum Simulators with 2D Materials",
+   "institution": "University of Ottawa, Prof. Pawel Hawrylak",
+   "excerpt": "The successful candidate will play a leading role in designing, fabricating, and measuring quantum devices that harness correlated and topological phenomena in low-dimensional systems. terministic dry transfer of 2D materials Assembly of high-quality heterostructures Materials and device characterization using atomic force microscopy and scanning electron microscopy Analysis and interpretation of experimental data Preparation of scientific manuscripts and confe.",
+   "labels": [
+    "computational"
+   ]
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) in progress. Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) in review: labelled, NO-GO for embeddings; ranking fixes folded in (PR #22). Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -174,6 +174,9 @@ How each part is computed:
 - **Later (semantic, test before committing).** Build a labelled set of about 40 queries × relevant postings (I draft it, you correct it). Measure v1's P@10 and recall@50, then try embeddings: bge-small or MiniLM computed at build time with transformers.js, and the query embedded in the browser.
   - The browser side costs about 25 MB of model download (cached) plus about 1.5 MB of vectors for 5k docs.
   - Ship it only if recall@50 improves by at least 10 points over v1+concepts. If the gain is smaller, a cheaper variant gets the same evaluation: build-time embedding similarity used only to suggest new concept-file terms for you to approve.
+  - **Decided 2026-12-01 (Phase 12): no embeddings.** NO-GO agreed: the gap (−42.5 points recall@50, P@10 23 vs 48) is
+    far beyond what a 6-query sample could produce by chance. The cheaper variant is **dropped** too: a model this weak
+    on our jargon won't suggest good terms, and the variant-pairs review file already covers vocabulary growth.
 
 ## Repo layout
 ```
@@ -189,7 +192,7 @@ crawler/lib/                 http.mjs, robots.mjs, pdf.mjs, dates.mjs, normalize
                              dedupe.mjs, changes.mjs, state.mjs, health.mjs
 search/                      stem.js, tokenize.js, concepts.js, build-index.mjs, query.js (shared with site)
 site/                        index.html, app.js, styles.css, status.html, status.js
-tools/                       probe.mjs (reachability), build.mjs (esbuild → dist/), eval.mjs (labelled set)
+tools/                       probe.mjs (reachability), build.mjs (esbuild → dist/), eval/ (labelled evaluation, Phase 12)
 tests/                       *.test.mjs + fixtures/ (saved HTML/JSON/PDF per adapter)
 docs/AUDIT.md                the source audit table (kept current)
 .github/workflows/           crawl.yml (cron+dispatch: crawl→build→deploy), ci.yml (PR tests), probe.yml
@@ -451,7 +454,40 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       list as empty by design (PR #20).
 
 12. **Labelled evaluation and the semantic-matching experiment.**
-    - `tools/eval.mjs`, the labelled set (including the theory/computational/experimental cases added in Phase 2), and a numbers report in PLAN.md. The go/no-go decision is made against the bar set under Matching.
+    - `tools/eval/` (snapshot, pool, label, report; its own package.json for transformers.js) and `eval/` (queries,
+      snapshot record, pool, judgements, report; IDs and numbers only). About 25 queries (your areas, condensed matter,
+      Indian-style, narrow ones), pooled from the top 15 of v1 lexical, v1 + concepts and embeddings (bge-small, q8);
+      a local labelling page (keys 2/1/0) that saves to `eval/judgements.json`; the corpus snapshot frozen outside git
+      (`~/.cache/academic-jobs/eval`). Report: P@10, nDCG@10, pooled recall@50 per variant, plus the
+      theory/computational/experimental check as a separate small table. An RRF hybrid is scored on the same labels but
+      not pooled (a lower bound). The go/no-go is against the best non-embedding variant, reported twice: on every
+      labelled query, and leaving out the queries where v1 + concepts finds nothing (decided 2026-12-01).
+    - **Outcome (2026-12-01, `eval/report.md`): NO-GO for embeddings.** 11 queries fully labelled (281 judgements with
+      the approach check); 6 informative (SYK, OTOC, Floquet, Krylov complexity and non-Hermitian had nothing relevant
+      in the pool: the snapshot has no such postings). Over those 6: P@10 lexical 55.0 / concepts 48.3 / upward 48.3 /
+      embeddings 23.3; nDCG@10 77.7 / 76.0 / 78.2 / 38.3; recall@50 96.9 / 100.0 / 100.0 / 57.5 (hybrid 100.0, lower
+      bound). Both go/no-go lines: embeddings −42.5 points against v1 + concepts. Recall@50 is at its ceiling, so the
+      decision rests on precision, where embeddings are also far behind; on "chaos" they put 8 off-topic postings in the
+      top 10 (concepts: 1). NO-GO agreed and the cheaper variant dropped (see Matching).
+      Approach tag on 26 postings: theory P 69 / R 90, computational 44 / 57, experimental 62 / 80.
+      (Upward expansion mixed into the results was measured too and replaced by the related section below.)
+    - **Folded in after the labels (2026-12-01), each scored on the same labels (`eval/report.md`, variant `site`):**
+      - Literal hits first (`search/query.js` tiers): 0 the typed word itself (exact form, a plural, or a curated
+        variant; not a Porter-only conflation like local/localization) in its concepts' fields, ordered as plain
+        lexical; 1 hits in the concept's sense (other query words, members); 2 the typed word outside the fields;
+        3 the rest. P@10 48.3 → 55.0 (lexical's level), holography 60 → 90, chaos 80 → 90, nDCG@10 77.9 → 82.9,
+        recall@50 unchanged at 100 (lenient recall@50 85.7 → 82.7).
+      - "localization" is a concept query word (Anderson, MBL, localized states). Off-topic postings in the unfiltered
+        top 10: 6 → 4; in-field hits now rank first, then robot/sensor/source localization, then stem-only "local"
+        hits. The corpus has only about 6 physics localization postings, so the top 10 can't be cleaner.
+      - Related section instead of upward expansion: a concept member with fewer than 3 postings (SYK, OTOC, Floquet,
+        Krylov complexity) gets "No postings mention SYK. Related: quantum chaos" as its own section, like Open calls;
+        never mixed into the results. `upward` mixing is removed.
+      - Computational tag: method cues (code development, scientific software, tensor-network methods, first
+        principles, GPU, machine learning, quantum/numerical algorithms) and an `ignore:` list in `config/approach.yaml`
+        (resource sentences, unit names: never from a department name). On the same 26: P 44 → 67, R 57 → 86
+        (small sample). The 26 cards are a trimmed fixture (`tests/fixtures/approach/labelled.json`).
+      - "Missing: Krylov" on results when a word matches nothing (display only).
     - Acceptance: you can see the eval report. Embeddings ship only if they clear the bar.
 
 13. **Main-site link.** A small PR to `bhaskarspace.github.io` adding a card the way `games.md` does.

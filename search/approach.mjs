@@ -14,9 +14,11 @@ const THEORY_UNIT = /\btheor(y|etical|\.)/i;
 const THEORETICAL_PHYSICS = /\btheoretical\b[^.;:]{0,80}?\bphysics\b/i;
 
 export function makeApproachTagger(cfg = {}) {
-  const { explicit = {}, ...tags } = cfg;
+  const { explicit = {}, ignore = {}, ...tags } = cfg;
   const rules = Object.entries(tags).map(([tag, pats]) => ({
     tag,
+    // Spans of the ad text where this tag's cues don't count (a unit's name, what the place offers).
+    ignore: (ignore[tag] ?? []).map((p) => new RegExp(p, 'gi')),
     res: pats.map((p) => new RegExp(p, 'i')),
     global: pats.map((p) => new RegExp(p, 'gi')),
     explicit: (explicit[tag] ?? []).map((p) => new RegExp(p, 'i')),
@@ -24,10 +26,11 @@ export function makeApproachTagger(cfg = {}) {
   /** @returns {Array<{approach, confidence}>} */
   return ({ title = '', body = '', unit = '' }) => {
     const out = new Map();
-    for (const { tag, res, global } of rules) {
+    for (const { tag, res, global, ignore: skip } of rules) {
       if (res.some((r) => r.test(title))) { out.set(tag, 'high'); continue; }
+      const text = skip.reduce((t, r) => t.replace(r, ' '), body);
       const distinct = new Set();
-      for (const r of global) for (const m of body.matchAll(r)) distinct.add(m[0].toLowerCase());
+      for (const r of global) for (const m of text.matchAll(r)) distinct.add(m[0].toLowerCase());
       if (distinct.size >= 2) out.set(tag, 'medium');
       else if (distinct.size === 1) out.set(tag, 'low');
     }

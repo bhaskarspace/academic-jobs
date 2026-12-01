@@ -17,8 +17,13 @@ computational:
   - '\bnumeric(al|ally|s)\b'
   - '\bsimulations?\b'
   - '\bmonte carlo\b'
-  - '\b(DMRG|DFT|density functional theory|tensor networks?|exact diagonali[sz]ation|molecular dynamics)\b'
-  - '\bhigh[- ]performance computing\b|\bHPC\b'
+  - '\b(DMRG|DFT|density functional theory|tensor[- ]networks?|exact diagonali[sz]ation|molecular dynamics)\b'
+  - '\bhigh[- ]performance computing\b|\bHPC\b|\bGPUs?\b'
+  # Phase 12 (labelled check): method cues the labels showed missing.
+  - '\b(code|software) development\b|\b(scientific|research|numerical) (software|computing|codes?)\b'
+  - '\bfirst[- ]principles\b|\bab[- ]initio\b'
+  - '\b(machine|deep) learning\b|\bneural networks?\b'
+  - '\b(quantum|numerical|computing) algorithms?\b'
 experimental:
   - '\bexperiment(al|alist|alists|ally|s)?\b'
   - '(?<!national )\blaborator(y|ies)\b|\blab[- ]based\b'
@@ -27,6 +32,14 @@ experimental:
   - '\bcryostats?\b|\bdilution refrigerators?\b|\bcryogenic\b'
   - '\b(STM|ARPES|MBE|thin[- ]film growth|spectroscopy|microscopy|detector development|hands-on)\b'
   - '\b(apparatus|test ?beam|data[- ]taking|instrumentation)\b'
+# Text blanked before a tag's cues are counted in the ad text (Phase 12). A cue in these spans says what the place
+# offers or what a unit is called, not what the post involves ("access to world-class computational resources",
+# "Department of Computational and Data Sciences").
+ignore:
+  computational:
+    - '[^.;]*\b(resources|capabilities|infrastructure|clusters?|nodes|supercomput\w*|SuperPOD|access to|computational (tools|support|facilit\w+))\b[^.;]*'
+    - '\b(department|dept\.?|cent(er|re)|school|institute|division|faculty|group|laboratory|lab|program(me)?) (of|for|in) [^.,;:]{0,40}?\bcomputational\b[^.,;:]{0,40}'
+    - '\bcomputational [A-Za-z ]{0,40}?(department|group|cent(er|re)|division|laboratory|lab|institute)\b'
 explicit:
   experimental:
     - '\bexperimental(ist)? (position|postdoc|researcher|physicist|work|research|program|project|techniques|skills|setup|apparatus|measurements?|group)\b'
