@@ -2224,43 +2224,14 @@ sources:
       - math
       - chem
 
-  - id: nit-manipur-jobs
+  - id: nit-manipur
     name: NIT Manipur
     page: Vacancies
-    adapter: html-list
-    institution: National Institute of Technology Manipur
-    country: IN
+    adapter: link-out
     url: https://nitmanipur.ac.in/ViewAll.aspx?view=Vacancies
-    list:
-      item: p:has(a[href$=".pdf" i])
-      title: "@self"
-      pdf: a
-    titleStrip: ^\s*click here for (?:the )?|\(uploaded on [^)]*\)
-    titleDates:
-      posted: uploaded on ([0-9]{1,2}-[A-Za-z]{3,9}-20[0-9]{2})
-    exclude: application form|syllabus|deputy director|presently working
-    maxAgeDays: 150
-    maxExpiredDays: 60
-    skipOld: true
-
-  - id: nit-manipur-phd
-    name: NIT Manipur
-    page: PhD admissions
-    adapter: html-page
     institution: National Institute of Technology Manipur
     country: IN
-    url: https://nitmanipur.ac.in/DisplayPage.aspx?page=caacek&ItemID=gs
-    title: NIT Manipur Ph.D. admissions
-    text: body
-    rolling: false
-    admissions: true
-    emptyOk: true
-    categories:
-      - phd
-    fields:
-      - physics
-      - math
-      - chem
+    note: Cloudflare answers GitHub's runners with 403 (it serves home connections); a bot-protected site is a link-out.
 
   - id: nit-meghalaya-jobs
     name: NIT Meghalaya
@@ -2707,43 +2678,14 @@ sources:
       - math
       - chem
 
-  - id: nit-uttarakhand-jobs
+  - id: nit-uttarakhand
     name: NIT Uttarakhand
     page: Recruitments
-    adapter: html-table
-    institution: National Institute of Technology Uttarakhand
-    country: IN
+    adapter: link-out
     url: https://nituk.ac.in/recruitments
-    table: table.stafftable
-    columns:
-      advt. no: ref
-      advertisement:
-        - title
-        - pdf
-        - body
-      date: posted
-    titleSelector: li > div > a
-    exclude: counsellor|placement officer|consultant|non-teaching
-    maxAgeDays: 150
-
-  - id: nit-uttarakhand-phd
-    name: NIT Uttarakhand
-    page: PhD admissions
-    adapter: html-page
     institution: National Institute of Technology Uttarakhand
     country: IN
-    url: https://www.nituk.ac.in/admissions
-    title: NIT Uttarakhand Ph.D. admissions
-    text: body
-    rolling: false
-    admissions: true
-    emptyOk: true
-    categories:
-      - phd
-    fields:
-      - physics
-      - math
-      - chem
+    note: Cloudflare answers GitHub's runners with 403 (it serves home connections); a bot-protected site is a link-out.
 
   - id: nit-warangal-projects
     name: NIT Warangal

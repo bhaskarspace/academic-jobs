@@ -43,18 +43,18 @@ const NITS = ['agartala', 'allahabad', 'andhra', 'arunachal', 'bhopal', 'calicut
   'jalandhar', 'jamshedpur', 'karnataka', 'kurukshetra', 'manipur', 'meghalaya', 'mizoram', 'nagaland', 'nagpur', 'patna', 'puducherry',
   'raipur', 'rourkela', 'sikkim', 'silchar', 'srinagar', 'surat', 'trichy', 'uttarakhand', 'warangal'];
 
-test('all 31 NITs have sources; only Hamirpur and Patna are link-outs', () => {
+test('all 31 NITs have sources; Hamirpur, Patna, Manipur and Uttarakhand are link-outs', () => {
   assert.equal(NITS.length, 31);
   const nit = cfg.sources.filter((s) => s.id.startsWith('nit-'));
   for (const k of NITS) assert.ok(nit.some((s) => s.id === `nit-${k}` || s.id.startsWith(`nit-${k}-`)), k);
-  assert.deepEqual(nit.filter((s) => s.adapter === 'link-out').map((s) => s.id).sort(), ['nit-hamirpur', 'nit-patna']);
+  assert.deepEqual(nit.filter((s) => s.adapter === 'link-out').map((s) => s.id).sort(), ['nit-hamirpur', 'nit-manipur', 'nit-patna', 'nit-uttarakhand']);
   for (const s of nit) {
     assert.equal(s.country, 'IN', s.id);
     assert.match(s.institution, /National Institute of Technology/, s.id);
     if (s.adapter === 'link-out') assert.ok(s.note, `${s.id}: a link-out says why`);
   }
   // Every crawled NIT has a recruitment or project list; PhD pages are general calls.
-  for (const k of NITS.filter((k) => !['hamirpur', 'patna'].includes(k))) {
+  for (const k of NITS.filter((k) => !['hamirpur', 'manipur', 'patna', 'uttarakhand'].includes(k))) {
     assert.ok(nit.some((s) => s.id.startsWith(`nit-${k}-`) && !s.admissions), `${k}: a jobs source`);
   }
   for (const s of nit.filter((s) => s.admissions)) {
@@ -146,14 +146,11 @@ test('NIT Rourkela: faculty card with last date; SRICCE project cards with adver
   assert.match(p.items[0].ref, /NITR\/SR\/2026/);
 });
 
-test('NIT Meghalaya, Manipur, Goa, Srinagar: list pages with their noise', async () => {
+test('NIT Meghalaya, Goa, Srinagar: list pages with their noise', async () => {
   const m = await crawlFx('nit-meghalaya-jobs', 'meghalaya-rec.html');
   assert.equal(cats(m.find(/DEPARTMENT OF PHYSICS/)), 'faculty');
   assert.equal(m.find(/DEPARTMENT OF PHYSICS/).posted, '2026-11-18');
   assert.ok(!titles(m).some((t) => /non-teaching/i.test(t)));
-  const mn = await crawlFx('nit-manipur-jobs', 'manipur-vacancies.html');
-  assert.ok(mn.posts.length >= 1);
-  assert.ok(mn.items.notices.noise >= 1);
   const g = await crawlFx('nit-goa-notices', 'goa-home.html');
   assert.deepEqual(g.posts.map(cats), ['faculty', 'faculty', 'phd']);
   assert.ok(g.items.notices.noise >= 3, 'shortlists, results and question papers dropped');
@@ -163,10 +160,7 @@ test('NIT Meghalaya, Manipur, Goa, Srinagar: list pages with their noise', async
   assert.ok(s.items.notices.noise >= 3, 'interview notices and eligibility lists dropped');
 });
 
-test('NIT Uttarakhand, Surat: adverts tables and rows', async () => {
-  const u = await crawlFx('nit-uttarakhand-jobs', 'uttarakhand-rec.html');
-  assert.equal(u.posts.length, 2);
-  assert.match(cats(u.find(/Junior Research Fellow/)), /phd/);
+test('SVNIT Surat: adverts rows, undated, year folders in links', async () => {
   const s = await crawlFx('nit-surat-jobs', 'surat-jobs.html');
   assert.equal(s.posts.length, 7);
   assert.equal(cats(s.find(/^JRF Position under ISRO RESPOND/)), 'phd');

@@ -422,8 +422,9 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       this phase on (read-only "Start" search; its SAP script needs its stylesheet).
     - Acceptance (Phase 8 style): every NIT on the status page shows OK, backfilling or link-out, none unknown.
       NIT-specific category fixtures and tender-filter fixtures are strict; live-posting checks warn.
-    - Outcome (2026-12-01): still 31 NITs (IIEST Shibpur is not one). 66 sources: 29 NITs crawled (jobs lists for
-      all 29, PhD pages for 28), Hamirpur (robots.txt) and Patna (`/api/` disallowed) link-outs. Jamshedpur and Delhi
+    - Outcome (2026-12-01): still 31 NITs (IIEST Shibpur is not one). 62 sources: 27 NITs crawled (jobs lists for
+      all 27, PhD pages for 26); link-outs: Hamirpur (robots.txt), Patna (`/api/` disallowed), Manipur and Uttarakhand
+      (Cloudflare 403 to GitHub's runners). Jamshedpur and Delhi
       read public JSON; Warangal, Jalandhar and Puducherry are rendered. Andhra Pradesh's careers rows are all inside
       an HTML comment today (`emptyOk`). New: `postedFromUrl: uniqid` (Silchar), `pdf: '@next1'` (Nagaland),
       Unix-millisecond dates in json-api, KGP addenda captured from the same page load (`addenda:`).

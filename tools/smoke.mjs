@@ -286,7 +286,7 @@ check('status page lists every Phase 7 institute source (crawled, partial or lin
     .map((tr) => [tr.querySelector('.id')?.textContent, tr.querySelector('.pill')?.textContent]).filter(([id]) => id)));
   const bad = nitIds.filter((id) => !/^(OK|Link-out|Backfilling, \d+ waiting)$/.test(states[id] ?? ''));
   const missing = NITS.filter((k) => !nitIds.some((id) => id === `nit-${k}` || id.startsWith(`nit-${k}-`)));
-  check('every NIT source on the status page is OK, backfilling or a link-out; all 31 NITs listed', nitIds.length >= 60 && bad.length === 0 && missing.length === 0,
+  check('every NIT source on the status page is OK, backfilling or a link-out; all 31 NITs listed', nitIds.length >= 55 && bad.length === 0 && missing.length === 0,
     `${nitIds.length} NIT sources${bad.length ? `; ${bad.map((id) => `${id}: ${states[id] ?? 'missing'}`).join(', ')}` : ''}${missing.length ? `; no source: ${missing.join(', ')}` : ''}`);
 }
 
