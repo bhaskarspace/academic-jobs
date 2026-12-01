@@ -428,7 +428,7 @@ sources:
     # The server answers 500 to a gzip/deflate Accept-Encoding (with the full page as the body).
     headers: { Accept-Encoding: identity }
     columns: { title: [title, link, pdf], published date: posted }
-    exclude: 'merit list|result|selected|short-?listed|interview schedule|list of (eligible|candidates)|addendum|corrigendum|cancell|hindi version|application portal|application proforma|^notice'
+    exclude: 'merit list|result|selected|short-?listed|interview schedule|list of (eligible|candidates)|cancell|hindi version|application portal|application proforma|^notice'   # corrigenda fold into their adverts (Phase 10)
     skipOld: true
     maxAgeDays: 180     # the page keeps undated adverts from 2022 on; their PDFs are gone (403)
 
@@ -541,7 +541,7 @@ sources:
     url: https://www.isibang.ac.in/
     # No jobs page: the homepage's left bar lists the notifications, one PDF each.
     list: { item: '#leftbar li:has(a[href*="Job_Notifications"])', title: 'a', link: 'a', pdf: 'a[href$=".pdf"]' }
-    exclude: 'application format|instructions|corrigendum|doctor|physician|consultant|engineer'
+    exclude: 'application format|instructions|doctor|physician|consultant|engineer'   # corrigenda fold into their adverts (Phase 10)
 
   - id: aries
     name: ARIES Nainital
@@ -908,7 +908,7 @@ sources:
       pdf: '@next'
       group: { closest: 'div[id^=inline_content_]', title: h3, into: body }
     match: 'advertisement|advt|fellowship|recruitment|drive'
-    exclude: 'director|result|shortlist|corrigendum|librarian|instructor|endowment'
+    exclude: 'director|result|shortlist|librarian|instructor|endowment'   # corrigenda fold into their adverts (Phase 10)
     titleDates: { posted: '\bdated\s+(\d{1,2}\.\d{1,2}\.\d{4})' }
     skipOld: true
 
@@ -1049,7 +1049,7 @@ sources:
       title: '@self'
       pdf: '@attr:data-pdf'
       group: { closest: .course-group, title: .group-title, into: title, join: ' faculty advertisement ' }
-    exclude: corrigendum
+    # corrigenda fold into their adverts (Phase 10; was exclude: corrigendum)
     skipOld: true
     categories: [faculty]
 
@@ -1094,7 +1094,7 @@ sources:
       item: article.elementor-post
       title: h3 a
       link: h3 a
-    exclude: 'shortlist|result|view all jobs|corrigendum'
+    exclude: 'shortlist|result|view all jobs'   # corrigenda fold into their adverts (Phase 10)
     detail: { text: '.elementor-widget-theme-post-content, .entry-content' }
 
   - id: iit-bbs-eims
@@ -1361,7 +1361,7 @@ sources:
       deadline: last_date
       posted: created_at
       subject: department
-    exclude: corrigendum
+    # corrigenda fold into their adverts (Phase 10; was exclude: corrigendum)
     maxExpiredDays: 30
     admissions: true
     emptyOk: true

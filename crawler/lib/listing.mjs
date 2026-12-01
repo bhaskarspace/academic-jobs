@@ -21,6 +21,8 @@
 //                       https (IIT Mandi links its PDFs over http, and port 80 doesn't answer). Opt-in, since
 //                       changing a crawled source's links would change its postings' source ids.
 // A row is { title, url?, ref?, deadline?, posted?, body?, subject?, pi?, pdfUrls? }.
+import { foldCorrigenda, extensionDate } from './corrigenda.mjs';
+import { noiseKind } from './noise.mjs';
 import * as cheerio from 'cheerio';
 import { clean, canonicalUrl } from './text.mjs';
 import { parseDate, todayISO } from './dates.mjs';
@@ -152,7 +154,16 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
     const d = m && parseDate(m[1]);
     if (d) r.deadline = d;
   }
-  const kept = rows.filter((r) => keepRow(r, source, year, today));
+  // "… (Last date extended upto 15.12.2026)": the extension in the title is the deadline.
+  for (const r of rows) {
+    const ext = extensionDate(r.title);
+    if (ext && (!r.deadline || ext > r.deadline)) r.deadline = ext;
+  }
+  // Corrigenda/addenda update their original advert instead of being postings (crawler/lib/corrigenda.mjs).
+  const fold = source.corrigenda === false ? { rows, folded: 0, unmatched: 0 } : foldCorrigenda(rows);
+  // Announcement noise (tenders, quotations, GeM, EOIs, interview schedules, result lists) is not a posting.
+  const noise = fold.rows.filter((r) => noiseKind(r.title));
+  const kept = fold.rows.filter((r) => !noiseKind(r.title) && keepRow(r, source, year, today));
   let fetched = 0;
   let detailErrors = 0;
   const items = [];
@@ -202,6 +213,7 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
       fixedFields: source.fields ?? undefined,
       admissions: source.admissions || undefined,
       rolling: row.rolling || source.rollingRows || undefined,
+      corrigenda: row.corrigenda,
       pdfUrls,
       noPdfFetch: source.pdfs === false || undefined,
     });
@@ -211,6 +223,8 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
   Object.defineProperty(items, 'oldestPosted', { value: posted[0] ?? null });
   Object.defineProperty(items, 'rowsSeen', { value: rows.length }); // before filters: the markup still matched
   Object.defineProperty(items, 'listFound', { value: listFound || rows.length > 0 }); // the list's markup is there, even if empty
+  Object.defineProperty(items, 'notices', { value: { folded: fold.folded, unmatched: fold.unmatched, noise: noise.length } });
+  if (fold.folded || fold.unmatched || noise.length) log(`notices: ${fold.folded} corrigenda folded into their adverts, ${fold.unmatched} with no advert on the page, ${noise.length} announcements dropped (tenders, results, schedules)`);
   log(`${items.length} rows${rows.length !== kept.length ? ` (${rows.length - kept.length} filtered out)` : ''} from ${pagesRead} page${pagesRead > 1 ? 's' : ''}${partial ? ' (stopped: the last page read had no open advert)' : ''}, ${fetched} detail pages fetched${detailErrors ? `, ${detailErrors} detail errors` : ''}`);
   return items;
 }
