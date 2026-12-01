@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) in progress. Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) in review: tooling ready, awaiting labels. Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -189,7 +189,7 @@ crawler/lib/                 http.mjs, robots.mjs, pdf.mjs, dates.mjs, normalize
                              dedupe.mjs, changes.mjs, state.mjs, health.mjs
 search/                      stem.js, tokenize.js, concepts.js, build-index.mjs, query.js (shared with site)
 site/                        index.html, app.js, styles.css, status.html, status.js
-tools/                       probe.mjs (reachability), build.mjs (esbuild → dist/), eval.mjs (labelled set)
+tools/                       probe.mjs (reachability), build.mjs (esbuild → dist/), eval/ (labelled evaluation, Phase 12)
 tests/                       *.test.mjs + fixtures/ (saved HTML/JSON/PDF per adapter)
 docs/AUDIT.md                the source audit table (kept current)
 .github/workflows/           crawl.yml (cron+dispatch: crawl→build→deploy), ci.yml (PR tests), probe.yml
@@ -451,7 +451,13 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       list as empty by design (PR #20).
 
 12. **Labelled evaluation and the semantic-matching experiment.**
-    - `tools/eval.mjs`, the labelled set (including the theory/computational/experimental cases added in Phase 2), and a numbers report in PLAN.md. The go/no-go decision is made against the bar set under Matching.
+    - `tools/eval/` (snapshot, pool, label, report; its own package.json for transformers.js) and `eval/` (queries,
+      snapshot record, pool, judgements, report; IDs and numbers only). About 25 queries (your areas, condensed matter,
+      Indian-style, narrow ones), pooled from the top 15 of v1 lexical, v1 + concepts and embeddings (bge-small, q8);
+      a local labelling page (keys 2/1/0) that saves to `eval/judgements.json`; the corpus snapshot frozen outside git
+      (`~/.cache/academic-jobs/eval`). Report: P@10, nDCG@10, pooled recall@50 per variant, plus the
+      theory/computational/experimental check as a separate small table. The go/no-go decision is made against the bar
+      set under Matching.
     - Acceptance: you can see the eval report. Embeddings ship only if they clear the bar.
 
 13. **Main-site link.** A small PR to `bhaskarspace.github.io` adding a card the way `games.md` does.

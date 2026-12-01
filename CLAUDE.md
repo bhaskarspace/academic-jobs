@@ -60,6 +60,9 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
 - Each build writes `variant-candidates.yaml` to `.out/` and to the site's `data/`, for approving
   variant pairs in batches (into `variants:`, or reject them into `notVariants:`).
 - `site/` is the frontend: vanilla JS with no framework, bundled by esbuild into `dist/`.
+- `tools/eval/` and `eval/` (Phase 12): the labelled evaluation (see `eval/README.md`). The frozen corpus, vectors and
+  model live in `~/.cache/academic-jobs/eval`, never in git; `eval/` holds queries, posting IDs, grades and numbers only.
+  `tools/eval` has its own package.json (transformers.js), installed with `npm install --prefix tools/eval`.
 - `tests/` runs with `node --test`. `tests/fixtures/` holds saved HTML/JSON/PDF responses for
   each adapter. The repo is public, so trim advert text in fixtures to short excerpts (INSPIRE
   metadata is CC0 and can stay whole).

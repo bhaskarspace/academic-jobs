@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label postings</title>
+<style>
+  :root { --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #e3e0d8; --card: #fff; --focus: #2b59c3;
+    --rel: #1f7a3f; --part: #b7791f; --not: #9b2c2c; --chip: #f0ede6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ecebe7; --muted: #a3a19b; --line: #34332f; --card: #1f1f1d; --focus: #7aa2ff;
+      --rel: #5cc489; --part: #e0b35a; --not: #ee7d7d; --chip: #2a2a27; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .app { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+  nav { border-right: 1px solid var(--line); padding: 14px 10px; position: sticky; top: 0; height: 100vh; overflow: auto; }
+  nav h1 { font-size: 14px; margin: 0 6px 4px; }
+  nav .meta { font-size: 12px; color: var(--muted); margin: 0 6px 12px; }
+  nav button { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; border: 0; background: none;
+    color: inherit; font: inherit; font-size: 13.5px; padding: 5px 6px; border-radius: 6px; cursor: pointer; }
+  nav button.on { background: var(--chip); font-weight: 600; }
+  nav button .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+  nav button.done .n { color: var(--rel); }
+  nav hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
+  main { padding: 18px 24px 120px; max-width: 980px; }
+  .q { font-size: 22px; font-weight: 650; margin: 0; }
+  .guide { margin: 6px 0 2px; }
+  .not { color: var(--not); margin: 2px 0; font-size: 14px; }
+  .keys { color: var(--muted); font-size: 13px; margin: 8px 0 14px; }
+  kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--card); }
+  .item { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 0 0 10px; cursor: pointer; }
+  .item.focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .item.g2 { border-left-color: var(--rel); } .item.g1 { border-left-color: var(--part); } .item.g0 { border-left-color: var(--not); opacity: .72; }
+  .item h2 { font-size: 16px; margin: 0 0 3px; }
+  .item h2 a { color: inherit; }
+  .item .info { font-size: 13px; color: var(--muted); }
+  .item .snip { margin: 6px 0 0; }
+  .item .ex { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .grade { float: right; font-size: 12.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: var(--chip); margin-left: 10px; }
+  .g2 .grade { color: var(--rel); } .g1 .grade { color: var(--part); } .g0 .grade { color: var(--not); }
+  .bar { position: fixed; left: 250px; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 8px 24px; font-size: 13px; color: var(--muted); }
+  @media (max-width: 760px) { .app { grid-template-columns: 1fr; } nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); } .bar { left: 0; } main { padding: 14px 16px 120px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav id="nav"></nav>
+  <main id="main"><p>Loading…</p></main>
+</div>
+<div class="bar" id="bar"></div>
+<script>
+const GRADE_TEXT = { 2: 'relevant', 1: 'partly', 0: 'not relevant' };
+const TAG_KEYS = { t: 'theory', c: 'computational', e: 'experimental' };
+let data, view = 0, focus = 0, status = '';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const views = () => [...data.queries.map((q) => ({ kind: 'query', q })), { kind: 'approach' }];
+const cur = () => views()[view];
+const itemsOf = (v) => (v.kind === 'query' ? v.q.items : data.approach.items);
+const labelsOf = (v) => (v.kind === 'query' ? v.q.labels : data.approach.labels);
+const doneCount = (v) => itemsOf(v).filter((it) => labelsOf(v)[it.id] != null).length;
+
+async function post(body) {
+  status = 'saving…'; renderBar();
+  const r = await fetch('/api/label', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  status = r.ok ? 'saved' : `not saved: ${(await r.json()).error}`; renderBar();
+}
+
+function renderNav() {
+  const vs = views();
+  const total = vs.reduce((a, v) => a + itemsOf(v).length, 0), done = vs.reduce((a, v) => a + doneCount(v), 0);
+  $('nav').innerHTML = `<h1>Label postings</h1><p class="meta">${done} of ${total} labelled · snapshot ${esc(data.snapshot.built.slice(0, 10))}</p>` +
+    vs.map((v, i) => `${v.kind === 'approach' ? '<hr>' : ''}<button data-v="${i}" class="${i === view ? 'on' : ''} ${doneCount(v) === itemsOf(v).length ? 'done' : ''}">
+      <span>${esc(v.kind === 'query' ? v.q.query : 'Theory / comp. / exp.')}</span><span class="n">${doneCount(v)}/${itemsOf(v).length}</span></button>`).join('');
+  $('nav').querySelectorAll('button').forEach((b) => b.onclick = () => go(Number(b.dataset.v)));
+}
+
+function renderMain() {
+  const v = cur();
+  const head = v.kind === 'query'
+    ? `<p class="q">${esc(v.q.query)}</p><p class="guide"><b>Relevant:</b> ${esc(v.q.relevant ?? '')}</p>${v.q.not ? `<p class="not"><b>Not:</b> ${esc(v.q.not)}</p>` : ''}
+       <p class="keys"><kbd>2</kbd>/<kbd>r</kbd> relevant · <kbd>1</kbd>/<kbd>p</kbd> partly · <kbd>0</kbd>/<kbd>n</kbd> not · <kbd>u</kbd> clear · <kbd>j</kbd>/<kbd>k</kbd> move · <kbd>o</kbd> open advert · <kbd>]</kbd>/<kbd>[</kbd> next/previous query</p>`
+    : `<p class="q">Theory / computational / experimental</p><p class="guide">Which kinds of work does the post involve? Toggle each that applies, then <kbd>Enter</kbd>. <kbd>x</kbd> saves "none of these".</p>
+       <p class="keys"><kbd>t</kbd> theory · <kbd>c</kbd> computational · <kbd>e</kbd> experimental · <kbd>Enter</kbd> save · <kbd>x</kbd> none · <kbd>u</kbd> clear · <kbd>j</kbd>/<kbd>k</kbd> move</p>`;
+  const labels = labelsOf(v);
+  $('main').innerHTML = head + itemsOf(v).map((it, i) => {
+    const l = labels[it.id];
+    const cls = v.kind === 'query' && l != null ? `g${l}` : v.kind === 'approach' && l != null ? 'g2' : '';
+    const tag = v.kind === 'query' ? (l != null ? GRADE_TEXT[l] : '') : (l != null ? (l.length ? l.join(', ') : 'none') : (it.pending?.length ? `${it.pending.join(', ')} (Enter)` : ''));
+    return `<article class="item ${cls} ${i === focus ? 'focus' : ''}" data-i="${i}">
+      ${tag ? `<span class="grade">${esc(tag)}</span>` : ''}
+      <h2>${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>` : esc(it.title)}</h2>
+      <div class="info">${esc([it.where, it.deadline && `deadline ${it.deadline}`, it.cats, it.fields, it.via && `via ${it.via}`].filter(Boolean).join(' · '))}</div>
+      ${it.snippet ? `<p class="snip">${esc(it.snippet)}</p>` : ''}
+      ${it.excerpt && it.excerpt !== it.snippet ? `<p class="ex">${esc(it.excerpt)}</p>` : ''}
+    </article>`;
+  }).join('');
+  $('main').querySelectorAll('.item').forEach((el) => el.onclick = (e) => { if (e.target.tagName !== 'A') { focus = Number(el.dataset.i); renderMain(); } });
+  const el = $('main').querySelector('.item.focus');
+  if (el) el.scrollIntoView({ block: 'nearest' });
+}
+function renderBar() {
+  const v = cur(); const n = itemsOf(v).length;
+  $('bar').textContent = `${v.kind === 'query' ? v.q.query : 'Approach'} · ${doneCount(v)}/${n} labelled${doneCount(v) === n ? ' · done: ] for the next' : ''} · ${status}`;
+}
+const render = () => { renderNav(); renderMain(); renderBar(); };
+function go(i) { view = Math.max(0, Math.min(views().length - 1, i)); const v = cur(); const first = itemsOf(v).findIndex((it) => labelsOf(v)[it.id] == null); focus = first >= 0 ? first : 0; render(); }
+function next() { const v = cur(); const its = itemsOf(v); const after = its.findIndex((it, i) => i > focus && labelsOf(v)[it.id] == null); focus = after >= 0 ? after : Math.min(focus + 1, its.length - 1); }
+
+document.addEventListener('keydown', async (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const v = cur(); const its = itemsOf(v); const it = its[focus]; const k = e.key.toLowerCase();
+  if (k === 'j' || k === 'arrowdown') { focus = Math.min(focus + 1, its.length - 1); renderMain(); e.preventDefault(); return; }
+  if (k === 'k' || k === 'arrowup') { focus = Math.max(focus - 1, 0); renderMain(); e.preventDefault(); return; }
+  if (k === ']') return go(view + 1);
+  if (k === '[') return go(view - 1);
+  if (k === 'o' && it?.url) { window.open(it.url, '_blank', 'noopener'); return; }
+  if (!it) return;
+  if (v.kind === 'query') {
+    const grade = { 2: 2, r: 2, 1: 1, p: 1, 0: 0, n: 0 }[k];
+    if (grade != null) { v.q.labels[it.id] = grade; next(); render(); await post({ kind: 'query', qid: v.q.id, id: it.id, grade }); renderNav(); }
+    else if (k === 'u') { delete v.q.labels[it.id]; render(); await post({ kind: 'query', qid: v.q.id, id: it.id, grade: null }); }
+  } else {
+    if (TAG_KEYS[k]) { const s = new Set(it.pending ?? data.approach.labels[it.id] ?? []); s.has(TAG_KEYS[k]) ? s.delete(TAG_KEYS[k]) : s.add(TAG_KEYS[k]); it.pending = [...s]; renderMain(); return; }
+    const save = async (tags) => { data.approach.labels[it.id] = tags; delete it.pending; next(); render(); await post({ kind: 'approach', id: it.id, tags }); renderNav(); };
+    if (k === 'enter') await save([...(it.pending ?? data.approach.labels[it.id] ?? [])].sort());
+    else if (k === 'x') await save([]);
+    else if (k === 'u') { delete data.approach.labels[it.id]; delete it.pending; render(); await post({ kind: 'approach', id: it.id, tags: null }); }
+  }
+});
+
+fetch('/api/data').then((r) => r.json()).then((d) => { data = d; go(0); });
+</script>
+</body>
+</html>
