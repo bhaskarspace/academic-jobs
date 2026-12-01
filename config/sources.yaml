@@ -2171,8 +2171,11 @@ sources:
     exclude: library trainee|apprentice|intern(?:ship)?s?\b|research proposals
     maxAgeDays: 120
     maxExpiredDays: 60
+    # The advert's own PDFs sit in the page-builder body; the menus carry site-wide PDFs (brochure,
+    # organisation chart, policies) that are not the advert (fixed in Phase 11; v2 re-reads the cached pages).
     detail:
-      pdf: a[href$=".pdf"]
+      pdf: .gdlr-core-page-builder-body a[href$=".pdf"]
+      v: 2
 
   - id: nit-karnataka-phd
     name: NIT Karnataka

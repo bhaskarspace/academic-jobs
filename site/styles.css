@@ -174,5 +174,6 @@ td.date { white-space: nowrap; }
 /* Advert facts and guessed values. */
 .job .facts { margin: 0.25rem 0 0.3rem; font-size: 0.88rem; color: var(--muted); }
 .job .facts .fact { white-space: normal; }
+.job .corr { margin: 0.15rem 0 0.3rem; font-size: 0.88rem; color: var(--muted); overflow-wrap: anywhere; }
 .guess { color: var(--muted); font-size: 0.85em; margin-left: 0.1em; cursor: help; }
 .relax { text-decoration: underline dotted; cursor: help; }

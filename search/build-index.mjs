@@ -11,11 +11,13 @@ import { tokenize, buildVariants } from './tokenize.js';
 import { compileConcepts, makePhraseMatcher, phraseList, isPhysicsField } from './concepts.js';
 import { makeApproachTagger, APPROACH_SHORT } from './approach.mjs';
 import { loadYaml } from '../crawler/lib/config.mjs';
+import { stripEmails } from '../crawler/lib/text.mjs';
 
 // Field weights (BM25F-style: weighted term frequency).
 // pdf: text of the PDF advert (Indian institutes), indexed but never shipped; a hit there shows
 // "in PDF advert".
-export const FIELDS = { title: { bit: 1, w: 3 }, meta: { bit: 2, w: 2 }, body: { bit: 4, w: 1 }, pdf: { bit: 8, w: 0.7 } };
+// ocr: OCR text of a scanned PDF advert (crawler/lib/ocr.mjs): the PDF's bit, at half its weight (misreads), never shipped.
+export const FIELDS = { title: { bit: 1, w: 3 }, meta: { bit: 2, w: 2 }, body: { bit: 4, w: 1 }, pdf: { bit: 8, w: 0.7 }, ocr: { bit: 8, w: 0.35 } };
 // Bits above the field bits record which surface forms of a term a document used (see `forms`).
 export const FORM_SHIFT = 4;
 const MAX_FORMS = 7;
@@ -56,9 +58,10 @@ export function buildIndex(postings, { variants = {}, concepts = {}, approach = 
       meta: [p.institution, p.institutionSource, p.institutionAlt, p.subject, p.city, p.region, (p.fields || []).join(' ')].filter(Boolean).join(' \n '),
       body: p.body,
       pdf: p.pdfText ?? '',
+      ocr: p.ocrText ?? '',
     };
     const terms = new Map();
-    const hitConcepts = { title: new Set(), meta: new Set(), body: new Set(), pdf: new Set() };
+    const hitConcepts = { title: new Set(), meta: new Set(), body: new Set(), pdf: new Set(), ocr: new Set() };
     let len = 0;
     for (const [name, text] of Object.entries(fields)) {
       const f = FIELDS[name];
@@ -91,7 +94,7 @@ export function buildIndex(postings, { variants = {}, concepts = {}, approach = 
       for (const form of e.forms) fc.set(form, (fc.get(form) ?? 0) + 1);
       formCount.set(t, fc);
     }
-    const bodyConcepts = new Set([...hitConcepts.meta, ...hitConcepts.body, ...hitConcepts.pdf]);
+    const bodyConcepts = new Set([...hitConcepts.meta, ...hitConcepts.body, ...hitConcepts.pdf, ...hitConcepts.ocr]);
     const general = hitConcepts.title.size === 0 && (bodyConcepts.size === 0 || bodyConcepts.size >= UMBRELLA_CONCEPTS);
     docs.push({ p, len, general, approach: approachOf({ title: p.title ?? '', body: p.body ?? '', unit: p.institution ?? '' }) });
   }
@@ -249,7 +252,7 @@ function displayRecord({ p, len, general, approach }, built) {
   const di = p.deadlineInfo;
   if (p.deadline && di && di.confidence !== 'high') {
     r.dc = SHORT_CONF[di.confidence];
-    r.df = di.from === 'pdf' ? 'pdf' : 'page';
+    r.df = di.from === 'ocr' ? 'ocr' : di.from === 'pdf' ? 'pdf' : 'page';
   }
   if (p.deadline && di?.kind === 'walk-in') r.dk = 'w';
   if (p.deadline && di?.kind === 'relative') r.dk = 'r';
@@ -260,7 +263,10 @@ function displayRecord({ p, len, general, approach }, built) {
     if (f) fx[short] = [f.value, SHORT_CONF[f.confidence]];
   }
   if (Object.keys(fx).length) r.fx = fx;
-  if (p.pdfInfo?.some((i) => i.imageOnly)) r.scan = 1;
+  // Corrigenda/addenda folded into the advert: [title, url], the newest three (titles are list data; no addresses).
+  if (p.corrigenda?.length) r.cg = p.corrigenda.slice(-3).map((c) => [stripEmails(c.title).slice(0, 160), c.url ?? null]);
+  // 1: a scanned PDF advert; 2: its text was read by OCR (matches in it are "in scanned PDF (OCR)").
+  if (p.pdfInfo?.some((i) => i.imageOnly)) r.scan = p.ocrText ? 2 : 1;
   return r;
 }
 

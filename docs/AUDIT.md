@@ -276,7 +276,7 @@ same page) and a PhD admissions page; "–" means the NIT has no separate page o
 | Jaipur (MNIT) | `nit-jaipur-jobs` (Vacancies + Latest News tabs) | links → detail page → PDF | `nit-jaipur-phd` | allowed | include |
 | Jalandhar | `nit-jalandhar-jobs` (`/research/jobs.html`) | built in the browser from the bundle, no data request | `nit-jalandhar-phd` (rendered) | allowed | include (js-rendered) |
 | Jamshedpur | `nit-jamshedpur-jobs`: `/backend/api/notices?rec=1` | JSON GET, dates in Unix ms | – (none found) | allowed | include (json-api) |
-| Karnataka (Surathkal) | `nit-karnataka-jobs` (`/announcements`) | table, 1,158 rows → match + `maxAgeDays` | `nit-karnataka-phd` | allowed | include |
+| Karnataka (Surathkal) | `nit-karnataka-jobs` (`/announcements`) | table, 1,158 rows → match + `maxAgeDays`; detail pages' PDFs only from the page-builder body (the menus carry 9 site-wide PDFs; fixed 2026-12-01, Phase 11) | `nit-karnataka-phd` | allowed | include |
 | Kurukshetra | `nit-kurukshetra-jobs` (`?page_id=7762`) | description block + list of PDFs | `nit-kurukshetra-phd` | allowed | include |
 | Manipur | – | paragraphs of PDF links (`ViewAll.aspx?view=Vacancies`, no www) | – | Cloudflare: 200 from the Mac, 403 to GitHub's runners (probe 2026-12-01) | **link-out** (`nit-manipur`) |
 | Meghalaya | `nit-meghalaya-jobs` (`news.php?n=recruitment`) | tables by year, "Posted on" | `nit-meghalaya-phd` (a notice page) | allowed | include |

@@ -258,10 +258,18 @@ check('status page lists every Phase 7 institute source (crawled, partial or lin
 {
   const a = health?.sources?.aries;
   const ARIES_LIMIT_MS = 5 * 60_000; // config/sources.yaml timeoutMin: 5
-  check('ARIES finished or was cut off within its watchdog', !health || (a && a.ms <= ARIES_LIMIT_MS + 5000 && (a.ok || a.error === 'WATCHDOG' || a.staleItems != null)),
-    a ? `${a.ok ? 'ok' : a.error} in ${(a.ms / 1000).toFixed(0)} s` : 'no aries entry');
+  // Not crawled this run (a dispatch for a few sources): nothing to time.
+  check('ARIES finished or was cut off within its watchdog', !health || a?.crawled === false || (a && a.ms <= ARIES_LIMIT_MS + 5000 && (a.ok || a.error === 'WATCHDOG' || a.staleItems != null)),
+    a?.crawled === false ? 'not crawled this run' : a ? `${a.ok ? 'ok' : a.error} in ${(a.ms / 1000).toFixed(0)} s` : 'no aries entry');
   const ok7 = PHASE7.filter((id) => health?.sources?.[id]?.crawled && !health.sources[id].ok);
   posted('Phase 7 crawled sources are green', ok7.length === 0, ok7.join(', ') || 'all OK');
+}
+
+// A row may also read "Warning": one failed run (a host timeout; the previous postings are kept). That is the host, not
+// the code, so it is listed but doesn't fail; "Failed" (three runs in a row) does.
+function sortStates(ids, states) {
+  const fine = (st) => /^(OK|Link-out|Backfilling, \d+ waiting)$/.test(st ?? '');
+  return { bad: ids.filter((id) => !fine(states[id]) && states[id] !== 'Warning'), warned: ids.filter((id) => states[id] === 'Warning') };
 }
 
 // Phase 8: every IIT source (config/sources.yaml ids iit-*) is on the status page, green, backfilling,
@@ -270,9 +278,9 @@ check('status page lists every Phase 7 institute source (crawled, partial or lin
   const iitIds = health ? Object.keys(health.sources).filter((id) => id.startsWith('iit-')) : [];
   const states = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#sources tbody tr')]
     .map((tr) => [tr.querySelector('.id')?.textContent, tr.querySelector('.pill')?.textContent]).filter(([id]) => id)));
-  const bad = iitIds.filter((id) => !/^(OK|Link-out|Backfilling, \d+ waiting)$/.test(states[id] ?? ''));
-  check('every IIT source on the status page is OK, backfilling or a link-out', iitIds.length >= 70 && bad.length === 0,
-    `${iitIds.length} IIT sources${bad.length ? `; ${bad.map((id) => `${id}: ${states[id] ?? 'missing'}`).join(', ')}` : ''}`);
+  const { bad, warned } = sortStates(iitIds, states);
+  check('every IIT source on the status page is OK, backfilling or a link-out (one failed run: Warning)', iitIds.length >= 70 && bad.length === 0,
+    `${iitIds.length} IIT sources${bad.length ? `; ${bad.map((id) => `${id}: ${states[id] ?? 'missing'}`).join(', ')}` : ''}${warned.length ? `; warning: ${warned.join(', ')}` : ''}`);
 }
 
 // Phase 10: every NIT source (ids nit-*) is on the status page, green, backfilling or a link-out, and all
@@ -284,10 +292,10 @@ check('status page lists every Phase 7 institute source (crawled, partial or lin
   const nitIds = health ? Object.keys(health.sources).filter((id) => id.startsWith('nit-')) : [];
   const states = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#sources tbody tr')]
     .map((tr) => [tr.querySelector('.id')?.textContent, tr.querySelector('.pill')?.textContent]).filter(([id]) => id)));
-  const bad = nitIds.filter((id) => !/^(OK|Link-out|Backfilling, \d+ waiting)$/.test(states[id] ?? ''));
+  const { bad, warned } = sortStates(nitIds, states);
   const missing = NITS.filter((k) => !nitIds.some((id) => id === `nit-${k}` || id.startsWith(`nit-${k}-`)));
-  check('every NIT source on the status page is OK, backfilling or a link-out; all 31 NITs listed', nitIds.length >= 55 && bad.length === 0 && missing.length === 0,
-    `${nitIds.length} NIT sources${bad.length ? `; ${bad.map((id) => `${id}: ${states[id] ?? 'missing'}`).join(', ')}` : ''}${missing.length ? `; no source: ${missing.join(', ')}` : ''}`);
+  check('every NIT source on the status page is OK, backfilling or a link-out (one failed run: Warning); all 31 NITs listed', nitIds.length >= 55 && bad.length === 0 && missing.length === 0,
+    `${nitIds.length} NIT sources${bad.length ? `; ${bad.map((id) => `${id}: ${states[id] ?? 'missing'}`).join(', ')}` : ''}${missing.length ? `; no source: ${missing.join(', ')}` : ''}${warned.length ? `; warning: ${warned.join(', ')}` : ''}`);
 }
 
 // Phase 10: NIT postings. What's posted now warns; announcements never being postings is code behaviour.
@@ -301,6 +309,17 @@ check('status page lists every Phase 7 institute source (crawled, partial or lin
   const leaked = [];
   for (const q of ['tender', 'quotation', 'merit%20list', 'result']) leaked.push(...(await run(`?q=${q}%20NIT&expired=1&f=`)).jobs.filter((j) => nit(j) && NOISE.test(j.title)));
   check('no NIT tender, quotation or result list is a posting', leaked.length === 0, leaked.map((j) => j.title).slice(0, 3).join(' | ') || 'none');
+}
+
+// Phase 11: OCR. A scanned advert found through words only its scan holds (the card says "read by OCR"); what is
+// posted now warns on the live site.
+{
+  let hit = null;
+  for (const q of ['frameworks%20MNNIT', 'junior%20research%20fellow%20NIT', 'project%20NIT', 'research%20associate%20IIT']) {
+    hit = (await run(`?q=${q}&expired=1&f=`)).jobs.find((j) => /read by OCR/.test(j.why));
+    if (hit) break;
+  }
+  posted('a scanned NIT or IIT advert matches through its OCR text ("scanned PDF, read by OCR")', Boolean(hit), hit ? `${hit.title.slice(0, 80)}: ${hit.why.slice(0, 120)}` : 'not found');
 }
 
 // A source with more new PDFs than one run fetches shows "Backfilling, N waiting", not OK.
@@ -319,6 +338,27 @@ check('status page lists every Phase 7 institute source (crawled, partial or lin
   await fill.close();
   check('a PDF backlog shows "Backfilling, N waiting" on the status page', pills.includes('Backfilling, 37 waiting'), pills.filter((p) => !/^OK$/.test(p)).slice(0, 4).join(' | '));
 }
+
+// Phase 11: one failed run reads "Warning"; three in a row, "Failed" (the health-issue trigger). Code behaviour.
+{
+  const f = await browser.newPage();
+  let ids = [];
+  await f.route('**/data/health.json', async (route) => {
+    const res = await route.fetch();
+    const h = await res.json();
+    ids = Object.keys(h.sources).filter((k) => h.sources[k].crawled && h.sources[k].ok).slice(0, 2);
+    const fail = (id, streak) => Object.assign(h.sources[id], { ok: false, error: 'UND_ERR_CONNECT_TIMEOUT', items: 0, staleItems: 5, zeroStreak: streak });
+    if (ids.length === 2) { fail(ids[0], 1); fail(ids[1], 3); }
+    await route.fulfill({ response: res, json: h });
+  });
+  await f.goto(`${base}status.html`);
+  await f.waitForFunction(() => !/Loading/.test(document.getElementById('lede').textContent));
+  const st = await f.evaluate(() => Object.fromEntries([...document.querySelectorAll('#sources tbody tr')]
+    .map((tr) => [tr.querySelector('.id')?.textContent, tr.querySelector('.pill')?.textContent]).filter(([id]) => id)));
+  await f.close();
+  check('one failed run shows "Warning", three in a row "Failed"', ids.length === 2 && st[ids[0]] === 'Warning' && st[ids[1]] === 'Failed', ids.map((id) => `${id}: ${st[id]}`).join(', '));
+}
+
 
 check('status summary line counts OK, link-outs, warnings, failing', /^\d+ OK · \d+ link-outs? · \d+ warnings? · \d+ failing/.test(st.summary), st.summary);
 const ORDER = { fail: 0, warn: 1, skip: 2, fill: 3, ok: 3, idle: 4 }; // as site/status.js

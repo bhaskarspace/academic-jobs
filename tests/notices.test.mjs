@@ -81,3 +81,43 @@ test('postedFromUrl: uniqid dates a row from its file name (NIT Silchar)', async
   const [plain] = await crawlListing(src, { http, log: () => {}, today: '2026-12-01' }, rows);
   assert.equal(plain.posted ?? null, null);
 });
+
+test('Phase 11: a corrigendum with no advert on its page matches one on another page of the institution', async () => {
+  const { foldAcross } = await import('../crawler/lib/corrigenda.mjs');
+  const items = {
+    'sinp-notices': [],
+    'sinp-projects': [
+      { sourceId: 'p1', title: 'Advertisement for the post of Junior Research Fellow, Advt. No. SINP/Estt./Advt./R-05/2026', ref: 'SINP/Estt./Advt./R-05/2026' },
+      { sourceId: 'p2', title: 'Walk-in interview for Research Associate in the Plasma Physics Division' },
+    ],
+    'iiser-pune-openings': [{ sourceId: 'x', title: 'Advertisement No. SINP/Estt./Advt./R-05/2026 elsewhere' }],
+  };
+  const inst = { 'sinp-notices': 'SINP', 'sinp-projects': 'SINP', 'iiser-pune-openings': 'IISER Pune' };
+  const pending = {
+    'sinp-notices': [
+      { title: 'Corrigendum to Advt. No. SINP/Estt./Advt./R-05/2026', url: 'https://x/c1.pdf', pdfUrls: [], date: null },
+      { title: 'Corrigendum: last date extended to 15.12.2026 for Research Associate, Plasma Physics Division', url: 'https://x/c2.pdf', pdfUrls: [], date: '2026-12-15' },
+      { title: 'Corrigendum to Advt. No. SINP/Estt./Advt./R-99/2026', url: 'https://x/c3.pdf', pdfUrls: [], date: null },
+    ],
+  };
+  const r = foldAcross(pending, items, (id) => inst[id]);
+  assert.equal(r.matched, 2);
+  assert.deepEqual(items['sinp-projects'][0].corrigenda.map((c) => [c.url, c.via]), [['https://x/c1.pdf', 'sinp-notices']], 'by advert number, within the institution only');
+  assert.equal(items['sinp-projects'][1].corrigenda[0].date, '2026-12-15', 'by title; the date still extends the deadline');
+  assert.equal(items['iiser-pune-openings'][0].corrigenda, undefined);
+  assert.deepEqual(r.remaining['sinp-notices'].map((n) => n.url), ['https://x/c3.pdf']);
+  // Run again (the notice kept in state): attached once, not twice.
+  foldAcross(pending, items, (id) => inst[id]);
+  assert.equal(items['sinp-projects'][0].corrigenda.length, 1);
+});
+
+test('Phase 11: corrigenda show on their advert card (titles and links, newest three, no addresses)', async () => {
+  const { buildIndex, loadIndexConfig } = await import('../search/build-index.mjs');
+  const p = {
+    id: 'a', title: 'JRF in plasma physics', body: '', url: 'https://x/a', institution: 'SINP', fields: [], firstSeen: '2026-12-01T00:00:00Z',
+    sources: [{ source: 's', name: 'SINP', url: 'https://x/a', sourceId: 's:a' }], categories: [{ category: 'phd', confidence: 'high' }], snippet: '',
+    corrigenda: [{ title: 'Addendum 1', url: 'https://x/1.pdf' }, { title: 'Corrigendum (write to jrf@sinp.res.in)', url: 'https://x/2.pdf' }, { title: 'Addendum 3', url: null }, { title: 'Corrigendum 4', url: 'https://x/4.pdf' }],
+  };
+  const idx = buildIndex([p], { ...(await loadIndexConfig()), built: '2026-12-01T00:00:00Z' });
+  assert.deepEqual(idx.docs[0].cg, [['Corrigendum (write to)', 'https://x/2.pdf'], ['Addendum 3', null], ['Corrigendum 4', 'https://x/4.pdf']]);
+});
