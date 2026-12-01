@@ -5,6 +5,7 @@ import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
@@ -17,7 +18,13 @@ if (!base) {
   const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
   server = createServer(async (req, res) => {
     const p = path.join(DIST, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
-    try { res.writeHead(200, { 'content-type': TYPES[path.extname(p)] ?? 'application/octet-stream' }); res.end(await readFile(p)); }
+    // gzip like GitHub Pages, so the throttled load time below means something locally too
+    try {
+      let body = await readFile(p);
+      const headers = { 'content-type': TYPES[path.extname(p)] ?? 'application/octet-stream' };
+      if (/gzip/.test(req.headers['accept-encoding'] ?? '') && /\.(json|js|css|html)$/.test(p)) { body = gzipSync(body); headers['content-encoding'] = 'gzip'; }
+      res.writeHead(200, headers); res.end(body);
+    }
     catch { res.writeHead(404); res.end(); }
   }).listen(0);
   base = `http://localhost:${server.address().port}/`;
@@ -44,6 +51,8 @@ const posted = (name, ok, detail = '') => {
 const run = async (qs) => {
   await page.goto(`${base}${qs}`);
   await page.waitForFunction(() => !/Loading/.test(document.getElementById('summary').textContent));
+  // ... and for the PDF/OCR part of the index, so PDF and OCR matches are in the results
+  await page.waitForFunction(() => document.getElementById('pdfnote')?.hidden !== false, null, { timeout: 60000 });
   return page.evaluate(() => ({
     summary: document.getElementById('summary').textContent,
     more: getComputedStyle(document.getElementById('more')).display !== 'none',
@@ -65,6 +74,33 @@ const run = async (qs) => {
     })),
   }));
 };
+
+// Load time (Phase 13 follow-up): the index ships in two files; search works once the first has loaded, and the
+// PDF/OCR terms follow. Sizes are what goes over the wire (gzipped); the time is on Chrome's "Fast 3G" profile.
+{
+  const sizes = {};
+  for (const f of ['index.json', 'index-pdf.json']) {
+    const raw = Buffer.from(await (await fetch(`${base}data/${f}`)).arrayBuffer());
+    sizes[f] = `${(raw.length / 1e6).toFixed(2)} MB raw, ${(gzipSync(raw).length / 1e6).toFixed(2)} MB gzipped`;
+  }
+  console.log(`info index sizes: index.json ${sizes['index.json']}; index-pdf.json ${sizes['index-pdf.json']}`);
+  const slow = await browser.newPage();
+  const cdp = await slow.context().newCDPSession(slow);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 562.5, downloadThroughput: (1.6 * 1024 * 1024 / 8) * 0.9, uploadThroughput: (750 * 1024 / 8) * 0.9 });
+  const t0 = Date.now();
+  await slow.goto(`${base}?q=holography`, { timeout: 180000 });
+  await slow.waitForFunction(() => !/Loading/.test(document.getElementById('summary').textContent), null, { timeout: 180000 });
+  const usable = (Date.now() - t0) / 1000;
+  const pdfPending = await slow.evaluate(() => !document.getElementById('pdfnote').hidden);
+  const n1 = await slow.evaluate(() => document.querySelectorAll('.job').length);
+  await slow.waitForFunction(() => document.getElementById('pdfnote').hidden, null, { timeout: 180000 });
+  const full = (Date.now() - t0) / 1000;
+  console.log(`info Fast 3G load: search usable after ${usable.toFixed(1)} s, PDF text searchable after ${full.toFixed(1)} s`);
+  check('search is usable before the PDF/OCR part arrives, with a "Searching PDF text too…" note', n1 > 0 && pdfPending, `${n1} results at ${usable.toFixed(1)} s; note ${pdfPending ? 'shown' : 'not shown'}`);
+  await slow.close();
+}
 
 let r = await run('?q=holography&cat=postdoc');
 check('holography + Postdoc returns results', r.jobs.length > 5, r.summary);

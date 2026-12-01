@@ -33,6 +33,32 @@ const porter = new Map();
 const porterOf = (w) => { if (!porter.has(w)) porter.set(w, stem(w)); return porter.get(w); };
 export const sameWord = (typed, form) => typed === form || surfaceKey(typed) === surfaceKey(form) || porterOf(typed) !== porterOf(form);
 
+/**
+ * Merge the PDF/OCR part (data/index-pdf.json) into the core index the page loaded first. Weights add and bits OR, so
+ * the result equals the full index (tested); the page then searches PDF text too.
+ */
+export function mergePdfIndex(core, pdf) {
+  const index = { ...core.index };
+  const decode = (flat) => { const out = []; let d = 0; for (let j = 0; j < flat.length; j += 3) { d += flat[j]; out.push([d, flat[j + 1], flat[j + 2]]); } return out; };
+  for (const [t, list] of Object.entries(pdf.index)) {
+    const have = index[t];
+    if (!have) { index[t] = list; continue; }
+    const byDoc = new Map(decode(have).map(([d, w, m]) => [d, [w, m]]));
+    for (const [d, w, m] of decode(list)) {
+      const e = byDoc.get(d);
+      byDoc.set(d, e ? [e[0] + w, e[1] | m] : [w, m]);
+    }
+    const flat = [];
+    let last = 0;
+    for (const d of [...byDoc.keys()].sort((a, b) => a - b)) { const [w, m] = byDoc.get(d); flat.push(d - last, w, m); last = d; }
+    index[t] = flat;
+  }
+  const docs = core.docs.map((r) => ({ ...r }));
+  for (let j = 0; j < pdf.lenAdd.length; j += 2) docs[pdf.lenAdd[j]].len += pdf.lenAdd[j + 1];
+  const { pdf: _, ...rest } = core;
+  return { ...rest, avgLen: pdf.avgLen, docs, index, forms: { ...core.forms, ...pdf.forms } };
+}
+
 export function prepare(idx) {
   const docs = idx.docs.map((d, ix) => ({
     ...d,

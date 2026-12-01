@@ -21,7 +21,8 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   name with its city: `crawler/lib/display.mjs`, after dedupe), and the link-out boards (bundled into
   `app.js` at build time). A source with `adapter: link-out` is listed, never crawled.
 - `crawler/lib/dedupe.mjs` merges cross-source duplicates that share no URL (institution + deadline
-  + description shingles). Run `node crawler/run.mjs --all --dry --verbose-dedupe` to see every merge.
+  + description shingles). A rolling call has no deadline: the other copy's deadline must fall by its "listed until"
+  date; with no such date there is no date check and the higher similarity bar applies. Run `node crawler/run.mjs --all --dry --verbose-dedupe` to see every merge.
 - `concepts/physics.yaml`: the concept/synonym file. Bhaskar curates it, so keep its comments and
   its ordering.
 - `crawler/run.mjs` is the CLI.
@@ -59,7 +60,10 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   theory/computational/experimental tag, from `config/approach.yaml`) runs only at build time.
 - Each build writes `variant-candidates.yaml` to `.out/` and to the site's `data/`, for approving
   variant pairs in batches (into `variants:`, or reject them into `notVariants:`).
-- `site/` is the frontend: vanilla JS with no framework, bundled by esbuild into `dist/`.
+- `site/` is the frontend: vanilla JS with no framework, bundled by esbuild into `dist/`. The index ships in two files:
+  `data/index.json` (everything but the PDF/OCR terms; search works once it loads) and `data/index-pdf.json` (merged in
+  the browser by `mergePdfIndex`, which reproduces the full index exactly; tested). `deferFields` in `buildIndex` picks
+  what goes in the second file.
 - `tools/eval/` and `eval/` (Phase 12): the labelled evaluation (see `eval/README.md`). The frozen corpus, vectors and
   model live in `~/.cache/academic-jobs/eval`, never in git; `eval/` holds queries, posting IDs, grades and numbers only.
   `tools/eval` has its own package.json (transformers.js), installed with `npm install --prefix tools/eval`.

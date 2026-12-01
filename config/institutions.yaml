@@ -22,6 +22,8 @@ aliases:
   California Institute of Technology: [Caltech, "Caltech, Pasadena (main)"]
   Washington University in St. Louis: [WUSTL, "Washington U., St. Louis"]
   Stanford University: [Stanford U., SLAC]
+  # Every word of "Sun Yat-sen" is under 4 letters, so the two sources' names share no distinctive word.
+  Sun Yat-sen University: [Sun Yat-Sen U., "Sun Yat-Sen U., Zhuhai", "Sun Yat-Sen U., Guangzhou", SYSU]
   # Indian research institutes (Phase 7). INSPIRE names come from its institution records, ICNs
   # stay as institutionAlt; AJO uses its own spelling. Whole strings only: never a bare
   # "Institute of Physics" or "Tata Institute of Fundamental Research", which other institutes

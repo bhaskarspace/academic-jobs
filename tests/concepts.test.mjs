@@ -238,3 +238,15 @@ test('"Missing:" words: a typed word that matches no posting is reported, and th
   assert.deepEqual(search(engine, 'anyons SYK', { today }).missing, [], 'both words match somewhere: no "Missing"');
   assert.equal(search(engine, 'qzxwvjk', { today }).mode, 'none');
 });
+
+test('the index ships in two files; merging the PDF/OCR part gives the full index exactly', async () => {
+  const { mergePdfIndex } = await import('../search/query.js');
+  const withPdf = [...postings, P({ id: 'pdfonly', title: 'Project Associate', body: 'See the advert.', pdfText: 'Work on Floquet systems and quantum Hall edge states.', ocrText: 'Scanned: quantum Hall.' })];
+  const idx = buildIndex(withPdf, { variants, concepts, approach, built: '2026-11-22T00:00:00Z' });
+  const core = JSON.parse(JSON.stringify(idx.split.core)), pdf = JSON.parse(JSON.stringify(idx.split.pdf));
+  assert.ok(!JSON.stringify(core.index).includes('floquet') && core.pdf === 'data/index-pdf.json');
+  assert.deepEqual(mergePdfIndex(core, pdf), JSON.parse(JSON.stringify(idx)));
+  const e1 = prepare(core), e2 = prepare(mergePdfIndex(core, pdf));
+  assert.equal(search(e1, 'Floquet', { today }).results.length, 0, 'before the PDF part arrives');
+  assert.deepEqual(ids(search(e2, 'Floquet', { today })), ['pdfonly'], 'after');
+});

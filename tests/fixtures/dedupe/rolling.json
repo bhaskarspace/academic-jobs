@@ -1,0 +1,25 @@
+{
+ "note": "Sun Yat-sen (Zhuo-Yu Xian) postdoc: INSPIRE with a deadline, AJO as a rolling call. INSPIRE text is CC0 and kept whole; AJO text is a 70-word excerpt.",
+ "pair": [
+  {
+   "source": "inspire",
+   "sourceId": "inspire:3204650",
+   "title": "Postdoctoral Position in Holography, Gravity, and Quantum Dynamics",
+   "institution": "Sun Yat-Sen U., Zhuhai",
+   "deadline": "2027-02-01",
+   "rolling": false,
+   "body": "One postdoctoral position is available to work with Associate Professor Zhuo-Yu Xian at the School of Physics and Astronomy, Sun Yat-sen University (SYSU), Zhuhai, China. The research program broadly focuses on connections between gravity, quantum many-body physics, and quantum information. Topics of interest include: holography, quantum gravity, and black hole physics; quantum information and strongly coupled quantum dynamics; quantum chaos, thermalization, complexity, and open quantum systems. Applicants working in any of these areas or closely related subjects are welcome. Expertise in all of these topics is not required. Research projects can be developed together with the successful candidate, with flexibility to pursue independent projects and collaborations. The School of Physics and Astronomy provides an active research environment in related areas. In gravity and holography, faculty include Prof. Jia-Rui Sun and Prof. Rongxin Miao. The School also hosts the TianQin Center and research activities in quantum information, quantum simulation, and precision measurement. Applicants should have a PhD in theoretical physics or a closely related field by the starting date. The appointment is normally for two years and will follow the postdoctoral scheme of Sun Yat-sen University. Candidates may also be considered for the SYSU “Yat-sen” Postdoctoral Fellow program. Salary and benefits follow the relevant university policies. The starting date is flexible and can be discussed with the successful candidate, with an earlier start preferred. To apply, please email the following materials to, with the subject line “Postdoctoral application – [Your Name]”: CV and publication list; a brief research statement; names and contact information of at least two referees. Reference letters may be requested at a later stage. Applications received by November 1, 2026 will receive priority consideration. Applications will continue to be accepted until the position is filled. The final appointment is subject to the university’s formal approval process. Informal inquiries are welcome. Further information: Zhuo-Yu Xian: https://spa.sysu.edu.cn/en/teacher/2815 School of Physics and Astronomy: https://spa.sysu.edu.cn/en SYSU postdoctoral recruitment: https://www.sysu.edu.cn/sysuen/index/Jobs.htm"
+  },
+  {
+   "source": "ajo",
+   "sourceId": "ajo:33056",
+   "title": "Postdoctoral Position in Holography and Quantum Dynamics",
+   "institution": "Sun Yat-sen University, School of Physics and Astronomy",
+   "deadline": null,
+   "rolling": true,
+   "reviewFrom": "2026-11-01",
+   "until": "2027-04-15",
+   "body": "One postdoctoral position is available to work with Associate Professor Zhuo-Yu Xian at the School of Physics and Astronomy, Sun Yat-sen University (SYSU), Zhuhai, China. The research program broadly focuses on connections between gravity, quantum many-body physics, and quantum information. Topics of interest include: - holography, quantum gravity, and black hole physics; - quantum information and strongly coupled quantum dynamics; - quantum chaos, thermalization, complexity, and open quantum systems. Applicants"
+  }
+ ]
+}

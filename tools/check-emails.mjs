@@ -62,7 +62,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const leaks = [];
   if (opt('fixtures')) leaks.push(...await fixtureLeaks(opt('fixtures')));
   if (opt('index')) {
-    const idx = JSON.parse(await readFile(opt('index'), 'utf8'));
+    let idx = JSON.parse(await readFile(opt('index'), 'utf8'));
+    // The PDF/OCR terms ship in a second file next to it: check them as part of the same index.
+    if (idx.pdf) {
+      const { mergePdfIndex } = await import('../search/query.js');
+      idx = mergePdfIndex(idx, JSON.parse(await readFile(path.join(path.dirname(opt('index')), path.basename(idx.pdf)), 'utf8')));
+    }
     const postings = opt('postings') ? JSON.parse(await readFile(opt('postings'), 'utf8')).postings : undefined;
     leaks.push(...indexLeaks(idx, { postings }));
   }

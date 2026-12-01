@@ -110,3 +110,16 @@ test('EURAXESS link uses the f[0]=keywords: filter its own search box produces',
   const eu = linkouts.boards.find((b) => b.name === 'EURAXESS');
   assert.equal(eu.search.replace('{q}', encodeURIComponent('quantum chaos')), 'https://euraxess.ec.europa.eu/jobs/search?f%5B0%5D=keywords%3Aquantum%20chaos');
 });
+
+test('a rolling call merges with a dated copy whose deadline falls by its "listed until" date (Sun Yat-sen, Zhuo-Yu Xian)', async () => {
+  const { pair } = JSON.parse(await readFile(new URL('./fixtures/dedupe/rolling.json', import.meta.url), 'utf8'));
+  const list = pair.map((r, i) => ({ id: `r${i}`, firstSeen: `2026-11-2${i}`, sources: [{ source: r.source, sourceId: r.sourceId }], ...r }));
+  assert.deepEqual(merged(list, findDuplicates(list, institutions)), ['ajo:33056 + inspire:3204650']);
+  // The INSPIRE deadline (1 Feb 2027) is before AJO's listed-until (15 Apr 2027). Past it, they stay apart.
+  const late = list.map((p) => (p.source === 'inspire' ? { ...p, deadline: '2027-05-01' } : p));
+  assert.equal(findDuplicates(late, institutions).length, 0);
+  // No listed-until date: no date check, but the higher similarity bar (the full INSPIRE text contains the excerpt).
+  const open = list.map((p) => (p.source === 'ajo' ? { ...p, until: null } : p));
+  assert.equal(findDuplicates(open, institutions).length, 1);
+  // Before this fix the two never met: one had a deadline and the other none.
+});
