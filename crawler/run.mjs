@@ -23,6 +23,7 @@ import { advtAlias } from './lib/advert.mjs';
 import { todayISO } from './lib/dates.mjs';
 import { makeSubjectTest } from '../search/subject.mjs';
 import { loadIndexConfig } from '../search/build-index.mjs';
+import { closeBrowser } from './lib/browser.mjs';
 import { diffLinks, updateGone, skipReason, warningsFor, suspectRun, SOFT_GONE_ADAPTERS } from './lib/health.mjs';
 import { caExpiries } from './lib/ca.mjs';
 import { withWatchdog } from './lib/watchdog.mjs';
@@ -35,6 +36,7 @@ const ADAPTERS = {
   'html-table': () => import('./adapters/html-table.mjs'),
   rss: () => import('./adapters/rss.mjs'),
   'json-api': () => import('./adapters/json-api.mjs'),
+  'js-rendered': () => import('./adapters/js-rendered.mjs'),
 };
 
 const argv = process.argv.slice(2);
@@ -252,4 +254,5 @@ function pageLabel(s) {
   try { return decodeURIComponent(new URL(s.url).pathname.split('/').filter(Boolean).at(-1) ?? s.id).replace(/[-_]+/g, ' '); } catch { return s.id; }
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+// A run with a js-rendered source launched Chromium (crawler/lib/browser.mjs); close it either way.
+main().catch((e) => { console.error(e); process.exitCode = 1; }).finally(closeBrowser);

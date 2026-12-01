@@ -26,9 +26,17 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   its ordering.
 - `crawler/run.mjs` is the CLI.
   - `crawler/adapters/` has one adapter per *kind* of source: inspire, ajo (which also serves
-    MathJobs), rss, html-list, html-table, html-page, json-api (js-rendered comes later).
+    MathJobs), rss, html-list, html-table, html-page, json-api, js-rendered.
     `json-api` reads a list that a page's own JavaScript loads from a public endpoint (GET, or a
-    read-only POST query), through the same http.mjs (UA, robots, delays; never cookies).
+    read-only POST query), through the same http.mjs (UA, robots, delays; never cookies); `single: true`
+    reads one object as a one-row list. Look for such an endpoint before using a browser.
+    `js-rendered` renders the list page in headless Chromium (`crawler/lib/browser.mjs`) and hands the HTML,
+    or with `render.capture` the page's own data response, to `parse:` (html-list/-table/-page, json-api);
+    detail pages and PDFs stay plain HTTP. Browser rules: our UA, robots.txt for the page and every request
+    it makes, only document/script/xhr/fetch (images, fonts, media, styles, analytics blocked), the host's
+    rate limit, a fresh context per page (a visitor cookie lives only for that load; nothing kept, no
+    logins). A bot challenge (`BOT_CHALLENGE`) or a site refusing our UA means link-out. CI installs only
+    Chromium's headless shell, cached per Playwright version.
     `crawler/lib/listing.mjs` is their shared loop: pagination (`pages:`, read until a page has no
     open advert), `match`/`exclude`/`skipOld` filters, detail pages, and the carry-forward rule
     for postings on unread pages.

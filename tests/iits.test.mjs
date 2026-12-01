@@ -13,12 +13,13 @@ import * as htmlTable from '../crawler/adapters/html-table.mjs';
 import * as htmlPage from '../crawler/adapters/html-page.mjs';
 import * as rss from '../crawler/adapters/rss.mjs';
 import * as jsonApi from '../crawler/adapters/json-api.mjs';
+import * as jsRendered from '../crawler/adapters/js-rendered.mjs';
 
 const cfg = await loadConfig();
 const cat = makeCategorizer(cfg.categories);
 const fieldsOf = makeFieldTagger(cfg.fields);
 const simple = (r) => r.map((c) => `${c.category}:${c.confidence}`);
-const ADAPTER = { 'html-list': htmlList, 'html-table': htmlTable, 'html-page': htmlPage, rss, 'json-api': jsonApi };
+const ADAPTER = { 'html-list': htmlList, 'html-table': htmlTable, 'html-page': htmlPage, rss, 'json-api': jsonApi, 'js-rendered': jsRendered };
 const src = (id) => cfg.sources.find((s) => s.id === id);
 const fx = (p) => readFile(new URL(`./fixtures/${p}`, import.meta.url), 'utf8');
 const today = '2026-11-30';
@@ -35,7 +36,9 @@ async function crawlFx(id, pages, { source: override = {} } = {}) {
   };
   const h = { get, json: async (u, opts) => { const r = await get(u, opts); return { ...r, data: JSON.parse(r.body) }; } };
   const m = new Map();
-  const items = await ADAPTER[s.adapter].crawl(s, { http: h, log: () => {}, cache: { get: async (k) => m.get(k) ?? null, set: async (k, v) => { m.set(k, v); } }, today });
+  // js-rendered: the saved render (HTML, or the captured data response) stands in for the browser.
+  const render = async (u) => { calls.push(`RENDER ${u}`); if (!(u in map)) throw Object.assign(new Error(`unexpected render ${u}`), { code: 'HTTP_404' }); return { url: u, status: 200, body: await fx(map[u]) }; };
+  const items = await ADAPTER[s.adapter].crawl(s, { http: h, log: () => {}, cache: { get: async (k) => m.get(k) ?? null, set: async (k, v) => { m.set(k, v); } }, today, render });
   const posts = items.map((it) => normalize(it, { categorize: cat, fieldsOf, sourceName: s.name, today }));
   return { items, posts, calls, find: (re) => posts.find((p) => re.test(p.title)) };
 }
@@ -506,7 +509,7 @@ test('IIT Goa: faculty drives with "Portal is closed", project and PDF tables, P
   const srd = f.find(/Special Recruitment Drive/);
   assert.ok(srd.restricted);
   assert.ok(srd.closed, '"Portal is closed"');
-  assert.equal(srd.deadline, '2026-03-31', '"Last Date:" in the Important Date cell, not the advert date');
+  assert.equal(srd.deadline, '2026-04-15', '"Last Date: 31 March 2026 … extended till 05:00 PM, 15.04.2026": the extension, not the advert date');
   const p = await crawlFx('iit-goa-projects', { '': 'iit-goa/projects.html' });
   const [jrf] = p.posts;
   assert.equal(jrf.title, 'Junior Research Fellow', 'link text cut from the title');
@@ -543,7 +546,10 @@ test('every IIT has a source: included pages, or a link-out', () => {
     for (const s of mine) assert.ok(s.adapter === 'link-out' || s.url, s.id);
   }
   assert.equal(new Set(cfg.sources.filter((s) => /Indian Institute of Technology/.test(s.institution)).map((s) => s.institution)).size, 23);
-  for (const id of ['iit-patna', 'iit-gandhinagar', 'iit-tirupati', 'iit-jammu']) assert.equal(src(id).adapter, 'link-out', id);
+  for (const id of ['iit-patna', 'iit-gandhinagar', 'iit-b-ircc']) assert.equal(src(id).adapter, 'link-out', id);
+  // Phase 9: rendered headless (the four that were link-outs inside included IITs, and Tirupati and Jammu).
+  for (const id of ['iit-kgp-faculty', 'iit-kgp-ipdf', 'iit-j-projects', 'iit-tirupati-faculty', 'iit-tirupati-projects', 'iit-tirupati-phd', 'iit-jammu-faculty', 'iit-jammu-projects', 'iit-jammu-phd']) assert.equal(src(id).adapter, 'js-rendered', id);
+  assert.equal(src('iit-m-phd').adapter, 'json-api', 'IIT Madras PhD: a public endpoint, no browser');
 });
 
 test('dates: a day run into its month, applications windows, closing portals', async () => {
@@ -552,6 +558,11 @@ test('dates: a day run into its month, applications windows, closing portals', a
   assert.equal(extractDeadlineInfo('Ph.D. applications window 13/10/2026 16/11/2026 Exams 18/11/2026').date, '2026-11-16');
   assert.equal(extractDeadlineInfo('Closing of Ph.D. application portal 13 Nov 2026').date, '2026-11-13');
   assert.ok(closedCue('Link to Apply: Portal is closed'));
+  // An extension written next to the deadline wins (IIT Tirupati, IIT Goa); a later unrelated date does not.
+  assert.equal(extractDeadlineInfo('Closing Date of Online Application - 09.05.2026 (Up to 5:00 PM) - Extended to 29.05.2026 (Up to 5:00 PM)').date, '2026-05-29');
+  assert.equal(extractDeadlineInfo('Last date: 10 June 2026, extended to 20 June 2026 and further extended to 30 June 2026.').date, '2026-06-30');
+  assert.equal(extractDeadlineInfo('Last date 10.06.2026. Interview on 20.06.2026.').date, '2026-06-10');
+  assert.equal(extractDeadlineInfo('Last date 10.06.2026 (extended from 01.06.2026)').date, '2026-06-10');
 });
 
 test('AJO: job-page reads stop at the time budget (crawl-delay 5 s would otherwise trip the watchdog)', async () => {
@@ -565,4 +576,72 @@ test('AJO backlog order: physics first; soonest upcoming deadline, then past dea
   const read = async (perRun) => (await crawlAjo({ perRun, edit, tagger: fieldsOf })).calls.filter((u) => /\/ajo\/jobs\//.test(u)).map((u) => u.split('/').pop());
   assert.deepEqual(await read(3), ['32304', '32236', '32461'], 'physics upcoming (20 Dec), physics past (1 Oct), then economics');
   assert.deepEqual(await read(1), ['32304']);
+});
+
+// ---- Phase 9: rendered headless (saved renders stand in for the browser) ------------------------
+
+test('IIT Tirupati (rendered): project table, faculty advert with an extended closing date, MS/PhD admissions', async () => {
+  const p = await crawlFx('iit-tirupati-projects', { '': 'iit-tirupati/projects.html' });
+  assert.equal(p.calls[0], `RENDER ${src('iit-tirupati-projects').url}`, 'the list page is rendered, not fetched');
+  const pdf = p.find(/^Post Doctoral Fellow/);
+  assert.equal(pdf.deadline, '2026-12-04');
+  assert.equal(pdf.posted, '2026-11-18');
+  assert.equal(cats(pdf), 'postdoc:medium');
+  assert.ok(pdf.pdfUrls.some((u) => /files\.iittp\.ac\.in\/2026\/recruitment\/project\/.+\.pdf$/.test(u)));
+  const [fac] = (await crawlFx('iit-tirupati-faculty', { '': 'iit-tirupati/faculty.html' })).posts;
+  assert.equal(fac.deadline, '2026-05-29', '"Closing Date … 09.05.2026 … Extended to 29.05.2026"');
+  assert.equal(cats(fac), 'faculty:high');
+  const [phd] = (await crawlFx('iit-tirupati-phd', { '': 'iit-tirupati/phd.html' })).posts;
+  assert.equal(cats(phd), 'phd:high');
+  assert.ok(phd.fields.includes('physics'));
+});
+
+test('IIT Jammu (rendered): one posting per advert block, title without the "Applications are invited" lead-in', async () => {
+  const p = await crawlFx('iit-jammu-projects', { '': 'iit-jammu/projects.html' });
+  assert.equal(p.posts.length, 7);
+  const jrf = p.find(/^Junior Research Fellow \(JRF\) to work on the research project/);
+  assert.equal(p.find(/^Administrative Assistant/).deadline, '2026-12-03', 'the date is in each card\'s note block');
+  assert.equal(jrf.deadline, '2026-12-09', '"Last date of online application submission : 09 December 2026"');
+  assert.ok(jrf.pdfUrls.some((u) => u.startsWith('https://www.iitjammu.ac.in/Advertisements/Contract/2026/')));
+  assert.equal(cats(p.find(/^Research Associate \(RA\)/)), 'postdoc:medium');
+  assert.ok(p.find(/^Project Associate-I/));
+  assert.ok(!p.posts.some((x) => /^(online )?applications are invited/i.test(x.title)), p.posts.map((x) => x.title).join(' | '));
+  const f = await crawlFx('iit-jammu-faculty', { '': 'iit-jammu/faculty.html' });
+  const adv = f.posts.find((x) => /IITJMU\/Faculty\/01\/2026/.test(x.facts?.advt?.value ?? x.ref ?? x.sources?.[0]?.ref ?? '') || /Professor, Associate Professor, Assistant Professor/.test(x.title));
+  assert.ok(adv, f.posts.map((x) => x.title).join(' | '));
+  assert.equal(cats(adv), 'faculty:high');
+  const [phd] = (await crawlFx('iit-jammu-phd', { '': 'iit-jammu/phd.html' })).posts;
+  assert.equal(cats(phd), 'phd:high');
+});
+
+test('IIT Kharagpur (rendered, visitor-cookie data call): faculty rows per post level; IPDF from its own page', async () => {
+  const f = await crawlFx('iit-kgp-faculty', { '': 'iit-kgp/faculty.json' });
+  assert.equal(f.items.length, 6, 'the 2023 advert is long past (maxExpiredDays)');
+  assert.equal(new Set(f.items.map((it) => it.sourceId)).size, 6, 'advert number + post code keys each row');
+  const prof = f.find(/^Professor: Rolling Advertisement for various Faculty Positions$/);
+  assert.equal(prof.deadline, '2026-12-31');
+  assert.equal(prof.posted, '2026-01-01');
+  assert.equal(cats(prof), 'faculty:medium');
+  assert.ok(prof.pdfUrls[0].startsWith('https://erp.iitkgp.ac.in/Jobs/auth/showpdf.htm?advt_no=R/01/2026'));
+  const i = await crawlFx('iit-kgp-ipdf', { '': 'iit-kgp/ipdf.json' });
+  assert.equal(i.posts.length, 1, 'the 2025 IPDF advert is long past');
+  assert.equal(cats(i.posts[0]), 'postdoc:high,fellowship:high');
+  assert.equal(i.posts[0].deadline, '2026-12-31');
+});
+
+test('IIT Jodhpur project staff (rendered): an empty list is the page\'s own state', async () => {
+  const j = await crawlFx('iit-j-projects', { '': 'iit-j/projects-empty.json' });
+  assert.equal(j.items.length, 0);
+  assert.equal(j.items.listFound, true);
+  assert.equal(src('iit-j-projects').emptyOk, true);
+});
+
+test('IIT Madras PhD: the active admission cycle from the portal\'s public endpoint (json-api, single object)', async () => {
+  const [c] = (await crawlFx('iit-m-phd', { '': 'iit-m/site-assets.json' })).posts;
+  assert.equal(c.title, 'IIT Madras Ph.D. and M.S. (Research) admissions: January 2027 Admissions');
+  assert.equal(c.posted, '2026-04-10', 'open_date 2026-04-09T18:30Z is 10 April in IST');
+  assert.equal(c.deadline, '2026-10-30');
+  assert.equal(cats(c), 'phd:high');
+  assert.ok(c.pdfUrls.some((u) => /Admission%20Brochure%20JAN%202027/.test(u)));
+  await assert.rejects(crawlFx('iit-m-phd', { '': 'iit-m/site-assets.json' }, { source: { rows: 'result.quickLinks' } }), /no object at rows/);
 });

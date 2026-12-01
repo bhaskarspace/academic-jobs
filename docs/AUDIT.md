@@ -79,8 +79,8 @@ one of four groups, and none of them is specific to the runners' location:
    answered on other runs. Retries and the per-source cache handle this.
 
 **Consequence for the plan:** the Mac fallback (Phase 10) is not needed for any host so far. It
-stays in the plan until Phases 6 to 8 have run against the full source list for a while. If no
-source needs it by then, it is dropped and later phases are renumbered.
+stayed in the plan until Phases 6 to 8 had run against the full source list. None needed it, and it was
+dropped on 2026-12-01 (Phase 10 is now the NITs). The `mac/` agent only dispatches the workflow.
 
 URLs that failed somewhere (all others answered 200 in all three runs):
 
@@ -106,7 +106,7 @@ URLs that failed somewhere (all others answered 200 in all three runs):
 NCBS (www.ncbs.res.in) has never answered a GitHub runner: connection timeouts on every probe,
 including on robots.txt after three tries in Phase 3. It answers from a residential connection.
 It is a link-out in `config/sources.yaml` (`adapter: link-out`) rather than a reason to build the
-Mac fallback (Phase 10).
+Mac fallback (dropped 2026-12-01).
 
 ### Link-out search URLs (Phase 4, 2026-11-22)
 `config/linkouts.yaml` lists each board's search URL with `{q}`. Checked with the project UA:
@@ -171,7 +171,7 @@ verdict for the paths used.
 | IUCAA | /en/opportunities (`iucaa`) | "Current Openings" table (deadline column) and a "throughout the year" table (rolling: `rollingTables`) | Joomla system folders | include. The rolling table's prose still names 2024/25 rounds; those dates are ignored. "Apply Online" form links on web.iucaa.in:8080 are not taken as PDFs (`pdfLinks`) |
 | TIFR Hyderabad | /careers/post-doctoral-and-visiting-positions/, /careers/jrf-srf-positions/ (`tifrh-postdoc`, `tifrh-jrf`) | small tables, header row in `<td>`s | only /wp-admin/ | include (not RSS, as the 22 Nov audit said) |
 | NCRA | /jobs/academic/pdf (`ncra-postdoc`) | list + detail pages | `Disallow:` (empty) | include. An annual call (deadline 31 October) |
-| *Runner-blocked hosts and the Mac* | — | — | — | Decided 2026-11-24: IMSc and ISI Kolkata stay link-outs, and the Mac runner (`runner: mac`) is **not** used to reach them. Crawling a bot-protected site (IMSc's Cloudflare) from a home connection gets past the protection just as a spoofed client would, which the rules exclude. The Mac runner is only for a host that blocks no one and simply can't be reached from GitHub's network; ISI Kolkata isn't treated as one either. Phase 10 (Mac fallback) stays likely to be dropped |
+| *Runner-blocked hosts and the Mac* | — | — | — | Decided 2026-11-24: IMSc and ISI Kolkata stay link-outs, and the Mac runner (`runner: mac`) is **not** used to reach them. Crawling a bot-protected site (IMSc's Cloudflare) from a home connection gets past the protection just as a spoofed client would, which the rules exclude. The Mac runner is only for a host that blocks no one and simply can't be reached from GitHub's network; ISI Kolkata isn't treated as one either. The Mac fallback phase was dropped on 2026-12-01 |
 | CMI | /positions/ | — | was 404 on 22 Nov | **link-out**: connection refused on 443 and 80 from the Mac and a runner on 24 Nov. Re-probe later |
 | ISI Kolkata | /public/jobs (`isi-kolkata`) | table: issue date, submission deadline, walk-in date; detail page per advert | 404 | **link-out** (`isi-kolkata-linkout`), like NCBS: connection timeouts from runners on 22 Nov and twice on 24 Nov (probe and branch crawl; robots.txt unreachable, so nothing is fetched). Answers from the Mac. The crawl config is kept with `enabled: false` |
 | ISI Bangalore | homepage left bar (`isi-bangalore`) | "Job Notifications" PDFs | 404 | include (it has no jobs page) |
@@ -193,7 +193,7 @@ verdict for the paths used.
 |---|---|---|---|---|
 | Kharagpur | SRIC project positions (`iit-kgp-sric`), rolling PhD admission (`iit-kgp-phd`) | SRIC: JSON (`erp…/SricWeb/viewTemporaryJobDetails.htm`, 35 rows; one ref no. covers several posts, so rows key on ref + designation code). PhD: page | www `Allow: /`; erp 404 | include. Faculty and IPDF lists (`erp…/Jobs/auth/facapps.htm`) return an empty list without a session cookie: **link-out** (`iit-kgp-faculty`) |
 | Bombay | /career/apply tab 0 (`iit-b-faculty`, rolling L-10/25-26 and foreign-faculty adverts, detail pages), IPDF (`iit-b-ipdf`), Research Scientist (`iit-b-research-scientist`), PhD (`iit-b-phd`) | Drupal pages | Drupal defaults | include. IRCC current openings (`ep.iitb.ac.in` SAP portal) answer "browser not supported": **link-out** (`iit-b-ircc`) |
-| Madras | IC&SR (`iit-m-icsr`), faculty (`iit-m-faculty`) | IC&SR: read-only POST query `careers_api/getPublicAnnounceList` `{page, limit}` that its Angular page sends. Faculty: facapp page ("Online application is closed": closed cue) | www `Crawl-delay: 10`, `/node/` disallowed (not used) | include. PhD portal (research.iitm.ac.in) is a JS app: **link-out** (`iit-m-phd`, Phase 9) |
+| Madras | IC&SR (`iit-m-icsr`), faculty (`iit-m-faculty`) | IC&SR: read-only POST query `careers_api/getPublicAnnounceList` `{page, limit}` that its Angular page sends. Faculty: facapp page ("Online application is closed": closed cue) | www `Crawl-delay: 10`, `/node/` disallowed (not used) | include. PhD portal (research.iitm.ac.in) is a JS app whose home page loads the active cycle from public GET `api/site-assets` (robots.txt answers with the SPA shell): json-api `single`, no browser (`iit-m-phd`, Phase 9) |
 | Kanpur | faculty current openings (`iit-k-faculty`, detail pages on /dofa/), IPDF (`iit-k-ipdf`), DoRD (`iit-k-dord`), PhD (`iit-k-phd`) | list, pages, 722-row table | `/main/*` disallowed (not used) | include; DoRD cut at 60 days past deadline |
 | Delhi | jobs page sections (`iit-d-faculty`, PDFs after each paragraph), IRD (`iit-d-ird`), PhD (`iit-d-phd`) | IRD: JSON `ird.iitd.ac.in/api/project-positions` (630 rows; the post is named only in the PDF, at `/api/{FilePath}`) | `/includes/`, `/for-faculty-*` only | include |
 | Guwahati | faculty (`iit-g-faculty`), R&D (`iit-g-rnd`), PhD (`iit-g-phd`) | R&D: `iitg_reqr?ct=…` table (the `ct` token from the hub's link; unchanged across two fetches hours apart) | 404 | include |
@@ -208,11 +208,11 @@ verdict for the paths used.
 | Gandhinagar | — | — | Cloudflare challenge (403) | **link-out** |
 | Ropar | advertisements (`iit-ropar-ads`), PhD admissions (`iit-ropar-phd`) | JSON `www.iitrpr.ac.in/api/v2/public/advertisements?status=1` and `/api/admissions/active?status=1`; files at `/api/v2/files/download/{id}` and `/api/{download_url}` | robots.txt answers with the SPA shell (no rules) | include (moved out of Phase 9) |
 | Palakkad | research staff (`iit-pkd-research`, h2 blocks), faculty openings (`iit-pkd-faculty`), PhD (`iit-pkd-phd`) | 257 notifications on one page (cut at 60 days past deadline); detail pages on icsr. (crawl-delay 10) not fetched | Drupal defaults | include. /contract-positions holds administrative posts only, and /postdocs lists current postdocs: not sources |
-| Tirupati | — | lists compiled into `main.<hash>.js` | allowed | **link-out** (Phase 9) |
+| Tirupati | projects (`iit-tirupati-projects`), faculty (`iit-tirupati-faculty`), MS/PhD (`iit-tirupati-phd`) | React app, lists compiled into `main.<hash>.js` (no data endpoint): **rendered headless** (Phase 9). `/careers` is a 404 route, `/recruitment` is non-teaching, `/recruitment-advertisements` needs a login (not used) | allowed | include (Phase 9) |
 | ISM Dhanbad | faculty (`iit-ism-faculty`), project openings (`iit-ism-projects`), PhD (`iit-ism-phd`, throughout the year) | tables, page | 404 | include |
 | Bhilai | R&D staff (`iit-bhilai-rnd`), faculty (`iit-bhilai-faculty`), PhD (`iit-bhilai-phd`) | table; advert links (`index.php?pid=adv_…`) serve the PDF itself (a few are .docx: sniffed, linked, not read) | 404. **GlobalSign GCC R46 OV TLS CA 2025** shipped in `config/ca/` | include (was link-out) |
 | Goa | faculty (`iit-goa-faculty`), project (`iit-goa-projects`), PDF (`iit-goa-pdf`), PhD (`iit-goa-phd`) | tables ("Portal is closed": closed cue) | `/wp-admin/` | include. The RSS feed is empty, so it is not used |
-| Jammu | — | built in the browser from an API on a private 10.x address | robots.txt answers with HTML | **link-out** (Phase 9) |
+| Jammu | faculty (`iit-jammu-faculty`), contract/project (`iit-jammu-projects`), PhD (`iit-jammu-phd`) | Angular app with its pages compiled into the bundle; the API URLs in it (`archive.iitjammu.ac.in`, robots unreachable) are never called: **rendered headless** (Phase 9). One `.faculty-recruitment-card` per advert, last date in its note block. `/staff-recruitment` is non-teaching | robots.txt answers with HTML (no rules) | include (Phase 9) |
 | Dharwad | faculty (`iit-dh-faculty`, window closed 31 Jul 2026), project staff (`iit-dh-projects`), RA open call (`iit-dh-ra`), PhD (`iit-dh-phd`) | pages; project rows give "Start/End Dates: ( a - b )" | Drupal defaults | include |
 
 ### Schedule (2026-11-24)
@@ -233,3 +233,21 @@ verdict for the paths used.
 - **Safety net.** A launchd agent on the Mac (`mac/`, installed 2026-11-30) runs at 06:30 and 18:30 IST (and
   after a wake if a time was missed). It dispatches `crawl.yml` on main only when the newest successful run on
   main started over 14 h ago and no run is queued or in progress. It crawls nothing; the cron lines are unchanged.
+
+## Phase 9: JS-rendered pages (2026-12-01)
+
+Checked from the Mac with the project UA, robots.txt first, ≥2 s per host. JSON endpoints were looked for first.
+The browser (headless Chromium) sends our UA, checks robots.txt for every request, loads only the document,
+scripts and data requests, and keeps nothing between pages.
+
+| Page | Source id | Access | robots.txt | Verdict |
+|---|---|---|---|---|
+| IITB IRCC current openings (`ep.iitb.ac.in/jobsearch`, SAP) | `iit-b-ircc` | HTTP 500 "This browser is not supported" to our UA, over plain HTTP and in headless Chromium alike | 404 | **link-out**: it serves only clients claiming a browser's User-Agent. `rnd.iitb.ac.in/jobs` lists result notices only |
+| IITM PhD/MS admissions | `iit-m-phd` | public GET `research.iitm.ac.in/api/site-assets` (active cycle, announcements, brochure) | SPA shell (no rules) | include, json-api `single`, no browser |
+| IIT Kharagpur faculty (`erp…/Jobs/auth/facapps.htm`) | `iit-kgp-faculty` | the page's `facAppAdvtJson.htm` answers only within the `JSESSIONID` every visitor gets (no login); captured from the render. One row per post level. PDFs (`showpdf.htm`) answer without a cookie | 404 | include (js-rendered, capture). `facAppAddendumJson.htm` (addenda/corrigenda) is for Phase 10 |
+| IIT Kharagpur IPDF (`pdfapps.htm`) | `iit-kgp-ipdf` | same endpoint from this page's session | 404 | include (js-rendered, capture) |
+| IIT Jodhpur project staff (`erponline…/RnDOutside/projectTemporaryAppointment.htm`) | `iit-j-projects` | `getProjTempAppointData.htm` within the visitor `JSESSIONID`; `[]` on 1 Dec 2026, so `emptyOk`. The page carries a nonsense link (`/oliciousinent-macduffe-…`), a crawler trap: never followed (nothing follows page links) | none | include (js-rendered, capture) |
+| IIT Tirupati, IIT Jammu | see the IIT table | bundle-compiled pages | allowed / no rules | include (js-rendered, HTML) |
+
+No page showed a bot challenge. Render time is 4–8 s a page; Jammu's contract page with 8 new PDFs took about 2 min
+on the first run (PDFs are fetched once).

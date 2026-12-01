@@ -1,0 +1,38 @@
+[
+ {
+  "rownum": "1",
+  "sl": "1",
+  "status_flag": "Y",
+  "advt_code": "SD16",
+  "current_yr": "2025",
+  "administrative_dept": "P",
+  "advt_no": "R/16/2025",
+  "from_date": "01-12-2025",
+  "to_date": "31-12-2026",
+  "advt_path": "/DATA/RECRUITMENT/ADVERTISEMENT/SD16202516/SD16202516.pdf",
+  "remark": "Rolling Advertisement for Post-Doctoral Fellowship",
+  "position_for": "PDF",
+  "within_date_flag": "Y",
+  "code": "PDF",
+  "post_long": "Post Doctoral Fellow (PDF)",
+  "adv_des": "[R/16/2025] Rolling Advertisement for Post-Doctoral Fellowship"
+ },
+ {
+  "rownum": "2",
+  "sl": "1",
+  "status_flag": "Y",
+  "advt_code": "RD06",
+  "current_yr": "2025",
+  "administrative_dept": "P",
+  "advt_no": "R/05/2025",
+  "from_date": "12-06-2025",
+  "to_date": "31-07-2025",
+  "advt_path": "/DATA/RECRUITMENT/ADVERTISEMENT/RD0620256/RD0620256.pdf",
+  "remark": "Advertisement for PDF",
+  "position_for": "PDF",
+  "within_date_flag": "N",
+  "code": "PDF",
+  "post_long": "Post Doctoral Fellow (PDF)",
+  "adv_des": "[R/05/2025] Advertisement for PDF"
+ }
+]

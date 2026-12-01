@@ -666,12 +666,44 @@ sources:
 
   - id: iit-kgp-faculty
     name: IIT Kharagpur
-    page: Faculty and IPDF
-    adapter: link-out
-    url: https://www.iitkgp.ac.in/navpage/jobs
+    page: Faculty positions
+    adapter: js-rendered
+    parse: json-api
     institution: Indian Institute of Technology Kharagpur
     country: IN
-    note: The faculty and Institute Post-Doctoral lists (erp.iitkgp.ac.in/Jobs/auth/facapps.htm, pdfapps.htm) load from an endpoint that returns an empty list without a session cookie; the crawler never sends cookies.
+    # Its table fills from facAppAdvtJson.htm, which answers only within the session cookie the page sets
+    # for every visitor (no login). The browser holds that cookie for this one page load; the crawler's
+    # plain HTTP never sends cookies. PDFs (showpdf.htm) answer without one.
+    url: https://erp.iitkgp.ac.in/Jobs/auth/facapps.htm
+    render: { capture: 'facAppAdvtJson\.htm' }
+    map:
+      title: '{post_long}: {remark}'
+      key: '{advt_no} {code}'           # one row per post level of an advert
+      ref: advt_no
+      posted: from_date
+      deadline: to_date
+      pdf: 'https://erp.iitkgp.ac.in/Jobs/auth/showpdf.htm?advt_no={advt_no}&reqType=open&file_type=Advertisement'
+    maxExpiredDays: 60
+
+  - id: iit-kgp-ipdf
+    name: IIT Kharagpur
+    page: Institute Post-Doctoral Fellowship
+    adapter: js-rendered
+    parse: json-api
+    institution: Indian Institute of Technology Kharagpur
+    country: IN
+    # Same endpoint as iit-kgp-faculty; from this page's session it lists the IPDF adverts.
+    url: https://erp.iitkgp.ac.in/Jobs/auth/pdfapps.htm
+    render: { capture: 'facAppAdvtJson\.htm' }
+    map:
+      title: '{post_long}: {remark}'
+      key: '{advt_no} {code}'
+      ref: advt_no
+      posted: from_date
+      deadline: to_date
+      pdf: 'https://erp.iitkgp.ac.in/Jobs/auth/showpdf.htm?advt_no={advt_no}&reqType=open&file_type=Advertisement'
+    categories: [postdoc, fellowship]
+    maxExpiredDays: 60
 
   - id: iit-b-faculty
     name: IIT Bombay
@@ -733,7 +765,7 @@ sources:
     url: https://rnd.iitb.ac.in/jobs
     institution: Indian Institute of Technology Bombay
     country: IN
-    note: IRCC's current openings are on ep.iitb.ac.in/jobsearch, a SAP portal that answers the crawler with HTTP 500 "This browser is not supported"; it only serves browsers. rnd.iitb.ac.in/jobs itself lists result notices.
+    note: IRCC's current openings are on ep.iitb.ac.in/jobsearch, a SAP portal that answers HTTP 500 "This browser is not supported" to the crawler, and (rechecked 1 Dec 2026, Phase 9) to a headless browser with our User-Agent too. It serves only clients that present a browser's User-Agent, so it stays a link-out. rnd.iitb.ac.in/jobs itself lists result notices.
 
   - id: iit-m-icsr
     name: IIT Madras
@@ -770,12 +802,26 @@ sources:
 
   - id: iit-m-phd
     name: IIT Madras
-    page: PhD admissions
-    adapter: link-out
-    url: https://research.iitm.ac.in/
+    page: PhD and MS (Research) admissions
+    adapter: json-api
     institution: Indian Institute of Technology Madras
     country: IN
-    note: The research admissions portal is a JavaScript app with no public data endpoint; Phase 9 (JS-rendered sites).
+    # The portal is a JavaScript app; its home page loads the active admission cycle from this public
+    # endpoint (GET, no login). One posting per cycle.
+    url: https://research.iitm.ac.in/api/site-assets
+    rows: result
+    single: true
+    map:
+      title: 'IIT Madras Ph.D. and M.S. (Research) admissions: {activeCycle.cycle_name}'
+      key: activeCycle.cycle
+      url: 'https://research.iitm.ac.in/#{activeCycle.cycle}'
+      posted: activeCycle.open_date
+      deadline: activeCycle.close_date
+      body: "{announcements[].text}\n{admissionSchedule[].description}: {admissionSchedule[].date}"
+      pdf: externalLinks.admissionBrochure.url
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
 
   - id: iit-k-faculty
     name: IIT Kanpur
@@ -1136,11 +1182,26 @@ sources:
   - id: iit-j-projects
     name: IIT Jodhpur
     page: Project staff
-    adapter: link-out
-    url: https://iitj.ac.in/office-of-research-development/en/project-staff-appointment
+    adapter: js-rendered
+    parse: json-api
     institution: Indian Institute of Technology Jodhpur
     country: IN
-    note: The project-staff list (erponline.iitj.ac.in/RnDOutside/projectTemporaryAppointment.htm) returns an empty list without a session cookie; the crawler never sends cookies.
+    # The table fills from getProjTempAppointData.htm within the session cookie the page sets for every
+    # visitor. Empty on 1 Dec 2026 (no open project posts), so emptyOk. Fields from the page's own
+    # formatters. The page also carries a nonsense link (a crawler trap); nothing follows page links.
+    url: https://erponline.iitj.ac.in/RnDOutside/projectTemporaryAppointment.htm
+    render: { capture: 'getProjTempAppointData\.htm' }
+    map:
+      title: position
+      key: '{ref_no} {position}'
+      ref: ref_no
+      pi: pi
+      subject: dept_name
+      posted: ref_date
+      deadline: application_deadline
+      body: "Project: {project_brief}\nJob: {job_desc}"
+    emptyOk: true
+    maxExpiredDays: 60
 
   - id: iit-patna
     name: IIT Patna
@@ -1336,23 +1397,104 @@ sources:
     categories: [phd]
     fields: [physics, math, chem]
 
-  - id: iit-tirupati
+  - id: iit-tirupati-faculty
     name: IIT Tirupati
-    page: Careers
-    adapter: link-out
-    url: https://www.iittp.ac.in/careers
+    page: Faculty recruitment
+    adapter: js-rendered
+    parse: html-page
     institution: Indian Institute of Technology Tirupati
     country: IN
-    note: The careers, faculty and project lists are compiled into the site's JavaScript bundle (Phase 9, JS-rendered sites).
+    # A React app whose pages are compiled into its bundle (no data endpoint): rendered headless.
+    url: https://www.iittp.ac.in/facultyrecruitment
+    render: { waitFor: '.faq-wrap' }
+    title: IIT Tirupati faculty recruitment
+    text: '.faq-wrap'
+    rolling: false
+    categories: [faculty]
 
-  - id: iit-jammu
+  - id: iit-tirupati-projects
+    name: IIT Tirupati
+    page: Project positions
+    adapter: js-rendered
+    parse: html-table
+    institution: Indian Institute of Technology Tirupati
+    country: IN
+    url: https://www.iittp.ac.in/Project_Positions
+    render: { waitFor: 'table tbody tr' }
+    columns: { date: posted, 'name of the post': title, advertisement: [body, pdf], 'last date': deadline }
+    maxExpiredDays: 60
+
+  - id: iit-tirupati-phd
+    name: IIT Tirupati
+    page: MS (Research) and PhD admissions
+    adapter: js-rendered
+    parse: html-page
+    institution: Indian Institute of Technology Tirupati
+    country: IN
+    url: https://www.iittp.ac.in/msphd-admissions
+    render: { waitFor: '.c-left' }
+    title: IIT Tirupati M.S. (Research) and Ph.D. admissions
+    text: '.c-left'
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
+
+  - id: iit-jammu-faculty
     name: IIT Jammu
-    page: Recruitments
-    adapter: link-out
-    url: https://www.iitjammu.ac.in/recruitments
+    page: Faculty search cum selection
+    adapter: js-rendered
+    parse: html-list
     institution: Indian Institute of Technology Jammu
     country: IN
-    note: The recruitments list is built in the browser from an API on a private address (Phase 9, JS-rendered sites).
+    # An Angular app with its pages compiled into the bundle (the API URLs in it are not called):
+    # rendered headless. One block per advert.
+    url: https://www.iitjammu.ac.in/faculty-search-cum-selection
+    render: { waitFor: '.faculty-recruitment-content' }
+    list:
+      item: '.faculty-recruitment-card'
+      ref: h3
+      title: '.faculty-recruitment-content > p'     # the first card also holds the page's intro paragraph
+      body: '.faculty-recruitment-content > p'
+      pdf: 'a[href$=".pdf"]'
+      labels: { sel: '.faculty-recruitment-note', map: { 'last date of online application submission': deadline, 'last date': deadline } }
+    titleStrip: '^IIT Jammu invites applications from .*? for the following '
+    categories: [faculty]
+
+  - id: iit-jammu-projects
+    name: IIT Jammu
+    page: Contract and project staff
+    adapter: js-rendered
+    parse: html-list
+    institution: Indian Institute of Technology Jammu
+    country: IN
+    url: https://www.iitjammu.ac.in/contract-project
+    render: { waitFor: '.faculty-recruitment-content' }
+    list:
+      item: '.faculty-recruitment-card'
+      ref: h3
+      title: '.faculty-recruitment-content > p'     # the first card also holds the page's intro paragraph
+      body: '.faculty-recruitment-content > p'
+      pdf: 'a[href$=".pdf"]'
+      labels: { sel: '.faculty-recruitment-note', map: { 'last date of online application submission': deadline, 'last date': deadline } }
+    titleStrip: '^(?:online )?applications are invited\b.*?\b(?:positions?|posts?) of '
+    maxExpiredDays: 60
+
+  - id: iit-jammu-phd
+    name: IIT Jammu
+    page: PhD programme
+    adapter: js-rendered
+    parse: html-page
+    institution: Indian Institute of Technology Jammu
+    country: IN
+    url: https://www.iitjammu.ac.in/phd
+    render: { waitFor: 'app-phdprogram' }
+    title: IIT Jammu Ph.D. admissions
+    text: 'app-phdprogram'
+    rolling: false
+    admissions: true
+    categories: [phd]
+    fields: [physics, math, chem]
 
   - id: iit-ism-faculty
     name: IIT (ISM) Dhanbad
