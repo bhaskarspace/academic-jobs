@@ -225,6 +225,16 @@ concepts:
     terms: [DMRG, tensor network, tensor networks, quantum Monte Carlo, exact diagonalization, Hubbard model,
       spin chain, spin chains, ultracold atoms, many-body localization, MBL, correlated electrons]
 
+  # Added in Phase 12: "localization" alone also means robot, sensor, source or software localization. As a query word
+  # it ranks hits in these fields first; the same word in a robotics or signal-processing post comes after.
+  localization:
+    label: localization (Anderson, many-body)
+    query: [localization, localisation]
+    fields: [cond-mat, quant-ph, math-ph, hep-th, physics]
+    terms: [Anderson localization, Anderson localisation, many-body localization, many-body localisation, MBL,
+      localized states, localised states, localization length, mobility edge, weak localization, Aubry-Andre,
+      Anderson transition, dynamical localization]
+
   cold-atoms:
     label: ultracold atoms
     query: [cold atoms, ultracold atoms, ultracold, AMO, atomic physics]

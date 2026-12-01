@@ -72,6 +72,13 @@ check('… from INSPIRE and from AJO', r.jobs.some((j) => /INSPIRE/.test(j.sourc
 check('… with highlighted terms, or a "via" chip for hits in the ad text', r.jobs.slice(0, 5).every((j) => j.marks.length > 0 || j.via.length > 0));
 if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.png') });
 
+// Related section: a concept member nobody mentions ("SYK") lists its concept's results apart.
+r = await run('?q=SYK');
+const rel = await page.evaluate(() => ({ hidden: document.getElementById('related').hidden, head: document.getElementById('related-head').textContent, n: document.querySelectorAll('#related-results .job').length }));
+posted('"SYK" with almost no postings shows "Related: quantum chaos" in its own section', !rel.hidden && /Related: quantum chaos/.test(rel.head) && rel.n > 0, rel.head || r.summary);
+r = await run('?q=holography');
+check('… and a topic with many postings has no related section', await page.evaluate(() => document.getElementById('related').hidden));
+
 // A word no posting has is dropped from the match, and the summary says so (code behaviour: strict on live too).
 r = await run('?q=holography+qzxwvjk');
 const struck = await page.evaluate(() => [...document.querySelectorAll('#summary .missing s')].map((x) => x.textContent));

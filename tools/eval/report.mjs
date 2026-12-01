@@ -11,8 +11,8 @@ import { ndcgAt, precisionAt, recallAt, summarize, verdict } from './metrics.mjs
 import { ROOT, MODEL, loadSnapshot, runAll } from './rank.mjs';
 import { loadQueries, readJson, POOL_DEPTH } from './pool.mjs';
 
-const NAMES = { lex: 'v1 lexical', con: 'v1 + concepts', up: 'v1 + concepts + upward expansion*', emb: 'embeddings (bge-small)', hyb: 'hybrid: RRF(concepts, embeddings)*' };
-const NON_EMBEDDING = ['lex', 'con', 'up'];
+const NAMES = { lex: 'v1 lexical', con: 'v1 + concepts', site: 'site after Phase 12: literal first + related section*', emb: 'embeddings (bge-small)', hyb: 'hybrid: RRF(concepts, embeddings)*' };
+const NON_EMBEDDING = ['lex', 'con', 'site'];
 const pct = (x) => (x == null ? '–' : (x * 100).toFixed(1));
 
 const snap = await loadSnapshot();
@@ -63,7 +63,7 @@ lines.push('| Variant | P@10 | P@10 lenient | nDCG@10 | recall@50 | recall@50 le
 for (const [k, s] of Object.entries(sum)) lines.push(`| ${NAMES[k]} | ${pct(s.p10)} | ${pct(s.p10Lenient)} | ${pct(s.ndcg10)} | ${pct(s.recall50)} | ${pct(s.recall50Lenient)} |`);
 lines.push('', '\\* not in the pool: its unjudged postings count as not relevant, so its numbers are a lower bound.');
 lines.push('', '## Go / no-go', '');
-lines.push(`Bar (PLAN.md, Matching): ship embeddings only if recall@50 is at least 10 points above the best non-embedding variant (v1 lexical, v1 + concepts, or upward expansion), enough to justify the model download (${MODEL}, q8: about 34 MB).`, '');
+lines.push(`Bar (PLAN.md, Matching): ship embeddings only if recall@50 is at least 10 points above the best non-embedding variant (v1 lexical, v1 + concepts, or the site's new ordering), enough to justify the model download (${MODEL}, q8: about 34 MB).`, '');
 // A gain within INCONCLUSIVE points of the bar is too close to call on this many queries.
 const call = (x) => (x.gain == null ? 'no verdict' : Math.abs(x.gain - 10) < INCONCLUSIVE ? `**inconclusive, label more** (within ${INCONCLUSIVE} points of the bar; ${x.go ? 'GO' : 'NO-GO'} as it stands)` : `**${x.go ? 'GO' : 'NO-GO'}**`);
 const hcall = (x) => (x.gain == null ? 'no verdict' : Math.abs(x.gain - 10) < INCONCLUSIVE ? 'inconclusive' : x.go ? 'clears the bar' : 'does not clear the bar');
@@ -75,20 +75,20 @@ if (vhf) lines.push(`   - Hybrid (lower bound): ${vhf.reason} → ${hcall(vhf)}`
 if (v.base && sum[v.base].recall50 >= 0.9) lines.push('', `Recall@50 is at its ceiling: ${NAMES[v.base].replace('*', '')} reaches ${pct(sum[v.base].recall50)}, so nearly every relevant posting that any variant ranked in its top 15 is already in its top 50. No variant can clear a +10 bar against it; the decision rests on P@10 and nDCG@10, where embeddings are also behind.`);
 if (found.length < 15) lines.push('', `Line 2 rests on ${found.length} queries: one query moves recall@50 by about ${(100 / Math.max(found.length, 1)).toFixed(0)} points, so treat it as indicative.`);
 
-lines.push('', '## Per query', '', '| Query | relevant (partly) | P@10 lex / con / up / emb | recall@50 lex / con / up / emb |', '|---|---:|---|---|');
+lines.push('', '## Per query', '', '| Query | relevant (partly) | P@10 lex / con / site / emb | recall@50 lex / con / site / emb |', '|---|---:|---|---|');
 for (const q of queries.filter((x) => labelled[x.id])) {
   const l = labelled[q.id];
   const rel = Object.values(l).filter((g) => g === 2).length, part = Object.values(l).filter((g) => g === 1).length;
-  const cell = (f) => ['lex', 'con', 'up', 'emb'].filter((k) => runs[k]).map((k) => pct(f(runs[k][q.id], l))).join(' / ');
+  const cell = (f) => ['lex', 'con', 'site', 'emb'].filter((k) => runs[k]).map((k) => pct(f(runs[k][q.id], l))).join(' / ');
   lines.push(`| ${q.query}${q.narrow ? ' (narrow)' : ''} | ${rel} (${part}) | ${cell((r, x) => precisionAt(r, x, 10, 2))} | ${cell((r, x) => recallAt(r, x, 50, 2))} |`);
 }
 // Narrow queries: how many postings graded "not" each variant puts in its top 10.
 const narrow = queries.filter((q) => q.narrow && labelled[q.id]);
 if (narrow.length) {
-  lines.push('', '## Narrow queries: off-topic postings in the top 10', '', '| Query | lex | con | up | emb |', '|---|---:|---:|---:|---:|');
+  lines.push('', '## Narrow queries: off-topic postings in the top 10', '', 'The unfiltered "All fields" view: postings graded "not relevant" among the first 10 (unlabelled ones not counted).', '', '| Query | lex | con | site | emb |', '|---|---:|---:|---:|---:|');
   for (const q of narrow) {
     const off = (k) => (runs[k] ? runs[k][q.id].slice(0, 10).filter((id) => labelled[q.id][id] === 0).length : '–');
-    lines.push(`| ${q.query} | ${off('lex')} | ${off('con')} | ${off('up')} | ${off('emb')} |`);
+    lines.push(`| ${q.query} | ${off('lex')} | ${off('con')} | ${off('site')} | ${off('emb')} |`);
   }
 }
 
@@ -96,7 +96,7 @@ if (narrow.length) {
 const tagger = makeApproachTagger(await loadYaml('config/approach.yaml'));
 const al = Object.entries(j.approach ?? {});
 if (al.length) {
-  lines.push('', '## Theory / computational / experimental tag', '', `${al.length} postings labelled.`, '', '| Tag | precision | recall | tagged | labelled |', '|---|---:|---:|---:|---:|');
+  lines.push('', '## Theory / computational / experimental tag', '', `${al.length} postings labelled: a small sample, so one card moves a number by 10 points or more.`, '', '| Tag | precision | recall | tagged | labelled |', '|---|---:|---:|---:|---:|');
   for (const tag of ['theory', 'computational', 'experimental']) {
     let tp = 0, fp = 0, fn = 0;
     for (const [id, tags] of al) {

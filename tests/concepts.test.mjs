@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndex, variantCandidates, loadIndexConfig } from '../search/build-index.mjs';
-import { prepare, search, highlight, parseQuery } from '../search/query.js';
+import { prepare, search, highlight, parseQuery, sparseMembers, sameWord } from '../search/query.js';
 import { buildVariants, terms } from '../search/tokenize.js';
 import { compileEntry } from '../search/concepts.js';
 
@@ -181,20 +181,52 @@ test('"Open calls" order: deadlines within 30 days, then rolling calls, then lat
   assert.deepEqual(order({ includeExpired: true, today: '2026-12-01' }).slice(-1), ['soon-1'], 'expired goes last');
 });
 
-test('upward expansion (opt-in, Phase 12): a member term also brings in its concept, below direct hits, behind the field gate', () => {
-  assert.deepEqual(ids(search(engine, 'SYK', { today })), ['otoc'], 'off by default: the site is unchanged');
-  const up = ids(search(engine, 'SYK', { today, upward: true }));
-  assert.equal(up[0], 'otoc', 'the direct hit stays first');
-  assert.ok(up.includes('lit'), 'the parent concept\'s query words ("quantum chaos")');
-  assert.ok(up.includes('mbl'), 'sibling members (scrambling, many-body localization)');
-  assert.ok(!up.includes('control'), 'field gate: OTOC in a control-engineering post does not count');
-  // A member phrase is one clause pointing up; a weak member ("thermalization") does not point up.
-  const phrase = parseQuery(engine, 'spectral form factor', { upward: true });
-  assert.equal(phrase.clauses.length, 1);
-  assert.ok(phrase.clauses[0].up.includes('chaos'));
-  assert.deepEqual(parseQuery(engine, 'thermalization', { upward: true }).clauses[0].up, []);
-  // A query word of a concept is not expanded upward ("chaos" is already the concept).
-  assert.deepEqual(parseQuery(engine, 'chaos', { upward: true }).clauses[0].up, []);
+test('related section (Phase 12): a member term with fewer than 3 postings lists its concept\'s results apart', () => {
+  const r = search(engine, 'SYK', { today });
+  assert.deepEqual(ids(r), ['otoc'], 'the main results are only the direct hits');
+  assert.deepEqual(r.related.missing, ['SYK']);
+  assert.deepEqual(r.related.concepts, ['chaos']);
+  assert.equal(r.related.labels[0], 'quantum chaos');
+  const rel = r.related.results.map((x) => x.doc.id);
+  assert.ok(rel.includes('lit') && rel.includes('mbl'), 'the concept\'s results');
+  assert.ok(!rel.includes('otoc'), 'not repeated from the main results');
+  assert.ok(!rel.includes('control'), 'field gate still applies');
+  assert.equal(search(engine, 'chaos', { today }).related, null, 'a concept query word has no related section');
+  assert.equal(search(engine, 'SYK', { today, related: false }).related, null);
+  assert.deepEqual(sparseMembers(engine, 'spectral form factor', { today }).map((m) => m.surface), ['spectral form factor'], 'member phrases count');
+  assert.deepEqual(sparseMembers(engine, 'thermalization', { today }), [], 'weak members do not');
+});
+
+test('literal first (Phase 12): the typed word in its fields, then concept-sense hits, then the word outside its fields', () => {
+  const r = search(engine, 'topological', { today });
+  const order = ids(r);
+  assert.ok(order.indexOf('topo-phys') < order.indexOf('topo-maths'), '"topology" in a maths post comes after');
+  assert.equal(r.results.find((x) => x.doc.id === 'topo-maths').tier, 3, 'another form of the stem ("topology"), outside the fields');
+  const chaos = search(engine, 'chaos', { today });
+  assert.equal(chaos.results[0].doc.id, 'lit');
+  assert.equal(chaos.results.find((x) => x.doc.id === 'otoc').tier, 1, 'member-only hits stay, after the literal ones');
+  // Pre-Phase-12 order is still available (the evaluation's baseline).
+  assert.ok(search(engine, 'chaos', { today, literalFirst: false }).results.length === chaos.results.length);
+});
+
+test('sameWord: plurals and curated variants are the word itself; Porter-only conflations are not', () => {
+  assert.ok(sameWord('postdoc', 'postdocs') && sameWord('phases', 'phase') && sameWord('holography', 'holographic'));
+  assert.ok(!sameWord('localization', 'local') && !sameWord('localization', 'localized'));
+});
+
+test('literal first: the typed word outside the concept\'s fields comes after hits in the concept\'s sense', () => {
+  const extra = [
+    P({ id: 'robot', title: 'Postdoc in robotics', fields: ['cs'], body: 'Localization and mapping for mobile robots.' }),
+    P({ id: 'anderson', title: 'Postdoc in disordered systems', fields: ['cond-mat'], body: 'Anderson localization of light.' }),
+    P({ id: 'mblonly', title: 'Postdoc in quantum dynamics', fields: ['cond-mat'], body: 'MBL in spin chains.' }),
+  ];
+  const loc = { localization: { label: 'localization', query: ['localization'], fields: ['cond-mat', 'physics'], terms: ['Anderson localization', 'MBL'] } };
+  const e = prepare(JSON.parse(JSON.stringify(buildIndex([...postings, ...extra], { variants, concepts: loc, approach, built: '2026-11-22T00:00:00Z' }))));
+  const r = search(e, 'localization', { today });
+  const order = ids(r);
+  assert.equal(order[0], 'anderson');
+  assert.ok(order.indexOf('mblonly') < order.indexOf('robot'), 'member-only hit in field before the word in a robotics post');
+  assert.equal(r.results.find((x) => x.doc.id === 'robot').tier, 2);
 });
 
 test('"Missing:" words: a typed word that matches no posting is reported, and the ranking is unchanged', () => {

@@ -10,16 +10,16 @@ Relevant = graded 2 for P@10 and recall@50 (lenient columns count "partly" too);
 | Variant | P@10 | P@10 lenient | nDCG@10 | recall@50 | recall@50 lenient |
 |---|---:|---:|---:|---:|---:|
 | v1 lexical | 55.0 | 75.0 | 77.7 | 96.9 | 78.5 |
-| v1 + concepts | 48.3 | 73.3 | 76.0 | 100.0 | 85.7 |
-| v1 + concepts + upward expansion* | 48.3 | 75.0 | 78.2 | 100.0 | 85.7 |
+| v1 + concepts | 48.3 | 73.3 | 77.9 | 100.0 | 85.7 |
+| site after Phase 12: literal first + related section* | 55.0 | 75.0 | 82.9 | 100.0 | 82.7 |
 | embeddings (bge-small) | 23.3 | 51.7 | 38.3 | 57.5 | 59.8 |
-| hybrid: RRF(concepts, embeddings)* | 43.3 | 68.3 | 63.2 | 100.0 | 98.8 |
+| hybrid: RRF(concepts, embeddings)* | 43.3 | 70.0 | 64.9 | 100.0 | 98.8 |
 
 \* not in the pool: its unjudged postings count as not relevant, so its numbers are a lower bound.
 
 ## Go / no-go
 
-Bar (PLAN.md, Matching): ship embeddings only if recall@50 is at least 10 points above the best non-embedding variant (v1 lexical, v1 + concepts, or upward expansion), enough to justify the model download (Xenova/bge-small-en-v1.5, q8: about 34 MB).
+Bar (PLAN.md, Matching): ship embeddings only if recall@50 is at least 10 points above the best non-embedding variant (v1 lexical, v1 + concepts, or the site's new ordering), enough to justify the model download (Xenova/bge-small-en-v1.5, q8: about 34 MB).
 
 1. All 6 informative fully labelled queries (chaos, holography, topological phases, open quantum systems, inflation, localization): embeddings recall@50 57.5 vs 100.0 (con): -42.5 points (bar: +10) → **NO-GO**
    - Hybrid (lower bound): recall@50 100.0 vs 100.0 (con): +0.0 points (bar: +10) → does not clear the bar
@@ -32,12 +32,12 @@ Line 2 rests on 6 queries: one query moves recall@50 by about 17 points, so trea
 
 ## Per query
 
-| Query | relevant (partly) | P@10 lex / con / up / emb | recall@50 lex / con / up / emb |
+| Query | relevant (partly) | P@10 lex / con / site / emb | recall@50 lex / con / site / emb |
 |---|---:|---|---|
-| chaos (narrow) | 9 (3) | 90.0 / 80.0 / 80.0 / 0.0 | 100.0 / 100.0 / 100.0 / 22.2 |
+| chaos (narrow) | 9 (3) | 90.0 / 80.0 / 90.0 / 0.0 | 100.0 / 100.0 / 100.0 / 22.2 |
 | SYK | 0 (0) | 0.0 / 0.0 / 0.0 / 0.0 | – / – / – / – |
 | OTOC | 0 (0) | 0.0 / 0.0 / 0.0 / 0.0 | – / – / – / – |
-| holography (narrow) | 13 (11) | 90.0 / 60.0 / 60.0 / 80.0 | 92.3 / 100.0 / 100.0 / 84.6 |
+| holography (narrow) | 13 (11) | 90.0 / 60.0 / 90.0 / 80.0 | 92.3 / 100.0 / 100.0 / 84.6 |
 | topological phases | 7 (21) | 50.0 / 50.0 / 50.0 / 10.0 | 100.0 / 100.0 / 100.0 / 71.4 |
 | Floquet | 0 (0) | 0.0 / 0.0 / 0.0 / 0.0 | – / – / – / – |
 | Krylov complexity | 0 (0) | 0.0 / 0.0 / 0.0 / 0.0 | – / – / – / – |
@@ -48,19 +48,21 @@ Line 2 rests on 6 queries: one query moves recall@50 by about 17 points, so trea
 
 ## Narrow queries: off-topic postings in the top 10
 
-| Query | lex | con | up | emb |
+The unfiltered "All fields" view: postings graded "not relevant" among the first 10 (unlabelled ones not counted).
+
+| Query | lex | con | site | emb |
 |---|---:|---:|---:|---:|
 | chaos | 1 | 1 | 1 | 8 |
-| holography | 0 | 1 | 1 | 0 |
+| holography | 0 | 1 | 0 | 0 |
 | inflation | 0 | 0 | 0 | 1 |
-| localization | 7 | 7 | 7 | 10 |
+| localization | 7 | 6 | 4 | 10 |
 
 ## Theory / computational / experimental tag
 
-26 postings labelled.
+26 postings labelled: a small sample, so one card moves a number by 10 points or more.
 
 | Tag | precision | recall | tagged | labelled |
 |---|---:|---:|---:|---:|
 | theory | 69.2 | 90.0 | 13 | 10 |
-| computational | 44.4 | 57.1 | 9 | 7 |
+| computational | 66.7 | 85.7 | 9 | 7 |
 | experimental | 61.5 | 80.0 | 13 | 10 |

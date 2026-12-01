@@ -54,7 +54,7 @@ const visits = (() => {
 })();
 const lastVisitDay = visits.previous ? new Date(visits.previous).toISOString().slice(0, 10) : null;
 
-const state = { q: '', category: '', field: '', approach: '', sort: 'relevance', expired: false, shown: PAGE, generalShown: GENERAL_PAGE };
+const state = { q: '', category: '', field: '', approach: '', sort: 'relevance', expired: false, shown: PAGE, generalShown: GENERAL_PAGE, relatedShown: GENERAL_PAGE };
 let engine = null;
 
 // The field facet and the approach filter are remembered (a physicist picks Physics once). A URL
@@ -119,7 +119,7 @@ function renderFields(counts) {
   }));
 }
 
-const resetPages = () => { state.shown = PAGE; state.generalShown = GENERAL_PAGE; };
+const resetPages = () => { state.shown = PAGE; state.generalShown = GENERAL_PAGE; state.relatedShown = GENERAL_PAGE; };
 // A scanned PDF read by OCR (scan 2): its text may be misread, so a hit there says so.
 const where = (mask, d) => [1, 2, 4, 8].filter((b) => mask & b).map((b) => (b === 8 && d?.scan === 2 ? 'scanned PDF, read by OCR' : FIELD_HINT[b])).join(', ');
 
@@ -271,7 +271,7 @@ function renderLinkouts(empty) {
 
 function update() {
   writeUrl();
-  const { results, mode, missing, counts, general } = search(engine, state.q, {
+  const { results, mode, missing, counts, general, related } = search(engine, state.q, {
     category: state.category || null, field: state.field || null, approach: state.approach || null,
     includeExpired: state.expired, sort: state.sort, today, facetKeys: FIELD_KEYS,
   });
@@ -283,7 +283,7 @@ function update() {
     ? `${n} ${what}position${n === 1 ? '' : 's'} matching “${state.q.trim()}”`
     : `${n} open ${what}position${n === 1 ? '' : 's'}`;
   if (mode === 'any' && !missing.length) msg += '. No posting has every word, so these match some of them';
-  if (mode === 'none') msg = `Nothing matches “${state.q.trim()}”. Try a broader topic or another spelling`;
+  if (mode === 'none') msg = related?.results?.length ? `Nothing matches “${state.q.trim()}”. Postings on the broader topic are below` : `Nothing matches “${state.q.trim()}”. Try a broader topic or another spelling`;
   // A word no posting has is dropped from the match: say which, as a search engine does ("Missing: Krylov").
   $('summary').replaceChildren(msg + '.', ...(missing.length
     ? [' ', el('span', { class: 'missing' }, 'Missing: ', ...missing.flatMap((w, i) => [...(i ? [', '] : []), el('s', {}, w)]))]
@@ -293,6 +293,21 @@ function update() {
   const left = n - state.shown;
   $('more').hidden = left <= 0;
   if (left > 0) $('more').textContent = `Show more (${left} left)`;
+
+  // Related: a member term ("SYK") with almost no postings lists its concept's results in their own section,
+  // never mixed into the main results.
+  const rl = related?.results ?? [];
+  $('related').hidden = !rl.length;
+  if (rl.length) {
+    const words = related.missing.map((w) => `“${w}”`).join(', ');
+    const lead = n === 0 ? `No postings mention ${words}.` : `Only ${n} posting${n === 1 ? '' : 's'} match${n === 1 ? 'es' : ''} ${words}.`;
+    $('related-head').textContent = `${lead} Related: ${related.labels.join(', ')} (${rl.length})`;
+    $('related-note').textContent = `${words} is part of ${related.labels.join(', ')} in the topic list, so these postings on the broader topic may still fit.`;
+    $('related-results').replaceChildren(...rl.slice(0, state.relatedShown).map(card));
+    const left = rl.length - state.relatedShown;
+    $('related-more').hidden = left <= 0;
+    if (left > 0) $('related-more').textContent = `Show more (${left} left)`;
+  }
 
   const g = general?.results ?? [];
   $('general').hidden = !g.length;
@@ -328,6 +343,7 @@ async function init() {
   $('expired').addEventListener('change', () => { state.expired = $('expired').checked; resetPages(); update(); });
   $('more').addEventListener('click', () => { state.shown += PAGE; update(); });
   $('general-more').addEventListener('click', () => { state.generalShown += GENERAL_PAGE; update(); });
+  $('related-more').addEventListener('click', () => { state.relatedShown += GENERAL_PAGE; update(); });
   update();
 }
 
