@@ -1,7 +1,7 @@
 // Phase 9: the headless browser's rules, without launching Chromium (crawler/lib/browser.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allowRequest, isChallenge } from '../crawler/lib/browser.mjs';
+import { allowRequest, isChallenge, browserUA } from '../crawler/lib/browser.mjs';
 import { UA } from '../crawler/lib/http.mjs';
 import { readFile } from 'node:fs/promises';
 
@@ -20,6 +20,10 @@ test('analytics and robots-disallowed requests are blocked', async () => {
   }
   assert.deepEqual(await allowRequest({ url: 'https://www.iitp.ac.in/api/vacancies', type: 'fetch' }, http(['/api/'])), { ok: false, why: 'robots' });
   assert.equal((await allowRequest({ url: 'data:image/png;base64,AAAA', type: 'image' }, http())).ok, true, 'inline data is not a request');
+  // Stylesheets only on a source's opt-in (render.styles); fonts and images never.
+  assert.equal((await allowRequest({ url: 'https://ep.iitb.ac.in/x.css', type: 'stylesheet' }, http(), { styles: true })).ok, true);
+  assert.equal((await allowRequest({ url: 'https://ep.iitb.ac.in/x.woff2', type: 'font' }, http(), { styles: true })).ok, false);
+  assert.equal((await allowRequest({ url: 'https://ep.iitb.ac.in/x.css', type: 'stylesheet' }, http(['x.css']), { styles: true })).why, 'robots');
 });
 
 test('a bot challenge is recognised (it means link-out); an ordinary page or error is not', () => {
@@ -30,9 +34,14 @@ test('a bot challenge is recognised (it means link-out); an ordinary page or err
   assert.equal(isChallenge(500, { server: 'nginx' }, '<title>Application Server Error</title> This browser is not supported'), null, 'IITB IRCC: a plain refusal, an HTTP error');
 });
 
-test('the browser identifies itself with our UA and never keeps a context', async () => {
+test('the browser identifies itself (Googlebot-style UA with our name) and never keeps a context', async () => {
   const src = await readFile(new URL('../crawler/lib/browser.mjs', import.meta.url), 'utf8');
-  assert.match(src, /newContext\(\{ userAgent: UA,/);
+  assert.match(src, /newContext\(\{ userAgent: browserUA\(b\.version\(\)\),/);
+  assert.equal(browserUA('156.0.8078.4'), 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; academic-jobs/0.1; +https://github.com/bhaskarspace/academic-jobs/issues) Chrome/156.0.8078.4 Safari/537.36');
+  assert.doesNotMatch(browserUA('1'), /HeadlessChrome|@/);
+  // Node fetches never send the browser string.
+  const http = await readFile(new URL('../crawler/lib/http.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(http, /browserUA|Mozilla/);
   assert.doesNotMatch(src, /storageState|launchPersistentContext|userDataDir/);
   assert.match(src, /finally \{[^}]*ctx\.close\(\)/s);
   assert.doesNotMatch(UA, /HeadlessChrome|Mozilla|@/);

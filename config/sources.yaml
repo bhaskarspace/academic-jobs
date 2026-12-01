@@ -760,12 +760,27 @@ sources:
 
   - id: iit-b-ircc
     name: IIT Bombay
-    page: IRCC project positions
-    adapter: link-out
-    url: https://rnd.iitb.ac.in/jobs
+    page: IRCC project positions (and staff)
+    adapter: js-rendered
+    parse: html-list
     institution: Indian Institute of Technology Bombay
     country: IN
-    note: IRCC's current openings are on ep.iitb.ac.in/jobsearch, a SAP portal that answers HTTP 500 "This browser is not supported" to the crawler, and (rechecked 1 Dec 2026, Phase 9) to a headless browser with our User-Agent too. It serves only clients that present a browser's User-Agent, so it stays a link-out. rnd.iitb.ac.in/jobs itself lists result notices.
+    # The SAP job-search portal (ep.iitb.ac.in/jobsearch; robots.txt 404). It refuses any client without a browser's
+    # User-Agent; Chromium with our Googlebot-style UA (our name kept) is served (Phase 10, 1 Dec 2026). The list
+    # appears after its read-only "Start" search button is pressed. Its UI script reads icon-font settings from a
+    # stylesheet and stops without one, so this page alone loads stylesheets (fonts and images stay blocked).
+    # Job details open in SAP pop-ups with no URL: each card links to the search page, anchored by advert code.
+    url: https://ep.iitb.ac.in/jobsearch
+    render: { click: '.lsButton:has(.lsButton__text:text-is("Start"))', waitFor: 'tr[rt="1"]', styles: true }
+    list:
+      item: 'tr[rt="1"]'
+      title: 'td[cc="1"]'
+      ref: 'td[cc="2"]'
+      posted: 'td[cc="3"]'
+      deadline: 'td[cc="4"]'
+    anchor: ref
+    emptyOk: true
+    maxExpiredDays: 60
 
   - id: iit-m-icsr
     name: IIT Madras

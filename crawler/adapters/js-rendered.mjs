@@ -10,10 +10,12 @@
 //
 // Config:
 //   parse:   html-list | html-table | html-page | json-api   (with that adapter's own options)
-//   render:  { waitFor: css selector, capture: regex }
+//   render:  { waitFor: css selector, capture: regex, click: selector, styles: true }
 //            waitFor: wait until the list has rendered;
 //            capture: return the body of the page's data request whose URL matches (parsed as JSON
-//            by json-api) instead of the rendered HTML.
+//            by json-api) instead of the rendered HTML;
+//            click: a read-only search button pressed once the page has loaded (never a login);
+//            styles: also load stylesheets, only when the page's script needs them (IITB IRCC).
 import { render } from '../lib/browser.mjs';
 
 const PARSERS = {
@@ -35,7 +37,7 @@ export async function crawl(source, ctx) {
   const isList = (u) => listUrls.has(u) || Boolean(source.pages && u.startsWith(source.pages.next.split('{n}')[0]));
   const browserHttp = {
     get: async (url, o = {}) => (isList(url)
-      ? (ctx.render ?? render)(url, { http, waitFor: R.waitFor, capture: R.capture, signal: http.signal, log: ctx.log ?? (() => {}) })
+      ? (ctx.render ?? render)(url, { http, waitFor: R.waitFor, capture: R.capture, click: R.click, styles: R.styles === true, signal: http.signal, log: ctx.log ?? (() => {}) })
       : http.get(url, o)),
     json: (url, o) => http.json(url, o),
     isAllowed: (url) => http.isAllowed(url),

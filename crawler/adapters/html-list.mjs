@@ -9,6 +9,7 @@
 //     pdf?,                    anchors to PDF adverts inside the item
 //     dates?: { sel, label, map: {labelPrefix: deadline|posted} }   one element per date
 //     range?,                  selector of a "start – end" date pair: posted and deadline
+//     posted?, deadline?       selector of an element holding just that date
 //     labels?: { sel, map: {labelPrefix: deadline|posted|ref} }      "Label: value" runs in one text
 //             (sel '@self': the whole item's text)
 //     scope?: 'next'           the item is a heading; its posting is it plus the siblings up to the next one
@@ -107,6 +108,8 @@ export function parseList(html, source, baseUrl) {
       const ds = findDates(clean($el.find(L.range).first().text()));
       if (ds.length) { item.posted = ds[0].date; if (ds.length > 1) item.deadline = ds[ds.length - 1].date; }
     }
+    // A cell or element holding just the date (IITB IRCC's SAP table: one cell per column).
+    for (const k of ['posted', 'deadline']) if (L[k]) item[k] = parseDate(text($el, L[k])) ?? item[k] ?? null;
     if (L.dates) {
       $el.find(L.dates.sel).each((_, d) => {
         const $d = $(d);

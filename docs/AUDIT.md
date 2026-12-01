@@ -242,7 +242,7 @@ scripts and data requests, and keeps nothing between pages.
 
 | Page | Source id | Access | robots.txt | Verdict |
 |---|---|---|---|---|
-| IITB IRCC current openings (`ep.iitb.ac.in/jobsearch`, SAP) | `iit-b-ircc` | HTTP 500 "This browser is not supported" to our UA, over plain HTTP and in headless Chromium alike | 404 | **link-out**: it serves only clients claiming a browser's User-Agent. `rnd.iitb.ac.in/jobs` lists result notices only |
+| IITB IRCC current openings (`ep.iitb.ac.in/jobsearch`, SAP) | `iit-b-ircc` | Phase 9: HTTP 500 "This browser is not supported" to our plain UA, over HTTP and in Chromium. **Phase 10 (1 Dec 2026):** served to Chromium with the Googlebot-style browser UA (our name kept). The list appears after the read-only "Start" search; the SAP UI script needs its stylesheet (`render.styles`, fonts still blocked). Details open in SAP pop-ups with no URL, so cards link to the search page anchored by advert code | 404 | **include** (Phase 10). `rnd.iitb.ac.in/jobs` lists result notices only |
 | IITM PhD/MS admissions | `iit-m-phd` | public GET `research.iitm.ac.in/api/site-assets` (active cycle, announcements, brochure) | SPA shell (no rules) | include, json-api `single`, no browser |
 | IIT Kharagpur faculty (`erp…/Jobs/auth/facapps.htm`) | `iit-kgp-faculty` | the page's `facAppAdvtJson.htm` answers only within the `JSESSIONID` every visitor gets (no login); captured from the render. One row per post level. PDFs (`showpdf.htm`) answer without a cookie | 404 | include (js-rendered, capture). `facAppAddendumJson.htm` (addenda/corrigenda) is for Phase 10 |
 | IIT Kharagpur IPDF (`pdfapps.htm`) | `iit-kgp-ipdf` | same endpoint from this page's session | 404 | include (js-rendered, capture) |

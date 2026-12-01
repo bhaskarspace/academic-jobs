@@ -160,7 +160,9 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
     let detail = {};
     // No link of its own: the advert PDF, else the list page + #slug (the fragment keeps postings
     // of one page apart; it is not an alias, since canonical URLs drop fragments).
-    const url = row.url ?? row.pdfUrls?.[0] ?? `${source.url}#${slug(row.title)}`;
+    // No link of its own: the page URL plus an anchor, from the title, or with `anchor: ref` from the advert
+    // number (IITB IRCC lists several "Project Research Assistant" rows, told apart only by their codes).
+    const url = row.url ?? row.pdfUrls?.[0] ?? `${source.url}#${slug(source.anchor === 'ref' && row.ref ? row.ref : row.title)}`;
     const ownUrl = Boolean(row.url ?? row.pdfUrls?.[0]);
     if (source.detail && row.url) {
       const key = `detail:${row.url}`;

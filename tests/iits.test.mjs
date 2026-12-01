@@ -546,7 +546,8 @@ test('every IIT has a source: included pages, or a link-out', () => {
     for (const s of mine) assert.ok(s.adapter === 'link-out' || s.url, s.id);
   }
   assert.equal(new Set(cfg.sources.filter((s) => /Indian Institute of Technology/.test(s.institution)).map((s) => s.institution)).size, 23);
-  for (const id of ['iit-patna', 'iit-gandhinagar', 'iit-b-ircc']) assert.equal(src(id).adapter, 'link-out', id);
+  for (const id of ['iit-patna', 'iit-gandhinagar']) assert.equal(src(id).adapter, 'link-out', id);
+  assert.equal(src('iit-b-ircc').adapter, 'js-rendered', 'IITB IRCC: served to Chromium with the Googlebot-style UA (Phase 10)');
   // Phase 9: rendered headless (the four that were link-outs inside included IITs, and Tirupati and Jammu).
   for (const id of ['iit-kgp-faculty', 'iit-kgp-ipdf', 'iit-j-projects', 'iit-tirupati-faculty', 'iit-tirupati-projects', 'iit-tirupati-phd', 'iit-jammu-faculty', 'iit-jammu-projects', 'iit-jammu-phd']) assert.equal(src(id).adapter, 'js-rendered', id);
   assert.equal(src('iit-m-phd').adapter, 'json-api', 'IIT Madras PhD: a public endpoint, no browser');
@@ -644,4 +645,19 @@ test('IIT Madras PhD: the active admission cycle from the portal\'s public endpo
   assert.equal(cats(c), 'phd:high');
   assert.ok(c.pdfUrls.some((u) => /Admission%20Brochure%20JAN%202027/.test(u)));
   await assert.rejects(crawlFx('iit-m-phd', { '': 'iit-m/site-assets.json' }, { source: { rows: 'result.quickLinks' } }), /no object at rows/);
+});
+
+test('IITB IRCC (rendered after its Start search): one posting per advert code, dates from their cells', async () => {
+  const r = await crawlFx('iit-b-ircc', { '': 'iit-b/ircc-search.html' });
+  assert.equal(r.calls[0], `RENDER ${src('iit-b-ircc').url}`);
+  assert.equal(r.posts.length, 5);
+  const ra = r.find(/^Research Associate$/);
+  assert.equal(ra.deadline, '2026-12-14');
+  assert.equal(ra.posted, '2026-11-30');
+  assert.equal(cats(ra), 'postdoc:medium');
+  const pras = r.posts.filter((p) => p.title === 'Project Research Assistant');
+  assert.equal(pras.length, 2);
+  assert.notEqual(pras[0].url, pras[1].url, 'same title, told apart by the advert code anchor (anchor: ref)');
+  assert.ok(pras[0].url.endsWith('#ircc-ext452-2026'));
+  assert.equal(cats(r.find(/^Junior Research Fellow$/)), 'phd:medium');
 });
