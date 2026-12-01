@@ -87,7 +87,12 @@ async function main() {
   const pdfReports = {};
   const itemsBySource = {};
   const goneBySource = {};
-  await Promise.all(all.map(async (s) => {
+  // Sources crawl side by side, but not all at once: ~180 connection attempts in the same second made slow Indian
+  // hosts miss undici's 10 s connect timeout from GitHub's runners (UND_ERR_CONNECT_TIMEOUT, robots.txt unreachable;
+  // the same sources were fine in a run of 21). Per-host spacing (http.mjs) still sets the pace.
+  // The slowest sources last run (AJO, ARIES, IISER Pune) start first, so none of them runs on alone at the end.
+  const bySlowest = [...all].sort((a, b) => (state.sources[b.id]?.ms ?? 60_000) - (state.sources[a.id]?.ms ?? 60_000));
+  await pool(bySlowest, SOURCE_CONCURRENCY, async (s) => {
     const cachedKey = `items:${s.id}`;
     const goneKey = `gone:${s.id}`;
     goneBySource[s.id] = (await cache.get(goneKey)) ?? {};
@@ -147,7 +152,7 @@ async function main() {
       health[s.id] = { ok: false, items: 0, staleItems: prevItems.length, error: code, skipped: skipReason(code) ?? undefined, message: String(e.message).slice(0, 300), ms: Date.now() - t0 };
       log(`FAILED ${code}: ${e.message}${prevItems.length ? ` (using ${prevItems.length} cached items)` : ''}`);
     }
-  }));
+  });
 
   const categorize = makeCategorizer(cfg.categories);
   // A weak alias (an external URL a posting links to) is used only if exactly one item of that
@@ -207,6 +212,7 @@ async function main() {
       // An admissions page with no open round is empty by design (emptyOk), not broken.
       zeroStreak: (h.items === 0 && !emptyOkRuns.has(id)) || h.suspect ? (prev.zeroStreak ?? 0) + 1 : 0,
       error: h.error ?? null,
+      ms: h.ms ?? prev.ms,
       links: h.links ?? prev.links,
     };
     delete h.links;
@@ -247,6 +253,14 @@ async function main() {
   console.error(`${dups.length} cross-source duplicates merged by similarity`);
   console.error(`${postings.length} postings after merging; http ${JSON.stringify(http.stats)}${dry ? ' (dry run: state not saved)' : ''}`);
   if (Object.values(health).every((h) => !h.ok)) process.exitCode = 1;
+}
+
+const SOURCE_CONCURRENCY = 16;
+async function pool(list, n, fn) {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => {
+    while (next < list.length) await fn(list[next++]);
+  }));
 }
 
 // "openings", "postdoc": the page part of a source's URL, for rows grouped under an institution.
