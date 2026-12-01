@@ -1,10 +1,15 @@
 // OCR for scanned PDF adverts (Phase 11): PDFs that pdftotext finds no text in (`imageOnly`, crawler/lib/pdf.mjs).
 //   - pages rendered at 300 dpi with poppler's pdftoppm, the first OCR_PAGES only;
 //   - each page's script detected first (tesseract --psm 0, the "osd" data): Devanagari pages are skipped, since the
-//     tokenizer drops Devanagari anyway and bilingual adverts carry an English page; the rest read with English only;
+//     tokenizer drops Devanagari anyway and bilingual adverts carry an English page; the rest read with English only.
+//     When every page is skipped as Hindi, page 1 is read in English anyway: two-column notices (Hindi left, English
+//     right) are common, and OSD calls the page Devanagari;
+//   - only lines tesseract is sure of are kept (mean word confidence MIN_LINE_CONF): English OCR of Devanagari makes
+//     junk lines ("faa Ve Wrenftiebt ferry …", mean confidence 7–56) where real English lines read 80–97; the garble
+//     filter (crawler/lib/garble.mjs) then runs as for pdftotext output;
 //   - at most OCR_BUDGET PDFs per run (and OCR_TIME_MS in all), run-wide, scanned NIT adverts first, then the soonest
 //     deadline; the rest wait for the next run and show as a backlog on the status page;
-//   - cached by URL (`ocr:v1:<url>`) like the pdftotext output, so a PDF is read once;
+//   - cached by URL (`ocr:v2:<url>`) like the pdftotext output, so a PDF is read once;
 //   - the text is indexed (the `ocr` field, low weight), may give a low-confidence deadline, and is never shipped.
 // Result notices (lists of selected candidates) found in OCR text are dropped like their pdftotext counterparts.
 import { execFile } from 'node:child_process';
@@ -19,11 +24,40 @@ export const OCR_PAGES = 3;
 export const OCR_DPI = 300;
 export const OCR_BUDGET = 40;            // PDFs per run
 export const OCR_TIME_MS = 8 * 60_000;   // and in time: a run stays well inside its 20 minutes
-const OCR_CACHE_VERSION = 1;             // bump to re-OCR every cached PDF after a change here
+const OCR_CACHE_VERSION = 2;             // bump to re-OCR every cached PDF after a change here (2: confident lines, Hindi fallback)
 export const ocrKey = (url) => `ocr:v${OCR_CACHE_VERSION}:${url}`;
 // tesseract runs one thread per process; pages run side by side instead.
 const PARALLEL = Math.max(1, Math.min(4, cpus().length));
 const TESS_ENV = { ...process.env, OMP_THREAD_LIMIT: '1' };
+export const MIN_LINE_CONF = 65;
+
+/** Lines of tesseract TSV output whose words average at least `min` confidence, in reading order. */
+export function confidentLines(tsv, min = MIN_LINE_CONF) {
+  const lines = new Map();
+  for (const row of String(tsv).split('\n').slice(1)) {
+    const c = row.split('\t');
+    if (c[0] !== '5' || c.length < 12) continue;
+    const word = c.slice(11).join('\t').trim();
+    const conf = Number(c[10]);
+    if (!word || !(conf >= 0)) continue;
+    const key = `${c[1]}-${c[2]}-${c[3]}-${c[4]}`;
+    const l = lines.get(key) ?? { words: [], conf: 0 };
+    l.words.push(word);
+    l.conf += conf;
+    lines.set(key, l);
+  }
+  return [...lines.values()].filter((l) => l.conf / l.words.length >= min).map((l) => l.words.join(' ')).join('\n');
+}
+
+async function readEnglish(png) {
+  try {
+    const { stdout } = await run('tesseract', [png, '-', '-l', 'eng', '--psm', '3', 'tsv'], { timeout: 120_000, maxBuffer: 16 * 1024 * 1024, env: TESS_ENV });
+    return confidentLines(stdout);
+  } catch (e) {
+    if (e.code === 'ENOENT') throw toolMissing();
+    throw e;
+  }
+}
 
 /** Script of one page image ("Latin", "Devanagari", …), or null when tesseract can't tell (too little text). */
 export async function scriptOf(png) {
@@ -51,7 +85,7 @@ async function pool(list, n, fn) {
  * OCR the first `pages` pages of a PDF buffer.
  * @returns {Promise<{text:string, pages:Array<{page:number, script:string|null, skipped?:'hindi'}>}>}
  */
-export async function ocrBuffer(buf, { pages = OCR_PAGES, dpi = OCR_DPI } = {}) {
+export async function ocrBuffer(buf, { pages = OCR_PAGES, dpi = OCR_DPI, detect = scriptOf } = {}) {
   const dir = await mkdtemp(path.join(tmpdir(), 'aj-ocr-'));
   try {
     const f = path.join(dir, 'a.pdf');
@@ -65,16 +99,14 @@ export async function ocrBuffer(buf, { pages = OCR_PAGES, dpi = OCR_DPI } = {}) 
     const pngs = (await readdir(dir)).filter((n) => /^p-\d+\.png$/.test(n)).sort((a, b) => parseInt(a.slice(2)) - parseInt(b.slice(2)));
     const read = await pool(pngs, PARALLEL, async (n, i) => {
       const png = path.join(dir, n);
-      const script = await scriptOf(png);
+      const script = await detect(png);
       if (script === 'Devanagari') return { page: i + 1, script, skipped: 'hindi', text: '' };
-      try {
-        const { stdout } = await run('tesseract', [png, '-', '-l', 'eng', '--psm', '3'], { timeout: 120_000, maxBuffer: 8 * 1024 * 1024, env: TESS_ENV });
-        return { page: i + 1, script, text: stdout };
-      } catch (e) {
-        if (e.code === 'ENOENT') throw toolMissing();
-        throw e;
-      }
+      return { page: i + 1, script, text: await readEnglish(png) };
     });
+    // Every page Hindi: a two-column notice's English half is still on page 1.
+    if (read.length && read.every((p) => p.skipped === 'hindi')) {
+      read[0] = { page: 1, script: read[0].script, fallback: 'english', text: await readEnglish(path.join(dir, pngs[0])) };
+    }
     return { text: read.map((p) => p.text).join('\n'), pages: read.map(({ text, ...p }) => p) };
   } finally {
     await rm(dir, { recursive: true, force: true });

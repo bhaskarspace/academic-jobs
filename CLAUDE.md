@@ -146,9 +146,11 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   Result notices (selected candidates) are never indexed. Legacy-font (Kruti Dev) lines are dropped by
   `crawler/lib/garble.mjs`; regenerate its word list with `node tools/make-wordlist.mjs` after a full crawl.
 - OCR (`crawler/lib/ocr.mjs`, Phase 11) for scanned PDFs (`imageOnly`): pdftoppm at 300 dpi, the first 3 pages; tesseract
-  English only, after script detection (`--psm 0`, osd) skips Devanagari pages. At most 40 PDFs (and 8 minutes) per run,
+  English only, after script detection (`--psm 0`, osd) skips Devanagari pages; if every page is Hindi, page 1 is read in
+  English anyway (two-column notices). Only lines with mean word confidence ≥ 65 are kept (English OCR of Devanagari
+  reads 7–56), then the garble filter. At most 40 PDFs (and 8 minutes) per run,
   run-wide after every source has crawled, open adverts only, scanned NIT adverts first, then the soonest deadline; the
-  rest show as "Backfilling". Cached under `ocr:v1:<url>`. The text is indexed as the `ocr` field (the PDF's bit, half its
+  rest show as "Backfilling". Cached under `ocr:v2:<url>`. The text is indexed as the `ocr` field (the PDF's bit, half its
   weight; the card says "scanned PDF, read by OCR"), gives only low-confidence deadlines and categories (the latter only
   when nothing beyond "other" fired), and is never shipped. OCR fixtures are image-only PDFs of short excerpts, made with
   `tools/make-scan-fixture.mjs`.

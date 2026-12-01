@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { attachPdfs, pdfToText } from '../crawler/lib/pdf.mjs';
-import { attachOcr, ocrBuffer, ocrOrder, ocrKey } from '../crawler/lib/ocr.mjs';
+import { attachOcr, ocrBuffer, ocrOrder, ocrKey, confidentLines } from '../crawler/lib/ocr.mjs';
 import { normalize } from '../crawler/lib/normalize.mjs';
 import { makeCategorizer, makeFieldTagger } from '../crawler/lib/categorize.mjs';
 import { loadConfig } from '../crawler/lib/config.mjs';
@@ -16,6 +16,8 @@ const cfg = await loadConfig();
 const categorize = makeCategorizer(cfg.categories);
 const fieldsOf = makeFieldTagger(cfg.fields);
 const SCAN = await readFile(new URL('./fixtures/ocr/nit-allahabad-jrf-scan.pdf', import.meta.url));
+// A two-column notice, Hindi left and English right, under a Hindi heading (our own text): OSD calls the page Devanagari.
+const TWO_COL = await readFile(new URL('./fixtures/ocr/two-column-bilingual-scan.pdf', import.meta.url));
 const URL1 = 'https://www.mnnit.ac.in/images/newstories/2026/Project_Project/ADVERTISEMENT.pdf';
 const today = '2026-12-01';
 const memCache = () => { const m = new Map(); return { m, get: async (k) => m.get(k) ?? null, set: async (k, v) => { m.set(k, v); } }; };
@@ -118,4 +120,28 @@ test('OCR text gives only low-confidence facts: a deadline from this advert, cat
   assert.equal(old.deadline, null, 'a date older than the posting is not its deadline');
   const many = norm({ ocrText: 'Junior Research Fellow, Postdoctoral Fellow and Assistant Professor posts; Ph.D. fellowship' });
   assert.ok(many.categories.every((c) => c.category === 'other'), 'more than two categories from a scan: none');
+});
+
+test('a scan whose every page is Hindi: page 1 is read in English anyway, keeping only confident English lines', async () => {
+  for (const detect of [async () => 'Devanagari', undefined]) {
+    const r = await ocrBuffer(TWO_COL, detect ? { detect } : {});
+    assert.match(r.text, /Applications are invited for one post/);
+    assert.match(r.text, /Spin liquid states in frustrated/);
+    assert.match(r.text, /RP\/07\/2026/);
+    // English OCR of the Hindi column is junk ("faa Ve Wrenftiebt ferry emer wren fstar"): none of it is kept.
+    const lines = r.text.split('\n').filter((l) => l.trim());
+    assert.ok(lines.length <= 10 && lines.every((l) => /[a-z]{3}/i.test(l)), lines.join(' | '));
+    if (detect) assert.deepEqual(r.pages, [{ page: 1, script: 'Devanagari', fallback: 'english' }]);
+  }
+  // A scan with an English page: its Hindi page is skipped, with no fallback.
+  const two = await ocrBuffer(SCAN);
+  assert.ok(two.pages.every((p) => !p.fallback));
+});
+
+test('confidentLines keeps lines tesseract is sure of', () => {
+  const row = (line, word, conf, text) => ['5', '1', '1', '1', String(line), String(word), '0', '0', '10', '10', String(conf), text].join('\t');
+  const tsv = ['level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext',
+    row(1, 1, 31, 'faa'), row(1, 2, 25, 'Wrenftiebt'), row(1, 3, 40, 'ferry'),
+    row(2, 1, 96, 'Junior'), row(2, 2, 95, 'Research'), row(2, 3, 97, 'Fellow'), row(2, 4, -1, '')].join('\n');
+  assert.equal(confidentLines(tsv), 'Junior Research Fellow');
 });
