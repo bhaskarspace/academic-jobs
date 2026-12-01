@@ -442,6 +442,13 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       in a row, matching the health-issue trigger.
     - Acceptance: a known scanned NIT or IIT advert becomes searchable by a word that appears only in the scan (strict
       fixture test; the live check warns).
+    - Outcome (2026-12-01): `crawler/lib/ocr.mjs`. First branch run read 30 scans in 385 s (2 Hindi pages skipped,
+      2 result notices dropped), crawl 9.2 min in all; 10 corrigenda matched an advert on another page of their
+      institution. OCR deadlines are low confidence and never before the posting date; OCR categories come from the
+      scan's opening only, at most two. Found on the way: NIT Karnataka's detail pages carried 9 site-wide menu PDFs
+      (fixed; `detail.v` re-reads cached detail pages); the full crawl opened ~180 sources at once and slow hosts
+      missed undici's connect timeout (PR #18: 16 at a time, slowest first); html-list didn't treat a commented-out
+      list as empty by design (PR #20).
 
 12. **Labelled evaluation and the semantic-matching experiment.**
     - `tools/eval.mjs`, the labelled set (including the theory/computational/experimental cases added in Phase 2), and a numbers report in PLAN.md. The go/no-go decision is made against the bar set under Matching.
