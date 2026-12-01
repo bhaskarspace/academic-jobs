@@ -34,8 +34,9 @@ const porterOf = (w) => { if (!porter.has(w)) porter.set(w, stem(w)); return por
 export const sameWord = (typed, form) => typed === form || surfaceKey(typed) === surfaceKey(form) || porterOf(typed) !== porterOf(form);
 
 /**
- * Merge the PDF/OCR part (data/index-pdf.json) into the core index the page loaded first. Weights add and bits OR, so
- * the result equals the full index (tested); the page then searches PDF text too.
+ * Merge the deferred part (data/index-pdf.json: PDF/OCR terms, and the postings hidden by default) into the first file
+ * the page loaded. Weights add and bits OR, so the result equals the full index (tested); the page then searches PDF
+ * text and can show expired postings.
  */
 export function mergePdfIndex(core, pdf) {
   const index = { ...core.index };
@@ -53,10 +54,12 @@ export function mergePdfIndex(core, pdf) {
     for (const d of [...byDoc.keys()].sort((a, b) => a - b)) { const [w, m] = byDoc.get(d); flat.push(d - last, w, m); last = d; }
     index[t] = flat;
   }
-  const docs = core.docs.map((r) => ({ ...r }));
+  if (pdf.built !== core.built) throw new Error(`index parts from different builds (${core.built} / ${pdf.built})`);
+  // The deferred file's documents (expired, removed) come after the first file's open ones.
+  const docs = [...core.docs.map((r) => ({ ...r })), ...(pdf.docs ?? [])];
   for (let j = 0; j < pdf.lenAdd.length; j += 2) docs[pdf.lenAdd[j]].len += pdf.lenAdd[j + 1];
-  const { pdf: _, ...rest } = core;
-  return { ...rest, avgLen: pdf.avgLen, docs, index, forms: { ...core.forms, ...pdf.forms } };
+  const { pdf: _, df: __, ...rest } = core;
+  return { ...rest, avgLen: pdf.avgLen ?? core.avgLen, docs, index, forms: { ...core.forms, ...pdf.forms } };
 }
 
 export function prepare(idx) {
@@ -102,6 +105,8 @@ export function prepare(idx) {
     matchQueryPhrases: makePhraseMatcher(queryPhrases),
     matchMemberPhrases: makePhraseMatcher(memberPhrases),
     variants: idx.variants ?? {}, forms: idx.forms ?? {}, n: idx.n, avgLen: idx.avgLen || 1,
+    // Document frequency: the list's length, or the whole collection's when only the first file has loaded.
+    df: (term, list) => idx.df?.[term] ?? list.size,
   };
 }
 
@@ -313,7 +318,7 @@ export function search(engine, q, { category = null, field = null, approach = nu
                 }
               }
             }
-            s += factor * bm25(doc, e, l.size);
+            s += factor * bm25(doc, e, engine.df(t.term, l));
             m.push({ term: t.term, surface: alt.surface ?? c.surface, mask: e.mask & FIELD_MASK, via: alt.via, exact });
           }
           if (s > best) { best = s; bestMatched = m; }
@@ -333,7 +338,7 @@ export function search(engine, q, { category = null, field = null, approach = nu
           for (const mem of concept.members) {
             const l = engine.postings(mem.key);
             const e = l?.get(di);
-            if (e) hits.push({ weak: mem.weak, s: bm25(doc, e, l.size), m: { term: mem.key, surface: mem.surface, mask: e.mask & FIELD_MASK, via: id, member: true } });
+            if (e) hits.push({ weak: mem.weak, s: bm25(doc, e, engine.df(mem.key, l)), m: { term: mem.key, surface: mem.surface, mask: e.mask & FIELD_MASK, via: id, member: true } });
           }
           const strong = hits.some((h) => !h.weak);
           if (strong || best > 0 || hits.length >= 2) exp.push(...hits);

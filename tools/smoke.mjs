@@ -6,22 +6,31 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
 let base = opt('url');
 const shots = opt('shots');
 let server;
+const serve = { newer: null, delay: 0 };
 // --dist DIR serves another built site (a branch test's site-test-<run id> artifact) with the strict checks.
 const DIST = opt('dist', 'dist');
 if (!base) {
   const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
   server = createServer(async (req, res) => {
     const p = path.join(DIST, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
-    // gzip like GitHub Pages, so the throttled load time below means something locally too
+    // gzip and ETags like GitHub Pages, so the throttled load times and the service worker's revalidation below mean
+    // something locally too. `serve.newer` serves the index as if a later crawl had been deployed (the swap check);
+    // `serve.delay` holds the two index files back (a slow network the service worker can't shortcut).
     try {
       let body = await readFile(p);
-      const headers = { 'content-type': TYPES[path.extname(p)] ?? 'application/octet-stream' };
+      const isIndex = /data\/(index(-pdf)?|version)\.json$/.test(p);
+      if (isIndex && serve.newer) body = Buffer.from(body.toString().replaceAll(serve.newer[0], serve.newer[1]));
+      if (isIndex && serve.delay && !p.endsWith('version.json')) await new Promise((r) => setTimeout(r, serve.delay));
+      const etag = `"${createHash('sha1').update(body).digest('hex').slice(0, 16)}"`;
+      if (req.headers['if-none-match'] === etag) { res.writeHead(304, { etag }); res.end(); return; }
+      const headers = { 'content-type': TYPES[path.extname(p)] ?? 'application/octet-stream', etag };
       if (/gzip/.test(req.headers['accept-encoding'] ?? '') && /\.(json|js|css|html)$/.test(p)) { body = gzipSync(body); headers['content-encoding'] = 'gzip'; }
       res.writeHead(200, headers); res.end(body);
     }
@@ -31,7 +40,8 @@ if (!base) {
 }
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1100, height: 1400 } });
+// The service worker is tested on its own below; elsewhere it is blocked, so every page load reads the deployed files.
+const page = await browser.newPage({ viewport: { width: 1100, height: 1400 }, serviceWorkers: 'block' });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -84,7 +94,7 @@ const run = async (qs) => {
     sizes[f] = `${(raw.length / 1e6).toFixed(2)} MB raw, ${(gzipSync(raw).length / 1e6).toFixed(2)} MB gzipped`;
   }
   console.log(`info index sizes: index.json ${sizes['index.json']}; index-pdf.json ${sizes['index-pdf.json']}`);
-  const slow = await browser.newPage();
+  const slow = await browser.newPage({ serviceWorkers: 'block' });
   const cdp = await slow.context().newCDPSession(slow);
   await cdp.send('Network.enable');
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
@@ -97,9 +107,71 @@ const run = async (qs) => {
   const n1 = await slow.evaluate(() => document.querySelectorAll('.job').length);
   await slow.waitForFunction(() => document.getElementById('pdfnote').hidden, null, { timeout: 180000 });
   const full = (Date.now() - t0) / 1000;
-  console.log(`info Fast 3G load: search usable after ${usable.toFixed(1)} s, PDF text searchable after ${full.toFixed(1)} s`);
-  check('search is usable before the PDF/OCR part arrives, with a "Searching PDF text too…" note', n1 > 0 && pdfPending, `${n1} results at ${usable.toFixed(1)} s; note ${pdfPending ? 'shown' : 'not shown'}`);
+  console.log(`info Fast 3G load, first visit: search usable after ${usable.toFixed(1)} s, PDF text and expired postings after ${full.toFixed(1)} s`);
+  check('search is usable before the second file arrives, with a "Searching PDF text too…" note', n1 > 0 && pdfPending, `${n1} results at ${usable.toFixed(1)} s; note ${pdfPending ? 'shown' : 'not shown'}`);
   await slow.close();
+}
+
+// "Show expired" before the second file (expired and removed postings) has arrived: it says so, then fills in.
+{
+  const p2 = await browser.newPage({ serviceWorkers: 'block' });
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await p2.route('**/data/index-pdf.json', async (route) => { await held; await route.continue().catch(() => {}); });
+  await p2.goto(`${base}?q=postdoc&expired=1&f=`);
+  await p2.waitForFunction(() => !/Loading/.test(document.getElementById('summary').textContent));
+  const before = await p2.evaluate(() => ({ note: document.getElementById('pdfnote').hidden ? '' : document.getElementById('pdfnote').textContent, expired: document.querySelectorAll('.job.expired').length }));
+  release();
+  await p2.waitForFunction(() => document.getElementById('pdfnote').hidden, null, { timeout: 60000 });
+  const after = await p2.evaluate(() => document.querySelectorAll('.job.expired').length + Number(/(\d+)/.exec(document.getElementById('summary').textContent)?.[1] ?? 0));
+  check('"Show expired" before the second file arrives: no expired cards yet, and a note says they are loading', before.expired === 0 && /expired postings/i.test(before.note), before.note);
+  posted('… and expired postings appear once it has', after > 0);
+  await p2.close();
+}
+
+// Second visit (service worker): the index comes from the browser's cache at once, even on a slow network; a newer
+// crawl is fetched in the background, labelled "Data from <time>" until it arrives, then swapped in.
+{
+  const ctx = await browser.newContext();
+  const sp = await ctx.newPage();
+  sp.on('pageerror', (e) => errors.push(String(e)));
+  await sp.goto(`${base}?q=holography`);
+  await sp.waitForFunction(() => document.getElementById('pdfnote').hidden && !/Loading/.test(document.getElementById('summary').textContent), null, { timeout: 120000 });
+  const stored = await sp.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    for (let i = 0; i < 150; i++) {
+      const keys = await (await caches.open('academic-jobs-data')).keys();
+      if (keys.length >= 2) return keys.map((k) => k.url.replace(/.*\//, ''));
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    return [];
+  });
+  check('first visit: the service worker stores both index files', stored.length === 2, stored.join(', '));
+  const built = (await (await fetch(`${base}data/version.json`)).json()).built;
+  // Locally: pretend a crawl finished an hour later, and hold the index files back for 15 s.
+  const later1h = new Date(Date.parse(built) + 3600_000).toISOString();
+  if (!LIVE) { serve.newer = [built, later1h]; serve.delay = 15000; }
+  const cdp = await ctx.newCDPSession(sp);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 562.5, downloadThroughput: (1.6 * 1024 * 1024 / 8) * 0.9, uploadThroughput: (750 * 1024 / 8) * 0.9 });
+  const t0 = Date.now();
+  await sp.goto(`${base}?q=holography`, { timeout: 180000 });
+  await sp.waitForFunction(() => !/Loading/.test(document.getElementById('summary').textContent), null, { timeout: 180000 });
+  const usable = (Date.now() - t0) / 1000;
+  const second = await sp.evaluate(() => ({ from: document.documentElement.dataset.indexFrom, n: document.querySelectorAll('.job').length }));
+  console.log(`info Fast 3G load, second visit: search usable after ${usable.toFixed(1)} s (index from the ${second.from})`);
+  check('second visit on a throttled network shows results from the cached index without waiting for index.json', second.from === 'cache' && second.n > 0 && usable < (LIVE ? 8 : 6), `${second.n} results at ${usable.toFixed(1)} s, index from ${second.from}`);
+  if (!LIVE) {
+    await sp.waitForFunction(() => !document.getElementById('datanote').hidden, null, { timeout: 20000 }).catch(() => {});
+    const note = await sp.evaluate(() => (document.getElementById('datanote').hidden ? '' : document.getElementById('datanote').textContent));
+    check('… labelled "Data from <time>" while the cached copy is older than the latest crawl', /^Data from /.test(note), note);
+    await sp.waitForFunction(() => document.getElementById('datanote').hidden, null, { timeout: 90000 }).catch(() => {});
+    const swapped = await sp.evaluate(() => ({ note: document.getElementById('datanote').hidden, updated: document.getElementById('updated').textContent, n: document.querySelectorAll('.job').length }));
+    const want = new Date(later1h).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+    check('… and the newer copy is swapped in when it arrives (note gone, results still there)', swapped.note && swapped.updated.includes(want) && swapped.n > 0, swapped.updated);
+    serve.newer = null; serve.delay = 0;
+  }
+  await ctx.close();
 }
 
 let r = await run('?q=holography&cat=postdoc');
@@ -247,7 +319,7 @@ const ageH = (Date.now() - Date.parse(idxMeta.built)) / 3.6e6;
 r = await run('?q=holography');
 const staleNow = await page.evaluate(() => !document.getElementById('stale').hidden);
 check('no stale-data banner while the data is fresh', staleNow === (ageH > 26), `data ${ageH.toFixed(1)} h old, banner ${staleNow ? 'shown' : 'hidden'}`);
-const later = await browser.newPage();
+const later = await browser.newPage({ serviceWorkers: 'block' });
 await later.addInitScript((skew) => { const now = Date.now; Date.now = () => now() + skew; }, Math.max(0, (27 - ageH) * 3.6e6));
 await later.goto(`${base}?q=holography`);
 await later.waitForFunction(() => !/Loading/.test(document.getElementById('summary').textContent));

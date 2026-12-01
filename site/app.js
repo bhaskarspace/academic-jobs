@@ -324,41 +324,88 @@ function update() {
 let timer;
 const debounced = () => { clearTimeout(timer); timer = setTimeout(() => { resetPages(); update(); }, 120); };
 
+// The index comes in two files (search/build-index.mjs): data/index.json, the open postings, answers every default
+// search; data/index-pdf.json adds the PDF/OCR terms and the expired and removed postings. The service worker (sw.js)
+// answers both from the browser's cache at once and fetches newer copies in the background; data/version.json (never
+// cached) says when the latest crawl was, so a cached copy older than that is labelled until the new one arrives.
+const fmtTime = (iso) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+const loaded = { core: null, rest: null, restFailed: false, latest: null };
+const getJson = async (url) => {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url} ${r.status}`);
+  return { json: await r.json(), cached: r.headers.get('x-aj-cache') === 'hit' };
+};
+
+function applyIndex() {
+  const { core, rest } = loaded;
+  loaded.full = Boolean(rest && rest.built === core.built);
+  engine = prepare(loaded.full ? mergePdfIndex(core, rest) : core);
+  showNotes();
+}
+
+function showNotes() {
+  const { core } = loaded;
+  const waiting = Boolean(core.pdf) && !loaded.full;
+  $('pdfnote').hidden = !waiting || (loaded.restFailed && !state.expired);
+  $('pdfnote').textContent = loaded.restFailed ? 'Expired postings could not be loaded.' : state.expired ? 'Loading expired postings and PDF text…' : 'Searching PDF text too…';
+  $('updated').textContent = `Data updated ${fmtTime(core.built)}. ${core.n} postings indexed.`;
+  // A cached copy older than the latest crawl: say which crawl is shown until the new copy is swapped in.
+  const behind = loaded.latest && Date.parse(loaded.latest) > Date.parse(core.built);
+  $('datanote').hidden = !behind;
+  if (behind) $('datanote').textContent = `Data from ${fmtTime(core.built)}; loading the latest crawl (${fmtTime(loaded.latest)})…`;
+  // The index is rebuilt only by a successful crawl, so the latest build time is the last good crawl.
+  const last = loaded.latest && Date.parse(loaded.latest) > Date.parse(core.built) ? loaded.latest : core.built;
+  const age = (Date.now() - Date.parse(last)) / 3_600_000;
+  $('stale').hidden = age <= STALE_HOURS;
+  if (age > STALE_HOURS) $('stale').replaceChildren(`The data is ${Math.round(age)} hours old: the scheduled crawl hasn't run since ${fmtTime(last)}. Deadlines and new postings may be out of date. `, el('a', { href: 'status.html' }, 'Source status'));
+  update();
+}
+
+async function loadRest() {
+  try {
+    const { json } = await getJson(loaded.core.pdf);
+    if (!loaded.rest || Date.parse(json.built) >= Date.parse(loaded.rest.built)) loaded.rest = json;
+    loaded.restFailed = false;
+  } catch (e) {
+    console.warn('Second index file not loaded:', e);
+    loaded.restFailed = true;
+  }
+  applyIndex();
+}
+
+// The service worker stored a newer copy of one file: read it (now from the cache) and swap it in.
+async function onIndexUpdated(file) {
+  try {
+    const { json } = await getJson(file);
+    const key = file.endsWith('index.json') ? 'core' : 'rest';
+    if (loaded[key] && Date.parse(json.built) < Date.parse(loaded[key].built)) return;
+    loaded[key] = json;
+    if (key === 'core' && json.pdf && loaded.rest?.built !== json.built) await loadRest();
+    else applyIndex();
+  } catch (e) { console.warn('Index update not applied:', e); }
+}
+
 async function init() {
   readUrl();
-  const res = await fetch('data/index.json');
-  if (!res.ok) throw new Error(`index ${res.status}`);
-  const idx = await res.json();
-  engine = prepare(idx);
-  $('updated').textContent = `Data updated ${new Date(idx.built).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. ${idx.n} postings indexed.`;
-  // The index is rebuilt only by a successful crawl, so its build time is the last good crawl.
-  const age = (Date.now() - Date.parse(idx.built)) / 3_600_000;
-  if (age > STALE_HOURS) {
-    $('stale').hidden = false;
-    $('stale').replaceChildren(`The data is ${Math.round(age)} hours old: the scheduled crawl hasn't run since ${new Date(idx.built).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. Deadlines and new postings may be out of date. `, el('a', { href: 'status.html' }, 'Source status'));
-  }
+  const first = await getJson('data/index.json');
+  loaded.core = first.json;
+  document.documentElement.dataset.indexFrom = first.cached ? 'cache' : 'network';
+  navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.type === 'index-updated') onIndexUpdated(e.data.file); });
   $('q').addEventListener('input', () => { state.q = $('q').value; debounced(); });
   $('sort').addEventListener('change', () => { state.sort = $('sort').value; update(); });
   $('approach').addEventListener('change', () => { state.approach = $('approach').value; savePrefs(); resetPages(); update(); });
-  $('expired').addEventListener('change', () => { state.expired = $('expired').checked; resetPages(); update(); });
+  $('expired').addEventListener('change', () => { state.expired = $('expired').checked; resetPages(); showNotes(); });
   $('more').addEventListener('click', () => { state.shown += PAGE; update(); });
   $('general-more').addEventListener('click', () => { state.generalShown += GENERAL_PAGE; update(); });
   $('related-more').addEventListener('click', () => { state.relatedShown += GENERAL_PAGE; update(); });
-  update();
-  // The PDF/OCR terms come in a second file, after search already works; results refresh when it arrives.
-  if (idx.pdf) {
-    $('pdfnote').hidden = false;
-    try {
-      const r = await fetch(idx.pdf);
-      if (!r.ok) throw new Error(`pdf index ${r.status}`);
-      engine = prepare(mergePdfIndex(idx, await r.json()));
-      update();
-    } catch (e) {
-      console.warn('PDF text index not loaded:', e);
-    } finally {
-      $('pdfnote').hidden = true;
-    }
-  }
+  applyIndex();
+  // When was the latest crawl? Tiny, never cached; offline it simply stays unknown.
+  fetch('data/version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((v) => {
+    if (v?.built) { loaded.latest = v.built; showNotes(); }
+  }).catch(() => {});
+  if (loaded.core.pdf) await loadRest();
+  // Register after both files have loaded, so its first fill comes from the HTTP cache, not a second download.
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 init().catch((e) => {
