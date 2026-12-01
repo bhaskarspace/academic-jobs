@@ -125,6 +125,11 @@ export function parseList(html, source, baseUrl) {
     }
     out.push(item);
   });
+  // Every item inside an HTML comment (NIT Andhra Pradesh's careers page): the list's markup is there and empty by the
+  // page's own choice, not broken (emptyOk sources then don't count toward "no items for N runs").
+  if (!out.length && !source._uncommented && html.includes('<!--')) {
+    Object.defineProperty(out, 'listFound', { value: parseList(html.replace(/<!--|-->/g, ''), { ...source, _uncommented: true }, baseUrl).length > 0 });
+  }
   return out;
 }
 
