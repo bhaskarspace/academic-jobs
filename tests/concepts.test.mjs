@@ -160,3 +160,23 @@ test('the repo concept file compiles and every concept has query words and field
     assert.ok(c.fields?.length, `${id} has no fields`);
   }
 });
+
+test('"Open calls" order: deadlines within 30 days, then rolling calls, then later deadlines, then undated; expired last', () => {
+  const G = (id, o) => P({ id, title: `Postdoctoral fellowships ${id}`, fields: ['hep-th', 'physics'], body: 'Applications are invited.', ...o });
+  const eng = prepare(JSON.parse(JSON.stringify(buildIndex([
+    P({ id: 'topic', title: 'Postdoc in quantum chaos', body: 'SYK.' }),
+    G('later', { deadline: '2027-03-01' }),
+    G('rolling-b', { rolling: true, firstSeen: '2026-11-10T00:00:00Z' }),
+    G('soon-2', { deadline: '2026-12-15' }),
+    G('undated', {}),
+    G('rolling-a', { rolling: true, firstSeen: '2026-11-20T00:00:00Z' }),
+    G('soon-1', { deadline: '2026-11-25' }),
+    G('edge', { deadline: '2026-12-22' }),
+    G('next', { deadline: '2026-12-23' }),
+  ], { variants, concepts, approach, built: '2026-11-22T00:00:00Z' }))));
+  const order = (o) => search(eng, 'chaos', { today, ...o }).general.results.map((x) => x.doc.id);
+  assert.deepEqual(order(), ['soon-1', 'soon-2', 'edge', 'rolling-a', 'rolling-b', 'next', 'later', 'undated']);
+  assert.deepEqual(order({ sort: 'deadline' }), order(), 'the deadline sort uses the same order in this section');
+  assert.equal(order({ sort: 'newest' })[0], 'rolling-a', '"newest" stays newest first');
+  assert.deepEqual(order({ includeExpired: true, today: '2026-12-01' }).slice(-1), ['soon-1'], 'expired goes last');
+});

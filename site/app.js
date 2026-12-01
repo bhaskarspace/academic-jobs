@@ -126,11 +126,26 @@ function marked(text, terms) {
   return highlight(text, terms, engine.variants).map((s) => (s.hit ? el('mark', {}, s.text) : s.text));
 }
 
+// A special recruitment drive: only the categories it names may apply. `rs` is the confidence
+// (m: title or list text, l: PDF only, shown with "?"), plus 'f' for a drive for foreign nationals.
+function restrictedBadge(rs) {
+  const guess = rs.startsWith('l');
+  const foreign = rs.endsWith('f');
+  const who = foreign ? 'Foreign nationals only' : 'Reserved categories only';
+  const why = foreign ? 'A special recruitment drive for foreign nationals' : 'A special recruitment drive: only candidates from the reserved categories it names (SC/ST/OBC/EWS/PwBD) may apply';
+  return el('span', { class: 'badge restricted', title: `${why}${guess ? ' (read from the PDF advert, so uncertain)' : ''}` }, `${who}${guess ? '?' : ''}`);
+}
+
 function deadlineLine(d) {
   if (d.g && d.ol) {
     return [deadlineLine({ ...d, g: undefined, ol: undefined }), ' ', el('span', { class: 'dl none', title: 'The institute no longer lists this advert; its deadline has not passed, so it may still be open' }, `· no longer on the list page (since ${fmtDate(d.g)})`)];
   }
   if (d.g) return el('span', { class: 'dl past', title: 'No source lists this advert any more; it was probably filled or withdrawn' }, `Removed from source ${fmtDate(d.g)}`);
+  if (d.cl) return el('span', { class: 'dl past', title: d.cl === 'l' ? 'The PDF advert says applications are closed' : 'The advert says it no longer takes applications' }, `Applications closed${d.cl === 'l' ? '?' : ''}`);
+  if (d.roll && d.rv && d.un) {
+    return el('span', { class: 'dl rolling', title: 'The deadline is not enforced: applications are reviewed from this date, and the advert stays open until it is taken down' },
+      `Rolling call · review from ${fmtDate(d.rv)} · listed until ${fmtDate(d.un)}`);
+  }
   if (d.roll && d.rv) return el('span', { class: 'dl rolling', title: 'Open until filled; applications are reviewed from this date' }, `Rolling call · review from ${fmtDate(d.rv)}`);
   if (d.roll) return el('span', { class: 'dl rolling' }, 'Rolling call, no fixed deadline');
   if (!d.d) {
@@ -218,7 +233,9 @@ function card({ doc: d, matched }) {
     el('h2', {}, el('a', { href: d.u, target: '_blank', rel: 'noopener' }, marked(d.t, terms))),
     place ? el('p', { class: 'where' }, place) : null,
     d.at ? el('p', { class: 'also', title: 'The same advert under another title on another board' }, 'Also listed as ', d.at.map((t, i) => [i ? '; ' : '', '“', marked(t, terms), '”'])) : null,
-    el('p', { class: 'line' }, deadlineLine(d), ...cats, ...approaches, isNew ? el('span', { class: 'badge new', title: 'First seen since your last visit' }, 'New') : null),
+    el('p', { class: 'line' }, deadlineLine(d), ...cats, ...approaches,
+      d.rs ? restrictedBadge(d.rs) : null,
+      isNew ? el('span', { class: 'badge new', title: 'First seen since your last visit' }, 'New') : null),
     d.sn ? el('p', { class: 'snippet' }, marked(d.sn, terms)) : null,
     factsLine(d, terms),
     why,

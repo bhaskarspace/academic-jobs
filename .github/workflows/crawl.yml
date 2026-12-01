@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Load state branch
         env:
@@ -65,13 +65,13 @@ jobs:
             echo "::error::No state branch. Dispatch with bootstrap=true only for the very first run."; exit 1
           fi
 
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: .cache
           key: crawl-cache-${{ github.run_id }}
           restore-keys: crawl-cache-
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -90,14 +90,14 @@ jobs:
           if [ "$BOOTSTRAP" = "true" ]; then ARGS="$ARGS --bootstrap"; fi
           node crawler/run.mjs $ARGS
 
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: always()
         with:
           path: .cache
           key: crawl-cache-${{ github.run_id }}
 
       - name: Snapshot state (90-day artifact)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: state-${{ github.run_id }}
           path: .state/*.json
@@ -120,10 +120,20 @@ jobs:
           gh label create source-health --color d93f0b --description "Opened and closed by the crawl's health report" 2>/dev/null || true
           node tools/health-issues.mjs
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.ref_name == 'main'
         with:
           path: dist
+
+      # A branch test never deploys; keep its site so tools/smoke.mjs can check it (serve the folder,
+      # then run smoke with --url). Same content the public site would carry (email check above).
+      - name: Keep the test site (branch runs)
+        if: github.ref_name != 'main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-test-${{ github.run_id }}
+          path: dist
+          retention-days: 7
 
       - name: Push state (single orphan commit, force-pushed)
         env:
@@ -160,4 +170,4 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -123,7 +123,9 @@ export function parseQuery(engine, q) {
 
 // Removed from every source counts as expired: hidden unless expired postings are shown. A posting
 // only gone from an institute's list page (`ol`) stays until its own deadline.
-export const isExpired = (d, today) => Boolean((d.g && !d.ol) || (d.d && d.d < today));
+// Expired: removed from every source (unless its deadline is still ahead), past its deadline, past
+// a soft deadline's listed-until date, or closed in the advert's own words.
+export const isExpired = (d, today) => Boolean((d.g && !d.ol) || (d.d && d.d < today) || (d.un && d.un < today) || d.cl);
 
 /** Does a document match a field facet? `physics` is the group of every physics field. */
 export function fieldFacet(d, key) {
@@ -270,6 +272,12 @@ export function search(engine, q, { category = null, field = null, approach = nu
     if (!a.doc.d !== !b.doc.d) return a.doc.d ? -1 : 1;
     return (a.doc.d ?? '').localeCompare(b.doc.d ?? '') || newest(a, b);
   };
+  // "Open calls" order: deadlines within the next 30 days (soonest first), then rolling calls, then later
+  // deadlines, then undated calls; expired ones last. A rolling call has no deadline, and sorting it after
+  // every dated call buried standing faculty calls (IITB L-10) under months of fixed deadlines.
+  const soon = new Date(Date.parse(today) + 30 * 864e5).toISOString().slice(0, 10);
+  const openRank = (d) => (isExpired(d, today) ? 4 : d.d && d.d <= soon ? 0 : d.roll ? 1 : d.d ? 2 : 3);
+  const openCalls = (a, b) => openRank(a.doc) - openRank(b.doc) || (a.doc.d ?? '').localeCompare(b.doc.d ?? '') || newest(a, b);
   const relevance = (a, b) => b.score - a.score || newest(a, b);
   results = [...results].sort(sort === 'deadline' ? deadline : sort === 'newest' ? newest : mode === 'browse' ? newest : relevance);
 
@@ -285,7 +293,7 @@ export function search(engine, q, { category = null, field = null, approach = nu
       && approachFacet(d, approach) && fieldFacet(d, field)
       && (!category || d.cats.some((c) => c.category === category)))
       .map((doc) => ({ doc, score: 0, matched: [] }));
-    general = { fields, results: gen.sort(sort === 'newest' ? newest : deadline) };
+    general = { fields, results: gen.sort(sort === 'newest' ? newest : openCalls) };
   }
   return { results, mode, counts, general };
 }

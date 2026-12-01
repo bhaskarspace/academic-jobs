@@ -11,10 +11,12 @@ const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i
 let base = opt('url');
 const shots = opt('shots');
 let server;
+// --dist DIR serves another built site (a branch test's site-test-<run id> artifact) with the strict checks.
+const DIST = opt('dist', 'dist');
 if (!base) {
   const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
   server = createServer(async (req, res) => {
-    const p = path.join('dist', decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
+    const p = path.join(DIST, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
     try { res.writeHead(200, { 'content-type': TYPES[path.extname(p)] ?? 'application/octet-stream' }); res.end(await readFile(p)); }
     catch { res.writeHead(404); res.end(); }
   }).listen(0);
@@ -213,6 +215,27 @@ check('"data is N hours old" warning on search and status pages after 26 h', /da
   posted('a standing call (IMSc or RRI postdoc) reads "Rolling call" and never "possibly closed"', Boolean(roll && /Rolling call/.test(roll.line) && !/possibly closed/.test(roll.line)), roll ? roll.line : 'not found');
 }
 
+// Phase 8: IIT postings. All depend on what is posted now: warnings on the live site.
+{
+  const iit = (j) => /Indian Institute of Technology|\bIIT\b/.test(`${j.where} ${j.sources}`);
+  const jrf = (await run('?q=junior%20research%20fellow%20IIT&expired=1&f=')).jobs.find(iit);
+  posted('an IIT JRF or project position is searchable', Boolean(jrf), jrf ? `${jrf.title} (${jrf.where})` : 'not found');
+  const pd = (await run('?q=postdoctoral%20fellow%20IIT&cat=postdoc&expired=1&f=')).jobs.find(iit);
+  posted('an IIT postdoc is searchable', Boolean(pd), pd ? `${pd.title} (${pd.where})` : 'not found');
+  // Rolling calls have no deadline, so they sort last in "Open calls": show the whole section first.
+  await run('?q=holography&f=physics&cat=faculty');
+  for (let i = 0; i < 20 && await page.isVisible('#general-more'); i++) await page.click('#general-more');
+  const open = (await page.evaluate(() => [...document.querySelectorAll('#general .job')].map((j) => ({
+    title: j.querySelector('h2').textContent, where: j.querySelector('.where')?.textContent ?? '',
+    sources: j.querySelector('.sources').textContent, line: j.querySelector('.line').textContent, general: true,
+  })))).find((j) => iit(j) && /Rolling call/.test(j.line));
+  posted('an IIT rolling faculty call that lists Physics shows under "Open calls" for a physics query', Boolean(open), open ? `${open.title} (${open.where})` : 'not found');
+  const drive = (await run('?q=special%20recruitment%20drive&expired=1&f=')).jobs.find((j) => j.badges.some((b) => /Reserved categories only|Foreign nationals only/.test(b)));
+  posted('a special recruitment drive shows its badge', Boolean(drive), drive ? `${drive.title}: ${drive.badges.join(', ')}` : 'not found');
+  const soft = (await run('?q=postdoctoral%20review&f=')).jobs.find((j) => /AcademicJobsOnline|MathJobs/.test(j.sources) && /review from/.test(j.line));
+  posted('an AJO/MathJobs soft deadline reads "Rolling call · review from …"', Boolean(soft), soft ? `${soft.title}: ${soft.line}` : 'not found');
+}
+
 await page.goto(`${base}status.html`);
 await page.waitForFunction(() => !/Loading/.test(document.getElementById('lede').textContent));
 const st = await page.evaluate(() => ({
@@ -241,6 +264,17 @@ check('status page lists every Phase 7 institute source (crawled, partial or lin
   posted('Phase 7 crawled sources are green', ok7.length === 0, ok7.join(', ') || 'all OK');
 }
 
+// Phase 8: every IIT source (config/sources.yaml ids iit-*) is on the status page, green, backfilling,
+// or a link-out: never failing or "not crawled". Code behaviour: strict on the live site too.
+{
+  const iitIds = health ? Object.keys(health.sources).filter((id) => id.startsWith('iit-')) : [];
+  const states = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#sources tbody tr')]
+    .map((tr) => [tr.querySelector('.id')?.textContent, tr.querySelector('.pill')?.textContent]).filter(([id]) => id)));
+  const bad = iitIds.filter((id) => !/^(OK|Link-out|Backfilling, \d+ waiting)$/.test(states[id] ?? ''));
+  check('every IIT source on the status page is OK, backfilling or a link-out', iitIds.length >= 65 && bad.length === 0,
+    `${iitIds.length} IIT sources${bad.length ? `; ${bad.map((id) => `${id}: ${states[id] ?? 'missing'}`).join(', ')}` : ''}`);
+}
+
 // A source with more new PDFs than one run fetches shows "Backfilling, N waiting", not OK.
 {
   const fill = await browser.newPage();
@@ -259,7 +293,7 @@ check('status page lists every Phase 7 institute source (crawled, partial or lin
 }
 
 check('status summary line counts OK, link-outs, warnings, failing', /^\d+ OK · \d+ link-outs? · \d+ warnings? · \d+ failing/.test(st.summary), st.summary);
-const ORDER = { fail: 0, warn: 1, skip: 2, ok: 3, idle: 4 };
+const ORDER = { fail: 0, warn: 1, skip: 2, fill: 3, ok: 3, idle: 4 }; // as site/status.js
 check('… problem rows first, institution pages grouped, Last OK on one line',
   st.pills.length > 0 && st.groups.some((g) => /IISER Pune/.test(g)) && !st.dateWraps
   && st.pills.slice(0, st.pills.findIndex((p) => ORDER[p] >= 2) >>> 0).every((p) => ORDER[p] < 2),

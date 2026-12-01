@@ -8,11 +8,25 @@
 //     ref?, body?, subject?, pi?   selectors (text)
 //     pdf?,                    anchors to PDF adverts inside the item
 //     dates?: { sel, label, map: {labelPrefix: deadline|posted} }   one element per date
+//     range?,                  selector of a "start – end" date pair: posted and deadline
 //     labels?: { sel, map: {labelPrefix: deadline|posted|ref} }      "Label: value" runs in one text
+//             (sel '@self': the whole item's text)
+//     scope?: 'next'           the item is a heading; its posting is it plus the siblings up to the next one
+//     group?: { closest, title, into: title|body, join? }   the heading of the block an item sits in
+//             (join: text between heading and title in the title, default " ")
+//             (IIT BHU: "Rolling" / "Special Drive" above each advert button; IIT Delhi: section h3)
 //   }
+//   Special values: title '@self' (the item's own text), link '@self' (the item's href),
+//   pdf '@next' (document links among the item's following siblings, up to the next item: IIT
+//   Delhi puts the PDF button after each paragraph), pdf '@attr:data-pdf' (a link in an attribute:
+//   IIT BHU's <button data-pdf>, or IIT Roorkee's onclick="window.open('…')").
+//   titlePrefix: text put before every title ("Research Scientist positions: ")
+//   titleDates: { posted?: regex, deadline?: regex }   a date inside the title (group 1), and
+//   titleStrip: regex   text cut from the title (IIT Roorkee: "Advertisement dated November 26, 2026:
+//               Advertisement for the position(s) of Project Fellow …")
 import * as cheerio from 'cheerio';
 import { clean } from '../lib/text.mjs';
-import { parseDate } from '../lib/dates.mjs';
+import { parseDate, findDates } from '../lib/dates.mjs';
 import { crawlListing, byLabel, blockText, parseDetail } from '../lib/listing.mjs';
 
 export { parseDetail };
@@ -41,24 +55,34 @@ export function parseList(html, source, baseUrl) {
   const L = source.list;
   const text = ($el, sel) => (sel ? clean($el.find(sel).first().text()) : '');
   const out = [];
+  const DOC = /\.(pdf|docx?)(?:$|[?#])/i;
   $(L.item).each((_, el) => {
-    const $el = $(el);
-    const titles = L.title === '@lead' ? [] : L.titleAll
+    // scope 'next': the item is a heading, and its posting runs over the following siblings up to the
+    // next heading of the same kind (IIT Palakkad: h2, a "Ref:" line, "Deadline: …", "More Details").
+    const $el = L.scope === 'next' ? $('<div></div>').append($(el).clone(), $(el).nextUntil(el.tagName).clone()) : $(el);
+    const titles = L.title === '@lead' ? [] : L.title === '@self' ? [clean($el.text())].filter(Boolean) : L.titleAll
       ? [...new Set($el.find(L.title).map((_, t) => clean($(t).text())).get().filter(Boolean))]
       : [clean($el.find(L.title).first().text())].filter(Boolean);
     let title = titles.join('; ');
     const item = {};
     if (L.labels) {
-      const v = labelled(clean($el.find(L.labels.sel).first().text()), L.labels.map);
+      const v = labelled(L.labels.sel === '@self' ? blockText($, $el[0]).replace(/\n/g, ' ') : clean($el.find(L.labels.sel).first().text()), L.labels.map);
       for (const k of ['ref', 'posted', 'deadline']) if (v[k]) item[k] = v[k];
       if (!title && L.title === '@lead') title = v.lead;
     }
     if (!title) return;
-    item.title = title;
+    let group = '';
+    if (L.group) group = clean($el.closest(L.group.closest).find(L.group.title).first().text());
+    for (const [role, re] of Object.entries(source.titleDates ?? {})) {
+      const d = parseDate(new RegExp(re, 'i').exec(title)?.[1] ?? '');
+      if (d) item[role] = d;
+    }
+    const shown = source.titleStrip ? clean(title.replace(new RegExp(source.titleStrip, 'i'), '')) || title : title;
+    item.title = `${source.titlePrefix ?? ''}${group && L.group.into !== 'body' ? `${group}${L.group.join ?? ' '}` : ''}${shown}`;
     if (L.link) {
-      const href = $el.find(L.link).first().attr('href');
+      const href = L.link === '@self' ? $el.attr('href') : $el.find(L.link).first().attr('href');
       if (!href) return;
-      item.url = new URL(href, baseUrl).toString();
+      try { item.url = new URL(href.trim(), baseUrl).toString(); } catch { return; }
     }
     if (L.ref) {
       const $r = $el.find(L.ref).first().clone();
@@ -66,9 +90,23 @@ export function parseList(html, source, baseUrl) {
       item.ref = clean($r.text()) || item.ref || null;
     }
     if (L.body) { const b = $el.find(L.body); if (b.length) item.body = b.map((_, e) => blockText($, e)).get().join('\n'); }
+    if (group && L.group.into === 'body') item.body = [group, item.body].filter(Boolean).join('\n');
     if (L.subject) item.subject = [...new Set($el.find(L.subject).map((_, t) => clean($(t).text())).get().filter(Boolean))].join('; ') || null;
     if (L.pi) item.pi = text($el, L.pi) || null;
-    if (L.pdf) item.pdfUrls = [...new Set($el.find(L.pdf).map((_, a) => $(a).attr('href')).get().filter((h) => h && !/\/$/.test(h)).map((h) => new URL(h, baseUrl).toString()))];
+    if (L.pdf) {
+      // An attribute may hold the URL itself (data-pdf) or a script call (onclick="window.open('…')").
+      const fromAttr = (v) => (v && /window\.open|location/.test(v) ? /['"]([^'"]+)['"]/.exec(v)?.[1] : v);
+      const hrefs = L.pdf.startsWith('@attr:') ? [fromAttr($el.attr(L.pdf.slice(6)))]
+        : L.pdf === '@next' ? (() => { const sib = $el.nextUntil(el.tagName); return sib.filter('a').add(sib.find('a')).map((_, a) => $(a).attr('href')).get().filter((h) => DOC.test(h ?? '')); })()
+          : $el.find(L.pdf).map((_, a) => $(a).attr('href')).get();
+      const abs = (h) => { try { return new URL(h.trim(), baseUrl).toString(); } catch { return null; } };
+      item.pdfUrls = [...new Set(hrefs.filter((h) => h && !/\/$/.test(h)).map(abs).filter(Boolean))];
+    }
+    if (L.range) {
+      // "Start/End Dates: ( 20/11/2026 - 06/12/2026 )" (IIT Dharwad): posted, then deadline.
+      const ds = findDates(clean($el.find(L.range).first().text()));
+      if (ds.length) { item.posted = ds[0].date; if (ds.length > 1) item.deadline = ds[ds.length - 1].date; }
+    }
     if (L.dates) {
       $el.find(L.dates.sel).each((_, d) => {
         const $d = $(d);

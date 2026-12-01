@@ -4,7 +4,9 @@ const ORDER = ['phd', 'postdoc', 'faculty', 'fellowship', 'other'];
 const RANK = { high: 3, medium: 2, low: 1 };
 
 export function makeCategorizer(cfg) {
-  const rules = (cfg.rules || []).map((r) => ({ re: new RegExp(r.pattern, 'i'), category: r.category }));
+  // A rule with `text:` fires on the title only when the advert text also matches (a project
+  // scientist post that requires a PhD); without text it can't fire.
+  const rules = (cfg.rules || []).map((r) => ({ re: new RegExp(r.pattern, 'i'), text: r.text ? new RegExp(r.text, 'i') : null, category: r.category }));
   const structured = cfg.structured || {};
   // Structured values that mean something else in context (INSPIRE VISITOR at an Indian research
   // institute is the postdoc position): either the institution or the text pattern is enough.
@@ -31,8 +33,8 @@ export function makeCategorizer(cfg) {
       if (c.scheme !== scheme || !values.some((v) => String(v ?? '').trim() === c.value)) continue;
       if ((c.inst && c.inst.test(institution)) || (c.text && c.text.test(`${title}\n${body}`))) add(c.category, c.confidence ?? 'medium');
     }
-    for (const r of rules) if (r.re.test(title)) add(r.category, 'medium');
-    if (!got.size && body) for (const r of rules) if (r.re.test(body)) add(r.category, 'low');
+    for (const r of rules) if (r.re.test(title) && (!r.text || r.text.test(body))) add(r.category, 'medium');
+    if (!got.size && body) for (const r of rules) if (!r.text && r.re.test(body)) add(r.category, 'low');
     if (!got.size) add('other', 'low');
     // "other" is only kept when nothing more specific fired.
     if (got.size > 1) got.delete('other');

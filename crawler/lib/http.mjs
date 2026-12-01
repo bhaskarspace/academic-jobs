@@ -124,9 +124,11 @@ export class Http {
     return run;
   }
 
-  #raw(url, headers, signal) {
+  #raw(url, headers, signal, { method = 'GET', body } = {}) {
     const timeout = AbortSignal.timeout(this.timeoutMs);
     return fetch(url, {
+      method,
+      body,
       headers: { 'User-Agent': UA, Accept: '*/*', ...(this.hostHeaders.get(new URL(url).host) ?? {}), ...headers },
       redirect: 'follow',
       signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
@@ -146,9 +148,16 @@ export class Http {
    * @param {boolean} [opt.ignoreRobots] only for sources with a recorded `permission:`
    * @param {number}  [opt.maxBytes]     stop and throw TooLarge (code TOO_LARGE) past this size
    * @param {AbortSignal} [opt.signal]  the source's watchdog (see withSignal)
+   * @param {string}  [opt.method]       'POST' for a read-only JSON API that takes its query as a
+   *                                     body (IIT Madras IC&SR); never conditional
+   * @param {object}  [opt.body]         sent as JSON with a POST
+   * @param {string}  [opt.encoding]     decode the body with this charset when the server's header
+   *                                     is missing or wrong (IIT Kharagpur SRIC sends Windows-1252)
    */
-  async get(url, { binary = false, conditional = true, ignoreRobots = false, accept, maxBytes = 0, signal } = {}) {
+  async get(url, { binary = false, conditional = true, ignoreRobots = false, accept, maxBytes = 0, signal, method = 'GET', body, encoding } = {}) {
     if (signal?.aborted) throw new Aborted(url);
+    if (method !== 'GET' && method !== 'POST') throw new Error(`unsupported method ${method}`);
+    if (method === 'POST') conditional = false;
     const u = new URL(url);
     if (!ignoreRobots) {
       const why = blockedReason(await this.robotsFor(u.origin), url);
@@ -163,6 +172,8 @@ export class Http {
       if (conditional && m && cp) cached = await readFile(cp).catch(() => null);
       const headers = {};
       if (accept) headers.Accept = accept;
+      const send = method === 'POST' ? { method, body: JSON.stringify(body ?? {}) } : {};
+      if (method === 'POST') headers['Content-Type'] = 'application/json';
       if (cached) {
         if (m.etag) headers['If-None-Match'] = m.etag;
         if (m.lastModified) headers['If-Modified-Since'] = m.lastModified;
@@ -174,11 +185,11 @@ export class Http {
         if (signal?.aborted) throw new Aborted(url);
         this.stats.requests++;
         try {
-          const res = await this.#raw(url, headers, signal);
+          const res = await this.#raw(url, headers, signal, send);
           if (res.status === 304 && cached) {
             await res.arrayBuffer().catch(() => {});
             this.stats.notModified++;
-            return { url, status: 304, notModified: true, contentType: m.contentType, body: binary ? cached : cached.toString('utf8') };
+            return { url, status: 304, notModified: true, contentType: m.contentType, body: binary ? cached : decode(cached, encoding ? `;charset=${encoding}` : m.contentType ?? '') };
           }
           if (res.status === 429 || res.status >= 500) {
             await res.arrayBuffer().catch(() => {});
@@ -204,7 +215,7 @@ export class Http {
             await mkdir(path.dirname(cp), { recursive: true });
             await writeFile(cp, buf);
           }
-          return { url: res.url || url, status: res.status, notModified: false, contentType, body: binary ? buf : decode(buf, contentType) };
+          return { url: res.url || url, status: res.status, notModified: false, contentType, body: binary ? buf : decode(buf, encoding ? `;charset=${encoding}` : contentType) };
         } catch (e) {
           if (e instanceof HttpError) { this.stats.errors++; throw e; }
           if (e instanceof TooLarge) throw e;

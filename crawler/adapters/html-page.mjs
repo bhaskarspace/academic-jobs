@@ -20,6 +20,7 @@ export function parsePage(html, source) {
   $t.find('script,style,nav,header,footer').remove();
   if (source.sections) $t.find(source.sections.heading).each((_, h) => { $(h).prepend(MARK); });
   $t.find('p,div,br,li,tr,h1,h2,h3,h4,h5,h6').each((_, el) => { $(el).append('\n'); });
+  $t.find('td,th').each((_, el) => { $(el).append(' '); }); // "window 13/10/2026 16/11/2026", not "window13/10/202616/11/2026"
   return clean($t.text());
 }
 

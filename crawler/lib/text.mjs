@@ -21,8 +21,12 @@ export function clean(s) {
 }
 
 // First ~max characters, cut at a word boundary. This is the only ad text the public site ships.
+// Email addresses (a@b.ac.in, a%40b, a(at)b.org, a[at]b, a_at_b), with an "Email:" label just before
+// one. The snippet ships verbatim in the public index, which never carries an address.
+const SNIPPET_EMAIL = /(?:\b(?:e-?mail|email\s+id|contact)\s*(?:id\s*)?[:\-–]?\s*)?[A-Za-z0-9._%+-]+(?:@|%40|\s?[[(]\s*at\s*[\])]\s?|_at_)[A-Za-z0-9-]+(?:\s?(?:\.|[[(]\s*dot\s*[\])])\s?[A-Za-z0-9-]+)+/gi;
+
 export function snippet(text, max = 240) {
-  const t = clean(text).replace(/\s+/g, ' ');
+  const t = clean(String(text ?? '').replace(SNIPPET_EMAIL, ' ')).replace(/\s+/g, ' ').replace(/\s+([,;.)])/g, '$1');
   if (t.length <= max) return t;
   const cut = t.slice(0, max);
   const sp = cut.lastIndexOf(' ');

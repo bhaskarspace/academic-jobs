@@ -369,12 +369,18 @@ test('a stated last date beats a rolling phrase; a review-start date of an until
   assert.equal(both.rolling, false);
   const noFill = await of('consideration-without-until-filled');
   assert.equal(noFill.rolling, false, 'no "until filled": not a standing call');
-  // Boards: no deadline field, review-start text → rolling with the review date; a deadline field still wins.
+  // Boards: no deadline field, review-start text → rolling with the review date. A deadline field
+  // still wins, unless the text starts the review on that same date (Phase 8: such a board deadline
+  // is a review date) and the board doesn't mark it enforced.
   const body = (await fx('rolling/review-begins.txt')).split('\n').slice(1).join('\n');
   const ajo = norm({ scheme: 'ajo', values: ['Postdoctoral'], title: 'Postdoc', body });
   assert.deepEqual([ajo.rolling, ajo.deadline, ajo.reviewFrom], [true, null, '2026-12-01']);
   const ajoDl = norm({ scheme: 'ajo', values: ['Postdoctoral'], title: 'Postdoc', body, deadline: '2026-12-01' });
-  assert.deepEqual([ajoDl.rolling, ajoDl.deadline], [false, '2026-12-01']);
+  assert.deepEqual([ajoDl.rolling, ajoDl.deadline, ajoDl.reviewFrom], [true, null, '2026-12-01']);
+  const ajoOther = norm({ scheme: 'ajo', values: ['Postdoctoral'], title: 'Postdoc', body, deadline: '2026-11-20' });
+  assert.deepEqual([ajoOther.rolling, ajoOther.deadline], [false, '2026-11-20'], 'a board deadline on another date wins');
+  const ajoEnf = norm({ scheme: 'ajo', values: ['Postdoctoral'], title: 'Postdoc', body, deadline: '2026-12-01', enforced: true });
+  assert.deepEqual([ajoEnf.rolling, ajoEnf.deadline], [false, '2026-12-01'], 'an enforced deadline wins');
   assert.equal(reviewStart('Review begins 1 Dec 2026.'), null);
   // The card record carries the review date only for a rolling call.
   const idx = buildIndex([{ id: 'a', firstSeen: '2026-11-24', ...(await of('review-begins')) }, { id: 'b', firstSeen: '2026-11-24', ...last }], { built: '2026-11-24T00:00:00Z' });

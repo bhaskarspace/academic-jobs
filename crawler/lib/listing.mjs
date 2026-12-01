@@ -6,11 +6,20 @@
 //            a page has no open advert (deadline today or later, or no deadline but posted in
 //            the last OPEN_WITHOUT_DEADLINE_DAYS days), or no rows, or `max`.
 //   match / exclude:  regexes (case-insensitive) a row title must / must not match.
-//   skipOld: true     drop rows whose title names only past years ("… January 2024").
+//   skipOld: true     drop rows whose title names only past years ("… January 2024"); for an undated
+//                     row with no year in its title, the year folder in its link counts.
 //   maxAgeDays: N     drop rows with no deadline posted more than N days ago (a page that keeps
 //                     years of undated adverts, as SINP does).
+//   maxExpiredDays: N drop rows whose deadline passed more than N days ago (archives of hundreds of
+//                     closed adverts on one page: IIT Kanpur DoRD, IIT BHU, IIT Delhi IRD).
 //   detail:  { text?, rows?, rowMap?, pdf? }   fetched once per new, unexpired row.
 //   pdfs: false       link to PDFs but never fetch them (robots.txt disallows the PDF folder).
+//   request: { method, body, encoding }   options for the list request (json-api endpoints).
+//   rollingRows: true   every row is a standing opening (a "current openings" list with no dates).
+//   titleStrip: regex   cut from every title (html-list applies it before reading titleDates).
+//   httpsLinks: true    http:// links to the list page's own host (with or without www.) are fetched over
+//                       https (IIT Mandi links its PDFs over http, and port 80 doesn't answer). Opt-in, since
+//                       changing a crawled source's links would change its postings' source ids.
 // A row is { title, url?, ref?, deadline?, posted?, body?, subject?, pi?, pdfUrls? }.
 import * as cheerio from 'cheerio';
 import { clean, canonicalUrl } from './text.mjs';
@@ -41,6 +50,7 @@ export function blockText($, el) {
   const $t = $(el).clone();
   $t.find('script,style').remove();
   $t.find('p,div,br,li,tr,h1,h2,h3,h4,h5,h6').each((_, e) => { $(e).append('\n'); });
+  $t.find('td,th').each((_, e) => { $(e).append(' '); });
   return clean($t.text());
 }
 
@@ -68,10 +78,15 @@ export function parseDetail(html, source, baseUrl) {
 
 function keepRow(row, source, year, today) {
   if (source.maxAgeDays && !row.deadline && row.posted && row.posted < addDays(today, -source.maxAgeDays)) return false;
+  if (source.maxExpiredDays != null && row.deadline && row.deadline < addDays(today, -source.maxExpiredDays)) return false;
   if (source.match && !new RegExp(source.match, 'i').test(row.title)) return false;
   if (source.exclude && new RegExp(source.exclude, 'i').test(row.title)) return false;
   if (source.skipOld) {
-    const years = (row.title.match(/\b20\d\d\b/g) ?? []).map(Number);
+    let years = (row.title.match(/\b20\d\d\b/g) ?? []).map(Number);
+    // No year in the title and no date at all: the year folder in its link ("/2024/project/…", IIT BHU).
+    if (!years.length && !row.deadline && !row.posted) {
+      years = [row.url, ...(row.pdfUrls ?? [])].flatMap((u) => [...String(u ?? '').matchAll(/\/(20\d\d)\//g)].map((m) => Number(m[1])));
+    }
     if (years.length && Math.max(...years) < year) return false;
   }
   return true;
@@ -92,11 +107,15 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
   const seen = new Set();
   let partial = false;
   let pagesRead = 0;
+  let listFound = false;
   for (let n = 1; n <= max; n++) {
     const url = n === 1 ? source.url : P.next.replace('{n}', String(n));
-    const res = await http.get(url);
+    // `request:` (json-api): a POST body or a charset override for the list endpoint.
+    const res = await http.get(url, source.request ?? {});
     pagesRead++;
-    const got = parsePage(res.body, source, res.url).filter((r) => r.title);
+    const parsed = parsePage(res.body, source, res.url);
+    listFound ||= Boolean(parsed.listFound);
+    const got = parsed.filter((r) => r.title);
     const fresh = got.filter((r) => { const k = `${r.ref ?? ''}\t${r.url ?? ''}\t${r.title}`; if (seen.has(k)) return false; seen.add(k); return true; });
     rows.push(...fresh);
     if (!P || !fresh.length) break; // past the last page (or the site repeats its last page)
@@ -113,6 +132,17 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
       const rest = r.title.slice(m[0].length).trim();
       if (rest) r.title = rest.replace(/^[“"](.+?)[”"]/, '$1');
     }
+  }
+  if (source.httpsLinks) {
+    const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return null; } };
+    const own = host(source.url ?? source.urls?.[0]);
+    const up = (u) => (u && /^http:\/\//i.test(u) && host(u) === own ? u.replace(/^http:/i, 'https:') : u);
+    for (const r of rows) { r.url = up(r.url); if (r.pdfUrls) r.pdfUrls = r.pdfUrls.map(up); }
+  }
+  // titleStrip (any adapter): link text that is not part of the title ("… Click here to apply").
+  if (source.titleStrip) {
+    const re = new RegExp(source.titleStrip, 'i');
+    for (const r of rows) r.title = clean(r.title.replace(re, ' ')) || r.title;
   }
   // A deadline written into the list title ("… [Last date: 05.06.2026]", "(Last Date :28-02-2024)")
   // is list data: it dates the row, so an expired row's detail page isn't fetched.
@@ -152,7 +182,8 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
     const pdfUrls = [...new Set([...(row.pdfUrls ?? []), ...(detail.pdfUrls ?? [])])];
     items.push({
       source: source.id,
-      sourceId: `${source.id}:${row.ref || url}`,
+      // `key` (json-api): a row id when one advert number covers several posts (IIT Kharagpur SRIC).
+      sourceId: `${source.id}:${row.key || row.ref || url}`,
       url,
       aliases: ownUrl ? [canonicalUrl(url)] : [],
       title: row.title,          // English part is extracted in normalize
@@ -168,7 +199,7 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
       fixedCategories: source.categories ?? undefined,
       fixedFields: source.fields ?? undefined,
       admissions: source.admissions || undefined,
-      rolling: row.rolling || undefined,
+      rolling: row.rolling || source.rollingRows || undefined,
       pdfUrls,
       noPdfFetch: source.pdfs === false || undefined,
     });
@@ -177,6 +208,7 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
   Object.defineProperty(items, 'partial', { value: partial });
   Object.defineProperty(items, 'oldestPosted', { value: posted[0] ?? null });
   Object.defineProperty(items, 'rowsSeen', { value: rows.length }); // before filters: the markup still matched
+  Object.defineProperty(items, 'listFound', { value: listFound || rows.length > 0 }); // the list's markup is there, even if empty
   log(`${items.length} rows${rows.length !== kept.length ? ` (${rows.length - kept.length} filtered out)` : ''} from ${pagesRead} page${pagesRead > 1 ? 's' : ''}${partial ? ' (stopped: the last page read had no open advert)' : ''}, ${fetched} detail pages fetched${detailErrors ? `, ${detailErrors} detail errors` : ''}`);
   return items;
 }

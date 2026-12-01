@@ -31,7 +31,7 @@ Every institute's posting fields are title, a posted date and/or last date, and 
 |---|---|---|---|---|
 | **IISERs** | All seven since Phase 6: Pune, Kolkata, Mohali, Bhopal, TVM, Tirupati, Berhampur (see "IISERs (Phase 6)" below). Bhopal's adverts sit under `/assets_external/`, which robots.txt allows; Tirupati's jobs pages are server-rendered with `?selected_category=` | — | — | Pune about 216 rows, Berhampur 95 adverts, TVM ~775 (31 pages) |
 | **Research institutes** | Since Phase 7 (see "Research institutes (Phase 7)" below): IISc, ICTS, IOP, SINP, RRI, S.N. Bose, IUCAA, TIFR-H, NCRA, ISI Bangalore, ARIES | NISER, JNCASR, IIA | TIFR Mumbai, HRI, IPR (`Disallow: /`); PRL (robots.txt 403); IACS (robots.txt intent); IMSc (Cloudflare blocks runners); ISI Kolkata and NCBS (runner timeouts); CMI (unreachable) | SINP keeps ~230 rows back to 2022 |
-| **IITs** (23) | KGP, B, M (crawl-delay 10), K, D, G, R (URL-encode paths with spaces), BBS (www only), H, J, Indore, Mandi, BHU, Palakkad, ISM, Goa (RSS), Dharwad | Patna (`*.pdf` disallowed, Next.js) | Gandhinagar (Cloudflare). Ropar, Tirupati and Jammu (JS SPAs; JS phase). Bhilai (redirects to an error page) | Varies |
+| **IITs** (23; re-audited 2026-11-30, see "IITs (Phase 8)" below) | KGP, B, M (crawl-delay 10), K, D, G, R, BBS (www only), H, J, Indore, Mandi, BHU, Palakkad, ISM, Goa, Dharwad, Bhilai, Ropar | KGP faculty, IITB IRCC, IITM PhD and IITJ projects are link-outs inside included IITs | Gandhinagar (Cloudflare), Patna (data under a disallowed `/api/`), Tirupati and Jammu (lists built in the browser) | IITK DoRD 722 rows, BHU 695, IITD IRD 630, Palakkad 257 |
 | Suggested additions | TIFR-H, NCBS, CMI, ISI Kolkata/Bangalore, IIA, ARIES, NCRA (all above); later: IMSc-affiliated HBNI, which is HTTP only | | | |
 
 Problems the crawler has to handle (all were seen in the audit):
@@ -182,6 +182,39 @@ verdict for the paths used.
 | TIFR Mumbai, HRI, IPR | — | — | `Disallow: /` for `*` (TIFR allows only Googlebot) | **link-out** (now listed on the status page as sources) |
 | PRL | — | — | robots.txt returns 403 | **link-out** |
 
+### IITs (Phase 8, 2026-11-30)
+Re-audited from the Mac with the project UA, robots.txt first, at least 2 s per host. Three things changed
+since 22 Nov: several lists are now JavaScript shells over a public JSON endpoint (read with the new
+`json-api` adapter: same UA, robots, delays, no cookies), Patna moved its data under a disallowed
+`/api/`, and Bhilai's error-page redirect is gone (only a stale menu link redirects). "robots" is the
+verdict for the paths used.
+
+| IIT | Pages (source ids) | Kind | robots.txt / TLS | Verdict |
+|---|---|---|---|---|
+| Kharagpur | SRIC project positions (`iit-kgp-sric`), rolling PhD admission (`iit-kgp-phd`) | SRIC: JSON (`erp…/SricWeb/viewTemporaryJobDetails.htm`, 35 rows; one ref no. covers several posts, so rows key on ref + designation code). PhD: page | www `Allow: /`; erp 404 | include. Faculty and IPDF lists (`erp…/Jobs/auth/facapps.htm`) return an empty list without a session cookie: **link-out** (`iit-kgp-faculty`) |
+| Bombay | /career/apply tab 0 (`iit-b-faculty`, rolling L-10/25-26 and foreign-faculty adverts, detail pages), IPDF (`iit-b-ipdf`), Research Scientist (`iit-b-research-scientist`), PhD (`iit-b-phd`) | Drupal pages | Drupal defaults | include. IRCC current openings (`ep.iitb.ac.in` SAP portal) answer "browser not supported": **link-out** (`iit-b-ircc`) |
+| Madras | IC&SR (`iit-m-icsr`), faculty (`iit-m-faculty`) | IC&SR: read-only POST query `careers_api/getPublicAnnounceList` `{page, limit}` that its Angular page sends. Faculty: facapp page ("Online application is closed": closed cue) | www `Crawl-delay: 10`, `/node/` disallowed (not used) | include. PhD portal (research.iitm.ac.in) is a JS app: **link-out** (`iit-m-phd`, Phase 9) |
+| Kanpur | faculty current openings (`iit-k-faculty`, detail pages on /dofa/), IPDF (`iit-k-ipdf`), DoRD (`iit-k-dord`), PhD (`iit-k-phd`) | list, pages, 722-row table | `/main/*` disallowed (not used) | include; DoRD cut at 60 days past deadline |
+| Delhi | jobs page sections (`iit-d-faculty`, PDFs after each paragraph), IRD (`iit-d-ird`), PhD (`iit-d-phd`) | IRD: JSON `ird.iitd.ac.in/api/project-positions` (630 rows; the post is named only in the PDF, at `/api/{FilePath}`) | `/includes/`, `/for-faculty-*` only | include |
+| Guwahati | faculty (`iit-g-faculty`), R&D (`iit-g-rnd`), PhD (`iit-g-phd`) | R&D: `iitg_reqr?ct=…` table (the `ct` token from the hub's link; unchanged across two fetches hours apart) | 404 | include |
+| Roorkee | DOFA active adverts (`iit-r-faculty`, PDFs in `onclick`), project jobs (`iit-r-projects`), PhD (`iit-r-phd`) | lists | 404; URL-encode spaces | include |
+| BHU | DOFA advert buttons (`iit-bhu-faculty`, `data-pdf`, grouped Rolling / Conventional / Special Drive), positions (`iit-bhu-positions`), PhD (`iit-bhu-phd`) | positions: 695-row table; rows before late 2025 have yearless dates ("Nov, 21 Thursday"), dated from their PDF folder | Drupal defaults | include |
+| Bhubaneswar | jobs (`iit-bbs-jobs`, detail pages), EIMS (`iit-bbs-eims`), PhD (`iit-bbs-phd`) | WordPress list, "[Last Date: …]" in titles; EIMS: the same ERP JSON as KGP SRIC; PhD: round-the-year windows | `/wp-admin/` only; www only | include |
+| Hyderabad | careers (`iit-h-careers`), PhD (`iit-h-phd`) | six tables; result tables have no Advertisement column; "Rolling" in End Date | sitemap only | include |
+| Jodhpur | faculty open call (`iit-j-faculty`), PDF positions (`iit-j-pdf`), PhD (`iit-j-phd`) | pages | robots.txt answers with an HTML page (no rules). **Sectigo Public Server Authentication CA OV R36** shipped in `config/ca/` | include. Project staff list (erponline JSON) is empty without a session: **link-out** (`iit-j-projects`) |
+| Patna | — | /vacancies is built in the browser from `iitp.ac.in/api/…` | `/api/` disallowed | **link-out** (was partial) |
+| Indore | teaching, JRF/SRF/postdoc, project cards (`iit-i-teaching`, `iit-i-research`, `iit-i-projects`) | cards with "Last Date:" rows and department lists | 404 | include. PhD is only a portal link |
+| Mandi | teaching, project, PhD tables (`iit-mandi-*`) | tables; project rows have no dates | only a `Bingbot` group (disallowing /recruitment); nothing applies to other agents. PDFs are linked over `http://`, and port 80 times out, so `httpsLinks` fetches them over https | include |
+| Gandhinagar | — | — | Cloudflare challenge (403) | **link-out** |
+| Ropar | advertisements (`iit-ropar-ads`), PhD admissions (`iit-ropar-phd`) | JSON `www.iitrpr.ac.in/api/v2/public/advertisements?status=1` and `/api/admissions/active?status=1`; files at `/api/v2/files/download/{id}` and `/api/{download_url}` | robots.txt answers with the SPA shell (no rules) | include (moved out of Phase 9) |
+| Palakkad | research staff (`iit-pkd-research`, h2 blocks), faculty openings (`iit-pkd-faculty`), PhD (`iit-pkd-phd`) | 257 notifications on one page (cut at 60 days past deadline); detail pages on icsr. (crawl-delay 10) not fetched | Drupal defaults | include. /contract-positions holds administrative posts only, and /postdocs lists current postdocs: not sources |
+| Tirupati | — | lists compiled into `main.<hash>.js` | allowed | **link-out** (Phase 9) |
+| ISM Dhanbad | faculty (`iit-ism-faculty`), project openings (`iit-ism-projects`), PhD (`iit-ism-phd`, throughout the year) | tables, page | 404 | include |
+| Bhilai | R&D staff (`iit-bhilai-rnd`), faculty (`iit-bhilai-faculty`), PhD (`iit-bhilai-phd`) | table; advert links (`index.php?pid=adv_…`) serve the PDF itself (a few are .docx: sniffed, linked, not read) | 404. **GlobalSign GCC R46 OV TLS CA 2025** shipped in `config/ca/` | include (was link-out) |
+| Goa | faculty (`iit-goa-faculty`), project (`iit-goa-projects`), PDF (`iit-goa-pdf`), PhD (`iit-goa-phd`) | tables ("Portal is closed": closed cue) | `/wp-admin/` | include. The RSS feed is empty, so it is not used |
+| Jammu | — | built in the browser from an API on a private 10.x address | robots.txt answers with HTML | **link-out** (Phase 9) |
+| Dharwad | faculty (`iit-dh-faculty`, window closed 31 Jul 2026), project staff (`iit-dh-projects`), RA open call (`iit-dh-ra`), PhD (`iit-dh-phd`) | pages; project rows give "Start/End Dates: ( a - b )" | Drupal defaults | include |
+
 ### Schedule (2026-11-24)
 - **Cause.** The 00:47 cron never fired. GitHub runs a scheduled workflow as the user who last committed
   its cron line, and those commits were authored as `bhaskar@Bhaskars-MacBook-Air.local`, which no GitHub
@@ -193,3 +226,10 @@ verdict for the paths used.
   At 06:38 UTC the 00:43 slot hadn't run yet.
 - **Decision.** Keep the two slots and add no external trigger. Revisit only if the status page shows
   a gap over 26 h during the week to 1 Dec.
+
+### Schedule (2026-11-30)
+- **Since 24 Nov.** Scheduled runs #19–#31 fired for every slot, each 7.5–10 h late; the longest gap between
+  successful runs was about 13 h, never over 26 h.
+- **Safety net.** A launchd agent on the Mac (`mac/`, installed 2026-11-30) runs at 06:30 and 18:30 IST (and
+  after a wake if a time was missed). It dispatches `crawl.yml` on main only when the newest successful run on
+  main started over 14 h ago and no run is queued or in progress. It crawls nothing; the cron lines are unchanged.

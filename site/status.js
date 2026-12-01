@@ -20,6 +20,8 @@ function state(s) {
   if (s.suspect) return ['warn', s.items ? 'Suspect drop' : 'Returned nothing'];
   // More new PDFs than one run may fetch (120 per source): working through the backlog.
   if (s.pdf?.deferred) return ['fill', `Backfilling, ${s.pdf.deferred} waiting`];
+  // Job pages read once per posting, capped per run (AJO's "deadline enforced" star).
+  if (s.backlog?.waiting) return ['fill', `Backfilling, ${s.backlog.waiting} waiting`];
   return ['ok', 'OK'];
 }
 
@@ -30,6 +32,7 @@ function note(s) {
   if (s.suspect) bits.push(s.suspect);
   if (s.staleItems) bits.push(`showing ${s.staleItems} items from the last good run`);
   if (s.firstRun) bits.push('first run: no previous list to compare');
+  if (s.backlog?.waiting) bits.push(`${s.backlog.waiting} ${s.backlog.what} still to read (at most ${s.backlog.perRun} a run)`);
   return bits.join('; ');
 }
 
