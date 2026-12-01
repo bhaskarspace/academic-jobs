@@ -239,14 +239,27 @@ test('"Missing:" words: a typed word that matches no posting is reported, and th
   assert.equal(search(engine, 'qzxwvjk', { today }).mode, 'none');
 });
 
-test('the index ships in two files; merging the PDF/OCR part gives the full index exactly', async () => {
+test('the index ships in two files: open postings first; the PDF/OCR terms and hidden postings follow; merged, the full index', async () => {
   const { mergePdfIndex } = await import('../search/query.js');
-  const withPdf = [...postings, P({ id: 'pdfonly', title: 'Project Associate', body: 'See the advert.', pdfText: 'Work on Floquet systems and quantum Hall edge states.', ocrText: 'Scanned: quantum Hall.' })];
-  const idx = buildIndex(withPdf, { variants, concepts, approach, built: '2026-11-22T00:00:00Z' });
+  const more = [...postings,
+    P({ id: 'pdfonly', title: 'Project Associate', body: 'See the advert.', pdfText: 'Work on Floquet systems and quantum Hall edge states.', ocrText: 'Scanned: quantum Hall.' }),
+    P({ id: 'old', title: 'Postdoc in quantum chaos (closed)', deadline: '2026-10-01', body: 'Scrambling and Floquet circuits.' }),
+    P({ id: 'gone', title: 'Postdoc in holography', gone: '2026-11-20T00:00:00Z', body: 'Black holes and quantum chaos.' })];
+  const idx = buildIndex(more, { variants, concepts, approach, built: '2026-11-22T00:00:00Z' });
   const core = JSON.parse(JSON.stringify(idx.split.core)), pdf = JSON.parse(JSON.stringify(idx.split.pdf));
   assert.ok(!JSON.stringify(core.index).includes('floquet') && core.pdf === 'data/index-pdf.json');
+  assert.deepEqual(core.docs.map((d) => d.id).filter((id) => ['old', 'gone'].includes(id)), [], 'hidden postings are not in the first file');
+  assert.deepEqual(pdf.docs.map((d) => d.id).sort(), ['gone', 'old']);
   assert.deepEqual(mergePdfIndex(core, pdf), JSON.parse(JSON.stringify(idx)));
-  const e1 = prepare(core), e2 = prepare(mergePdfIndex(core, pdf));
-  assert.equal(search(e1, 'Floquet', { today }).results.length, 0, 'before the PDF part arrives');
+  const e1 = prepare(JSON.parse(JSON.stringify(core))), e2 = prepare(mergePdfIndex(core, pdf));
+  assert.equal(search(e1, 'Floquet', { today }).results.length, 0, 'before the second file arrives');
   assert.deepEqual(ids(search(e2, 'Floquet', { today })), ['pdfonly'], 'after');
+  // A default search (no PDF/OCR hits) gives the same postings, order and scores from the first file alone.
+  for (const q of ['quantum chaos', 'holography', 'postdoc theory', 'OTOC']) {
+    const a = search(e1, q, { today }).results.map((r) => `${r.doc.id} ${r.score.toFixed(9)}`);
+    const b = search(e2, q, { today }).results.map((r) => `${r.doc.id} ${r.score.toFixed(9)}`);
+    assert.deepEqual(a, b, q);
+  }
+  assert.deepEqual(ids(search(e2, 'quantum chaos', { today, includeExpired: true })).filter((id) => ['old', 'gone'].includes(id)).sort(), ['gone', 'old'], 'Show expired, once merged');
+  assert.throws(() => mergePdfIndex(core, { ...pdf, built: '2026-11-23T00:00:00Z' }), /different builds/);
 });

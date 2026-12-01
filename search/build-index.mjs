@@ -12,6 +12,7 @@ import { compileConcepts, makePhraseMatcher, phraseList, isPhysicsField } from '
 import { makeApproachTagger, APPROACH_SHORT } from './approach.mjs';
 import { loadYaml } from '../crawler/lib/config.mjs';
 import { stripEmails } from '../crawler/lib/text.mjs';
+import { isExpired } from './query.js';
 
 // Field weights (BM25F-style: weighted term frequency).
 // pdf: text of the PDF advert (Indian institutes), indexed but never shipped; a hit there shows
@@ -125,8 +126,16 @@ export function buildIndex(postings, { variants = {}, concepts = {}, approach = 
     for (const [t] of bodyOnly.slice(BODY_TERMS_MAX)) terms.delete(t);
   }
 
-  // Inverted index: term -> flat [docDelta, wtf, mask, docDelta, wtf, mask, ...]. Built three ways: the full index,
-  // the core part (title, meta, body) and the PDF/OCR part, so that merging the two parts gives the full index exactly.
+  // Documents in shipping order: open postings first, then the ones hidden by default (expired or removed from every
+  // source as of the build), so the first file can hold exactly the open ones (see `split` below).
+  const records = docs.map((d) => displayRecord(d, built));
+  const builtDay = built.slice(0, 10);
+  const order = [...docs.keys()].sort((a, b) => Number(isExpired(records[a], builtDay)) - Number(isExpired(records[b], builtDay)) || a - b);
+  const L = order.filter((i) => !isExpired(records[i], builtDay)).length;
+
+  // Inverted index: term -> flat [docDelta, wtf, mask, docDelta, wtf, mask, ...]. Built three ways: the full index; the
+  // first file's part (open postings, title/meta/body); and the deferred part (open postings' PDF/OCR terms, and every
+  // term of the hidden postings), so that merging the two parts gives the full index exactly.
   const inv = { full: new Map(), core: new Map(), pdf: new Map() };
   const push = (m, t, i, wtf, mask) => {
     if (!m.has(t)) m.set(t, { last: 0, list: [] });
@@ -134,14 +143,18 @@ export function buildIndex(postings, { variants = {}, concepts = {}, approach = 
     x.list.push(i - x.last, wtf, mask);
     x.last = i;
   };
-  perDoc.forEach((terms, i) => {
-    for (const [t, e] of terms) {
+  order.forEach((orig, k) => {
+    for (const [t, e] of perDoc[orig]) {
       const fi = formIndex.get(t);
       const formBits = (set) => { let b = 0; if (fi) for (const form of set) if (fi.has(form)) b |= 1 << (FORM_SHIFT + fi.get(form)); return b; };
       const cm = e.cmask | formBits(e.cforms), pm = e.pmask | formBits(e.pforms);
-      push(inv.full, t, i, e.wtf, cm | pm);
-      if (e.cw) push(inv.core, t, i, e.cw, cm);
-      if (e.pw) push(inv.pdf, t, i, e.pw, pm);
+      push(inv.full, t, k, e.wtf, cm | pm);
+      if (k < L) {
+        if (e.cw) push(inv.core, t, k, e.cw, cm);
+        if (e.pw) push(inv.pdf, t, k, e.pw, pm);
+      } else {
+        push(inv.pdf, t, k, e.wtf, cm | pm);
+      }
     }
   });
   const flat = (m) => { const o = {}; for (const t of [...m.keys()].sort()) o[t] = m.get(t).list; return o; };
@@ -151,27 +164,32 @@ export function buildIndex(postings, { variants = {}, concepts = {}, approach = 
 
   const totalLen = docs.reduce((a, d) => a + d.len, 0);
   const idx = {
-    v: 2,
+    v: 3,
     built,
     n: N,
     avgLen: N ? totalLen / N : 0,
     variants,
     concepts: compiled,
     forms: shippedForms,
-    docs: docs.map((d) => displayRecord(d, built)),
+    docs: order.map((i) => records[i]),
     index,
   };
-  // The split for shipping (splitIndex): core = everything but the PDF/OCR terms; pdf = those terms' weights and bits
-  // plus each document's added length, merged in the browser by mergePdfIndex (search/query.js).
+  // The split for shipping. First file (data/index.json): the open postings (cards and title/meta/body terms), which
+  // answer every default search completely. Deferred file (data/index-pdf.json): the open postings' PDF/OCR terms and
+  // added lengths, plus the hidden postings (expired, removed) with all their terms. mergePdfIndex (search/query.js)
+  // puts them back together in the browser; the result equals `idx` (tested).
+  // The first file carries the whole collection's statistics (document count, lengths, average length, and each
+  // term's document frequency where the hidden postings or PDF-only hits change it), so a posting scores the same
+  // before and after the deferred file arrives, apart from its PDF/OCR terms: no reshuffle when it lands.
   const coreIndex = flat(inv.core), pdfIndex = flat(inv.pdf);
-  const coreTotal = docs.reduce((a, d) => a + d.coreLen, 0);
-  const lenAdd = [];
-  docs.forEach((d, i) => { if (d.pdfLen) lenAdd.push(i, d.pdfLen); });
+  const live = order.slice(0, L);
+  const fullDf = {};
+  for (const [t, list] of Object.entries(index)) if (coreIndex[t] && list.length !== coreIndex[t].length) fullDf[t] = list.length / 3;
   Object.defineProperty(idx, 'split', {
     value: {
-      core: { ...idx, avgLen: N ? coreTotal / N : 0, docs: idx.docs.map((r, i) => ({ ...r, len: docs[i].coreLen })), index: coreIndex,
+      core: { ...idx, df: fullDf, docs: live.map((i) => records[i]), index: coreIndex,
         forms: Object.fromEntries(Object.entries(shippedForms).filter(([t]) => coreIndex[t])), pdf: 'data/index-pdf.json' },
-      pdf: { v: 2, built, avgLen: idx.avgLen, lenAdd, index: pdfIndex,
+      pdf: { v: 3, built, lenAdd: [], docs: order.slice(L).map((i) => records[i]), index: pdfIndex,
         forms: Object.fromEntries(Object.entries(shippedForms).filter(([t]) => !coreIndex[t])) },
     },
     enumerable: false,

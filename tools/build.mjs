@@ -3,6 +3,8 @@
 //   dist/index.html, dist/styles.css, dist/app.js (bundled with esbuild)
 //   dist/data/index.json      search index built from .out/postings.json, without the PDF/OCR terms (loads first)
 //   dist/data/index-pdf.json  the PDF/OCR terms, merged in the browser once loaded (search/query.js mergePdfIndex)
+//   dist/data/version.json the build time alone, for the page to tell a cached index from the latest crawl
+//   dist/sw.js             service worker (site/sw.js): the index from the browser's cache, then refreshed
 //   dist/data/health.json  last crawl's per-source report
 //   dist/data/variant-candidates.yaml  variant pairs for review (also .out/variant-candidates.yaml)
 // Usage: node tools/build.mjs [--postings .out/postings.json] [--health .out/health.json] [--out dist]
@@ -47,6 +49,13 @@ const json = JSON.stringify(idx.split.core);
 const pdfJson = JSON.stringify(idx.split.pdf);
 await writeFile(path.join(out, 'data', 'index.json'), json);
 await writeFile(path.join(out, 'data', 'index-pdf.json'), pdfJson);
+await writeFile(path.join(out, 'data', 'version.json'), JSON.stringify({ built }));
+// The service worker's shell cache is named after the page files, so a deploy that changes them replaces it.
+const { createHash } = await import('node:crypto');
+const shellHash = createHash('sha256');
+for (const f of ['index.html', 'status.html', 'styles.css', 'app.js', 'status.js']) shellHash.update(await readFile(path.join(out, f)));
+const swVersion = shellHash.digest('hex').slice(0, 12);
+await writeFile(path.join(out, 'sw.js'), (await readFile('site/sw.js', 'utf8')).replace('__VERSION__', swVersion));
 const review = variantCandidatesYaml(variantCandidates(idx, { rejected: cfg.notVariants }), built);
 await writeFile(path.join(out, 'data', 'variant-candidates.yaml'), review);
 await mkdir(path.dirname(postingsFile), { recursive: true });
@@ -56,4 +65,4 @@ try { await copyFile(healthFile, path.join(out, 'data', 'health.json')); } catch
 const appSize = (await readFile(path.join(out, 'app.js'))).length;
 const { gzipSync } = await import('node:zlib');
 const mb = (s) => `${(s.length / 1e6).toFixed(2)} MB (${(gzipSync(s).length / 1e6).toFixed(2)} MB gzipped)`;
-console.error(`dist: app.js ${(appSize / 1024).toFixed(1)} KB, index ${mb(json)} + PDF part ${mb(pdfJson)}, ${idx.n} postings`);
+console.error(`dist: app.js ${(appSize / 1024).toFixed(1)} KB, index ${mb(json)} (${idx.split.core.docs.length} open postings) + deferred part ${mb(pdfJson)} (PDF/OCR terms, ${idx.n - idx.split.core.docs.length} expired or removed), ${idx.n} postings; sw.js ${swVersion}`);

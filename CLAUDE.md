@@ -61,9 +61,14 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
 - Each build writes `variant-candidates.yaml` to `.out/` and to the site's `data/`, for approving
   variant pairs in batches (into `variants:`, or reject them into `notVariants:`).
 - `site/` is the frontend: vanilla JS with no framework, bundled by esbuild into `dist/`. The index ships in two files:
-  `data/index.json` (everything but the PDF/OCR terms; search works once it loads) and `data/index-pdf.json` (merged in
-  the browser by `mergePdfIndex`, which reproduces the full index exactly; tested). `deferFields` in `buildIndex` picks
-  what goes in the second file.
+  `data/index.json` (the open postings without their PDF/OCR terms, but with the whole collection's statistics, so every
+  default search is complete and scores the same once the rest arrives) and `data/index-pdf.json` (the PDF/OCR terms
+  plus the expired and removed postings; merged in the browser by `mergePdfIndex`, which reproduces the full index
+  exactly; tested). "Show expired" says so until the second file has arrived. `deferFields` in `buildIndex` picks the
+  deferred fields.
+- `site/sw.js` (built to `dist/sw.js`, scope /academic-jobs/, after moksha-patam's): both index files from the browser's
+  cache at once, revalidated with a conditional request; a newer copy is swapped in when it arrives, and the page shows
+  "Data from <time>" while its copy is older than `data/version.json` (the latest build). Page files: network first.
 - `tools/eval/` and `eval/` (Phase 12): the labelled evaluation (see `eval/README.md`). The frozen corpus, vectors and
   model live in `~/.cache/academic-jobs/eval`, never in git; `eval/` holds queries, posting IDs, grades and numbers only.
   `tools/eval` has its own package.json (transformers.js), installed with `npm install --prefix tools/eval`.
