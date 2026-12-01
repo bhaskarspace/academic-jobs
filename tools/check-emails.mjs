@@ -2,6 +2,8 @@
 // Guard: fail if email addresses appear in test fixtures or in the built public index.
 //   node tools/check-emails.mjs --fixtures tests/fixtures
 //   node tools/check-emails.mjs --index dist/data/index.json [--postings .out/postings.json]
+//   node tools/check-emails.mjs --supervisors DIR   (Phase 15) stricter: no "@" at all in any file under DIR, and
+//                                                   not the OpenAlex key (when OPENALEX_API_KEY is set)
 // Fixtures: any address, raw (a@b.org), URL-encoded (a%40b.org) or "a [at] b.org", other than
 // placeholder@example.org. The repo is public, and INSPIRE's terms forbid bulk email collection.
 // Index: raw addresses anywhere in the JSON, and index terms holding an address with its
@@ -56,6 +58,18 @@ export async function fixtureLeaks(dir) {
   return leaks;
 }
 
+/** Supervisor data: any "@" in any file is a failure (no homepage or name has one), and so is the API key. */
+export async function supervisorLeaks(dir, { key = process.env.OPENALEX_API_KEY } = {}) {
+  const leaks = [];
+  for await (const f of walk(dir)) {
+    const text = await readFile(f, 'utf8').catch(() => '');
+    const at = text.indexOf('@');
+    if (at >= 0) leaks.push(`${f}: "@" at ${at}`);
+    if (key && key.length >= 8 && text.includes(key)) leaks.push(`${f}: contains the OpenAlex key`);
+  }
+  return leaks;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const argv = process.argv.slice(2);
   const opt = (n) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : null; };
@@ -71,8 +85,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const postings = opt('postings') ? JSON.parse(await readFile(opt('postings'), 'utf8')).postings : undefined;
     leaks.push(...indexLeaks(idx, { postings }));
   }
-  if (!opt('fixtures') && !opt('index')) { console.error('pass --fixtures DIR and/or --index FILE'); process.exit(2); }
+  if (opt('supervisors')) leaks.push(...await supervisorLeaks(opt('supervisors')));
+  if (!opt('fixtures') && !opt('index') && !opt('supervisors')) { console.error('pass --fixtures DIR, --index FILE and/or --supervisors DIR'); process.exit(2); }
   for (const l of leaks.slice(0, 50)) console.error(l);
-  console.error(leaks.length ? `${leaks.length} email address(es) found; replace them with ${PLACEHOLDER}` : 'no email addresses found');
+  console.error(leaks.length ? `${leaks.length} problem(s) found (email addresses: replace them with ${PLACEHOLDER})` : 'no email addresses found');
   process.exitCode = leaks.length ? 1 : 0;
 }

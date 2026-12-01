@@ -1,0 +1,192 @@
+#!/usr/bin/env node
+// Phase 15, "Find a supervisor": the weekly read. INSPIRE for everyone, OpenAlex for condensed matter and
+// mathematical physics (estimated faculty only). Writes the data directory (the `supervisors-data` branch):
+//   inspire/papers/YYYY-MM.json   one month of recent papers (id, date, author ids, matched concepts; no text)
+//   openalex/papers/YYYY-MM.json  the same for OpenAlex
+//   inspire/authors.json          reduced author records (name, current positions, homepage, ORCID; never email)
+//   openalex/authors.json         reduced OpenAlex author records
+//   institutions.json             INSPIRE institution names and countries
+//   out/<concept>.json            the people per concept (read by tools/build.mjs at every daily build)
+//   out/report.json               counts, OpenAlex cost, INSPIRE requests
+// Usage:
+//   node crawler/supervisors/run.mjs [--data .supervisors] [--full] [--concepts chaos,localization] [--no-openalex]
+//     default (scheduled): re-read the last 3 months, and any month read with another concept file; reuse the rest
+//     --full               re-read every month (the first run, by manual dispatch)
+//     --concepts a,b       subset read for branch tests: each concept's own query, nothing stored but out/
+//     --since YYYY-MM-DD   a shorter window, for trying the code locally (the lists then cover less than 5 years)
+import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { Http } from '../lib/http.mjs';
+import { loadYaml } from '../lib/config.mjs';
+import { buildVariants } from '../../search/tokenize.js';
+import * as A from './aggregate.mjs';
+import * as I from './inspire.mjs';
+import { OpenAlex, paperOf as oaPaper, worksFilter, shortId, redact } from './openalex.mjs';
+
+const argv = process.argv.slice(2);
+const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
+const DATA = opt('data', '.supervisors');
+const FULL = argv.includes('--full');
+const ONLY = opt('concepts', '')?.split(',').map((s) => s.trim()).filter(Boolean);
+const SUBSET = ONLY.length > 0;
+const OPENALEX = !argv.includes('--no-openalex');
+const RECENT_MONTHS = 3;
+const AUTHOR_TTL_DAYS = 28;
+const now = new Date();
+const today = now.toISOString().slice(0, 10);
+const since = opt('since', null) ?? A.windowStart(now);
+const log = (m) => console.error(`${new Date().toISOString().slice(11, 19)} ${redact(m)}`);
+
+const readJson = async (f, d) => { try { return JSON.parse(await readFile(path.join(DATA, f), 'utf8')); } catch { return d; } };
+const writeJson = async (f, v) => { await mkdir(path.dirname(path.join(DATA, f)), { recursive: true }); await writeFile(path.join(DATA, f), `${JSON.stringify(v)}\n`); };
+
+const cfg = (await loadYaml('config/supervisors.yaml')) ?? {};
+const conceptsYaml = (await loadYaml('concepts/physics.yaml')) ?? {};
+const variants = buildVariants(conceptsYaml.variants ?? []);
+const matcher = A.makeConceptMatcher(conceptsYaml.concepts, variants, SUBSET ? ONLY : null, cfg.concepts ?? {});
+for (const id of ONLY) if (!matcher.compiled[id]) throw new Error(`unknown concept ${id}`);
+// A month read with another concept file is matched differently: it is read again.
+const conceptsHash = createHash('sha1').update(JSON.stringify(conceptsYaml.concepts) + JSON.stringify(conceptsYaml.variants ?? [])).digest('hex').slice(0, 12);
+const excluded = new Set((cfg.exclude ?? []).map(String));
+
+const http = new Http({ log });
+const report = { built: now.toISOString(), mode: SUBSET ? `subset: ${ONLY.join(', ')}` : FULL ? 'full' : 'incremental', since, concepts: {} };
+
+// ---- INSPIRE papers ----
+async function monthly(dir, read) {
+  const papers = [];
+  const recentFrom = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - RECENT_MONTHS + 1, 1)).toISOString().slice(0, 10);
+  const windows = I.months(since, new Date(now.getTime() + 864e5).toISOString().slice(0, 10));
+  const keep = new Set(windows.map(([f]) => `${f.slice(0, 7)}.json`));
+  let reread = 0;
+  for (const w of windows) {
+    const f = `${dir}/${w[0].slice(0, 7)}.json`;
+    const have = await readJson(f, null);
+    if (have && !FULL && have.conceptsHash === conceptsHash && w[0] < recentFrom) { papers.push(...have.papers); continue; }
+    const got = await read(w);
+    reread++;
+    await writeJson(f, { conceptsHash, read: today, window: w, papers: got });
+    papers.push(...got);
+  }
+  // Months that fell out of the 5-year window go.
+  for (const f of await readdir(path.join(DATA, dir)).catch(() => [])) if (!keep.has(f)) await rm(path.join(DATA, dir, f));
+  log(`${dir}: ${reread} of ${windows.length} months read, ${papers.length} papers`);
+  return papers.filter((p) => p.date >= since);
+}
+
+const inspirePapers = SUBSET
+  ? await I.readConcepts(http, ONLY, { since, matcher, log })
+  : await monthly('inspire/papers', (w) => I.sweepWindow(http, w, matcher.match, { log }));
+const inspireTotals = SUBSET ? null : A.countAll(inspirePapers);
+
+// ---- INSPIRE authors and institutions ----
+const authors = await readJson('inspire/authors.json', {});
+const topicBy = Object.fromEntries(matcher.ids.map((id) => [id, A.countTopic(inspirePapers, id)]));
+const candidates = new Set();
+for (const m of Object.values(topicBy)) for (const [a, e] of m) if (e.n >= A.MIN_TOPIC) candidates.add(a);
+const stale = [...candidates].filter((a) => !authors[a] || (Date.parse(today) - Date.parse(authors[a].at)) / 864e5 > AUTHOR_TTL_DAYS);
+for (const [id, rec] of await I.authorRecords(http, stale, { now, log })) authors[id] = rec;
+for (const a of stale) authors[a] ??= { name: null, positions: [], urls: [], orcid: null, at: today, missing: true };
+if (!SUBSET) await writeJson('inspire/authors.json', authors);
+
+const instCache = await readJson('institutions.json', {});
+const cache = { get: async (k) => instCache[k] ?? null, set: async (k, v) => { instCache[k] = v; } };
+const instIds = [...new Set([...candidates].map((a) => A.keptPosition(authors[a])?.inst).filter(Boolean))];
+const insts = await I.institutions(http, instIds, cache, log);
+await writeJson('institutions.json', instCache);
+
+// Subset read: the share's denominator from one count query per listed person.
+const subsetTotals = new Map();
+if (SUBSET) {
+  for (const a of candidates) if (A.keptPosition(authors[a]) && !excluded.has(`inspire:${a}`)) subsetTotals.set(a, await I.recentCount(http, a, since));
+  log(`inspire: ${subsetTotals.size} recent-paper counts`);
+}
+
+const people = Object.fromEntries(matcher.ids.map((id) => [id, []]));
+const orcidToInspire = new Map();
+for (const [a, rec] of Object.entries(authors)) if (rec.orcid) orcidToInspire.set(rec.orcid, a);
+for (const id of matcher.ids) {
+  for (const [a, e] of topicBy[id]) {
+    if (e.n < A.MIN_TOPIC || excluded.has(`inspire:${a}`)) continue;
+    const rec = authors[a];
+    const pos = A.keptPosition(rec);
+    if (!pos || !rec?.name) continue;
+    const inst = insts.get(pos.inst);
+    const total = Math.max(e.n, SUBSET ? subsetTotals.get(a) ?? 0 : inspireTotals.get(a) ?? 0);
+    people[id].push(A.scrubPerson({
+      key: `inspire:${a}`, src: 'inspire', name: rec.name, rank: pos.rank,
+      inst: inst?.name ?? pos.institution, country: inst?.country ?? null,
+      n: e.n, total, share: A.share(e.n, total), latest: e.latest.slice(0, 10),
+      inspire: a, home: A.safeUrl(rec.urls?.[0]), orcid: rec.orcid ?? null,
+    }));
+  }
+}
+report.inspire = { papers: inspirePapers.length, requests: http.stats.requests, authorRecords: Object.keys(authors).length };
+
+// ---- OpenAlex (condensed matter, mathematical physics) ----
+const oaConcepts = matcher.ids.filter((id) => matcher.gates[id].some((f) => ['cond-mat', 'math-ph'].includes(f)));
+if (OPENALEX && oaConcepts.length && !process.env.OPENALEX_API_KEY) log('OPENALEX_API_KEY not set: OpenAlex skipped');
+if (OPENALEX && oaConcepts.length && process.env.OPENALEX_API_KEY) {
+  const oa = new OpenAlex({ http, log });
+  const read = async (filter) => { const out = []; for await (const w of oa.works(filter)) out.push(oaPaper(w)); return out; };
+  const match = (p) => ({ id: p.id, date: p.date.slice(0, 10), authors: p.authors, concepts: matcher.match(p).filter((c) => oaConcepts.includes(c)) });
+  const oaPapers = SUBSET
+    ? (await read(worksFilter({ since, words: oaConcepts.flatMap((c) => matcher.compiled[c].query.map((q) => q.surface)) }))).map(match)
+    : await monthly('openalex/papers', async ([from, to]) => (await read(worksFilter({ since: from, until: new Date(Date.parse(to) - 864e5).toISOString().slice(0, 10) }))).map(match));
+  const oaAuthors = await readJson('openalex/authors.json', {});
+  const oaTopic = Object.fromEntries(oaConcepts.map((id) => [id, A.countTopic(oaPapers, id)]));
+  const oaCand = new Set();
+  for (const m of Object.values(oaTopic)) for (const [a, e] of m) if (e.n >= A.MIN_TOPIC) oaCand.add(a);
+  const oaStale = [...oaCand].filter((a) => !oaAuthors[a] || (Date.parse(today) - Date.parse(oaAuthors[a].at)) / 864e5 > AUTHOR_TTL_DAYS);
+  for (const [id, a] of await oa.authors(oaStale)) {
+    const inst = a.last_known_institutions?.[0];
+    oaAuthors[id] = {
+      name: a.display_name, orcid: a.orcid ? a.orcid.replace(/^https?:\/\/orcid\.org\//, '') : null,
+      inst: inst ? { name: inst.display_name, country: inst.country_code ?? null, type: inst.type ?? null } : null,
+      estimated: A.estimatedFaculty(a, now), recent: A.openalexRecent(a, now), at: today,
+    };
+  }
+  if (!SUBSET) await writeJson('openalex/authors.json', oaAuthors);
+  for (const id of oaConcepts) {
+    const listedNames = new Set(people[id].map((p) => `${A.nameKey(p.name)}|${p.country ?? ''}`));
+    let matched = 0, kept = 0;
+    for (const [a, e] of oaTopic[id]) {
+      if (e.n < A.MIN_TOPIC || excluded.has(`openalex:${a}`)) continue;
+      const r = oaAuthors[a];
+      if (!r?.name) continue;
+      const ins = r.orcid ? orcidToInspire.get(r.orcid) : null;
+      if (excluded.has(`inspire:${ins}`)) continue;
+      // Proxy precision: estimated faculty that INSPIRE also knows with a current rank.
+      if (ins && r.estimated && authors[ins]?.positions?.some((p) => p.rank)) { matched++; if (A.keptPosition(authors[ins])) kept++; }
+      if (!r.estimated) continue;
+      if (ins && (A.keptPosition(authors[ins]) || A.knownNotFaculty(authors[ins]))) continue; // INSPIRE knows better
+      if (listedNames.has(`${A.nameKey(r.name)}|${r.inst?.country ?? ''}`)) continue;
+      const total = Math.max(e.n, r.recent ?? 0);
+      people[id].push(A.scrubPerson({
+        key: `openalex:${a}`, src: 'openalex', est: true, name: r.name,
+        inst: r.inst?.name ?? null, country: r.inst?.country ?? null,
+        n: e.n, total, share: A.share(e.n, total), latest: e.latest.slice(0, 10),
+        openalex: a, inspire: ins ?? null, orcid: r.orcid ?? null,
+      }));
+    }
+    const precision = matched ? kept / matched : null;
+    report.concepts[id] = { ...(report.concepts[id] ?? {}), openalex: { matched, kept, precision, shipped: matched >= (cfg.openalex?.minMatched ?? 10) && precision >= (cfg.openalex?.minPrecision ?? 0.8) } };
+  }
+  report.openalex = { papers: oaPapers.length, calls: oa.calls, costUsd: Math.round(oa.cost * 1e5) / 1e5, authorRecords: Object.keys(oaAuthors).length };
+}
+
+// ---- Output ----
+for (const id of matcher.ids) {
+  const list = people[id].sort(A.byTopicThenRecency);
+  const c = matcher.compiled[id];
+  const ship = report.concepts[id]?.openalex?.shipped ?? false;
+  report.concepts[id] = {
+    ...(report.concepts[id] ?? {}),
+    inspire: list.filter((p) => p.src === 'inspire').length,
+    openalexEstimated: list.filter((p) => p.src === 'openalex').length,
+  };
+  await writeJson(`out/${id}.json`, { id, label: c.label, built: now.toISOString(), since, openalexShipped: ship, people: list });
+}
+await writeJson('out/report.json', report);
+log(`done: ${JSON.stringify(report)}`);

@@ -1,0 +1,22 @@
+name: Remove me from "Find a supervisor"
+description: Ask to be taken off the supervisor lists. No reason needed.
+title: "Remove from Find a supervisor: "
+labels: [supervisor-removal]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. The entry is removed at the next daily build after this is handled (within about a day), and it
+        stays removed: the id goes on the exclude list in `config/supervisors.yaml`. Please don't post an email
+        address or other contact details here; this issue is public.
+  - type: input
+    id: id
+    attributes:
+      label: Entry id
+      description: Filled in when you use "Request removal" next to the name (inspire:… or openalex:…). Otherwise your INSPIRE or OpenAlex profile link.
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Anything else (optional)

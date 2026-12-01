@@ -305,3 +305,14 @@ Corrigenda on existing sources: the `exclude: corrigendum` filters of SINP, ISI 
 Bhubaneswar, IIT BHU faculty and IIT Ropar PhD were removed, so their notices fold into the adverts. IIT Kharagpur's
 faculty page loads `facAppAddendumJson.htm` next to its advert list; the same render now captures it and attaches each
 addendum/corrigendum to its advert by number (`addenda:` in `iit-kgp-faculty`).
+
+## Find a supervisor (Phase 15, 2026-12-01)
+
+Not job sources: people who publish on a topic now. Read weekly by `.github/workflows/supervisors.yml`
+(`crawler/supervisors/`), never from the browser.
+
+| Source | Access | robots / terms | Used fields | Verdict |
+|---|---|---|---|---|
+| INSPIRE-HEP literature | `inspirehep.net/api/literature`, `q=de >= … and de < … and ac 1->10` per month (10,000-result paging cap: a bigger window is halved), `fields=` titles, abstracts, arXiv categories, earliest date, author record refs | `/api/literature` and `/api/authors` allowed (`Disallow` covers accounts, submissions, holdingpen, workflows, tools). Metadata CC0. 15 requests per 5 s allowed; we keep 1 per 2 s | title + abstract matched locally with the site's concept matcher, then dropped (only paper id, date, author ids and matched concepts are stored) | **Include** |
+| INSPIRE-HEP authors | `inspirehep.net/api/authors?q=control_number:(… OR …)`, 50 per request, `fields=` name, positions, urls, ids | As above. **Author records hold email addresses**: never requested (`fields=` leaves them out), and any "@" in an output file fails the run | current position (rank SENIOR/JUNIOR/STAFF kept), institution, homepage, ORCID | **Include** |
+| OpenAlex works and authors | `api.openalex.org/works?filter=…primary_topic.subfield.id:3104\|2610,authors_count:<11…` by cursor; `/authors?filter=openalex:…`, 100 per call | robots.txt allows all. Data CC0. Free API key (repo secret `OPENALEX_API_KEY`, $1/day): about $0.0001 per plain call, $0.001 with a search filter. The key is never logged or written | title + abstract (inverted index), subfield, authorships; author's last known institution (type, country), works per year. No career stage: "estimated faculty", always labelled | **Include** for condensed matter and mathematical physics, per concept only when its precision check passes |

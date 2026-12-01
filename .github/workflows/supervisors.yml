@@ -1,0 +1,115 @@
+name: supervisors
+# "Find a supervisor" (Phase 15): weekly read of INSPIRE (everyone) and OpenAlex (condensed matter and mathematical
+# physics, estimated faculty) into the orphan `supervisors-data` branch (one force-pushed commit; never main). The
+# daily crawl.yml reads that branch and joins it with the open positions.
+#   - Scheduled: incremental (the last 3 months, and any month read with another concept file).
+#   - The first full read is a manual dispatch with full=true (about 70 min at one request every 2 s).
+#   - Dispatched on a branch other than main: writes `supervisors-test/<branch>` instead, and keeps the output as an
+#     artifact; use `concepts` (e.g. "chaos localization") to read a subset only.
+# OPENALEX_API_KEY is a repo secret, given to the one step that needs it as an environment variable; the code never
+# prints it (crawler/supervisors/openalex.mjs redacts every logged URL).
+on:
+  schedule:
+    - cron: '17 1 * * 0'   # Sunday 01:17 UTC (06:47 IST), at night
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Re-read every month (the first run)'
+        type: boolean
+        default: false
+      concepts:
+        description: 'Space-separated concept ids for a subset read (branch tests); blank = all'
+        type: string
+        default: ''
+
+concurrency:
+  group: supervisors
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # push the data branch
+  actions: write    # re-enable this workflow (60-day inactivity rule)
+
+env:
+  DATA_BRANCH: ${{ github.ref_name == 'main' && 'supervisors-data' || format('supervisors-test/{0}', github.ref_name) }}
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+      - name: Load data branch
+        run: |
+          mkdir -p .supervisors
+          if git ls-remote --exit-code --heads origin "$DATA_BRANCH" >/dev/null; then
+            git fetch --depth=1 origin "$DATA_BRANCH"
+            git archive FETCH_HEAD | tar -x -C .supervisors
+          else
+            echo "No $DATA_BRANCH yet: starting empty."
+          fi
+
+      - name: Read INSPIRE and OpenAlex
+        timeout-minutes: 120
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          FULL: ${{ inputs.full }}
+          CONCEPTS: ${{ inputs.concepts }}
+        run: |
+          ARGS="--data .supervisors"
+          if [ "$FULL" = "true" ]; then ARGS="$ARGS --full"; fi
+          if [ -n "$CONCEPTS" ]; then ARGS="$ARGS --concepts $(echo $CONCEPTS | tr ' ' ',')"; fi
+          node crawler/supervisors/run.mjs $ARGS
+
+      - name: No email addresses, no key
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: node tools/check-emails.mjs --supervisors .supervisors
+
+      - name: Report
+        run: |
+          {
+            echo '### Find a supervisor'
+            echo '```json'
+            cat .supervisors/out/report.json
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the output (branch runs)
+        if: github.ref_name != 'main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: supervisors-test-${{ github.run_id }}
+          path: .supervisors/out
+          retention-days: 7
+
+      - name: Push data branch (single orphan commit, force-pushed)
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+        run: |
+          cd .supervisors
+          rm -rf .git
+          git init -q
+          git checkout -q --orphan "$DATA_BRANCH"
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "supervisors after run $RUN ($(date -u +%Y-%m-%dT%H:%MZ))"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/$DATA_BRANCH"
+
+      - name: Keep the schedule alive
+        if: github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=$(gh api "repos/${{ github.repository }}/actions/workflows/supervisors.yml" --jq .state)
+          if [ "$state" != "active" ]; then gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supervisors.yml/enable"; fi

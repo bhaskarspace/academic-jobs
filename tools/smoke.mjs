@@ -204,8 +204,58 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
   await page.evaluate(() => document.querySelector('#regions .cat').click()); // leave "All regions" stored for later checks
 }
 
+// Find a supervisor (Phase 15). With data: counts on every entry, the order, region, open-positions toggle, removal
+// links, no "@" anywhere, and the link from a topic search. Without data yet (before the first weekly read): the page
+// says so (a warning on the live site, where it depends on the workflow having run).
+{
+  const sp = await browser.newPage({ serviceWorkers: 'block' });
+  sp.on('pageerror', (e) => errors.push(String(e)));
+  const idxRes = await fetch(`${base}supervisors/index.json`);
+  const supIdx = idxRes.ok ? await idxRes.json() : { concepts: [] };
+  const withPeople = supIdx.concepts.filter((c) => c.n > 0);
+  check('supervisors/index.json is served', idxRes.ok, String(idxRes.status));
+  if (!withPeople.length) {
+    await sp.goto(`${base}supervisors.html`);
+    await sp.waitForFunction(() => !/^Loading/.test(document.getElementById('summary').textContent));
+    const msg = await sp.evaluate(() => document.getElementById('summary').textContent);
+    posted('Find a supervisor: lists built (none yet: the page says so)', false, msg);
+  } else {
+    let at = 0;
+    for (const c of supIdx.concepts) at += (await (await fetch(`${base}supervisors/${c.id}.json`)).text()).split('@').length - 1;
+    check('no "@" in any supervisor file', at === 0, `${at} found`);
+    const cid = withPeople.some((c) => c.id === 'chaos') ? 'chaos' : withPeople[0].id;
+    const people = async () => sp.evaluate(() => [...document.querySelectorAll('#people .person')].map((li) => ({
+      counts: li.querySelector('.counts').textContent, where: li.querySelector('.where').textContent,
+      removal: li.querySelector('a.removal')?.href ?? '', jobs: Boolean(li.querySelector('.jobs-here')), est: Boolean(li.querySelector('.badge.est')),
+    })));
+    await sp.goto(`${base}supervisors.html?c=${cid}&rg=`);
+    await sp.waitForFunction(() => document.querySelectorAll('#people .person').length > 0 || /could not/.test(document.getElementById('summary').textContent));
+    const ps = await people();
+    const nums = ps.map((p) => Number(/^(\d+) of (\d+) recent papers on this topic · (mainly|partly)/.exec(p.counts)?.[1] ?? NaN));
+    check(`supervisors (${cid}): every entry says "N of M recent papers on this topic" and mainly/partly`, ps.length > 0 && nums.every((n) => n >= 2), ps[0]?.counts);
+    check('… ordered by topic papers (most first)', nums.every((n, i) => i === 0 || nums[i - 1] >= n), nums.slice(0, 12).join(' '));
+    check('… every entry has a "Request removal" link to the issue form', ps.every((p) => /issues\/new\?template=supervisor-removal\.yml/.test(p.removal)));
+    const shares = ps.map((p) => /(\d+) of (\d+) recent papers on this topic · (mainly|partly)/.exec(p.counts)).filter(Boolean);
+    check('… "mainly" exactly when at least a third of their recent papers are on the topic', shares.every((m) => (Number(m[1]) / Number(m[2]) >= 1 / 3 - 1e-9) === (m[3] === 'mainly')));
+    await sp.evaluate(() => { const b = document.getElementById('openonly'); b.checked = true; b.dispatchEvent(new Event('change')); });
+    const open = await people();
+    posted('… "Only institutions with open positions now" keeps only people with open positions listed', open.length > 0 && open.every((p) => p.jobs), `${open.length} of ${ps.length}`);
+    await sp.goto(`${base}supervisors.html?c=${cid}&rg=india`);
+    await sp.waitForFunction(() => !/^Loading/.test(document.getElementById('summary').textContent));
+    const ind = await people();
+    check('… region India: only people in India', ind.every((p) => /India$/.test(p.where)), `${ind.length} people; ${ind.filter((p) => !/India$/.test(p.where)).slice(0, 2).map((p) => p.where).join(' | ')}`);
+    await sp.goto(`${base}supervisors.html?rg=`); // leave "All regions" stored
+    await page.goto(`${base}?q=quantum+chaos&rg=`);
+    await page.waitForFunction(() => !/Loading/.test(document.getElementById('summary').textContent));
+    await page.waitForFunction(() => !document.getElementById('suplink').hidden, null, { timeout: 10000 }).catch(() => {});
+    const link = await page.evaluate(() => document.querySelector('#suplink a')?.getAttribute('href') ?? '');
+    if (withPeople.some((c) => c.id === 'chaos')) check('a "quantum chaos" search links to its supervisor list', link === 'supervisors.html?c=chaos', link);
+  }
+  await sp.close();
+}
+
 // Footer link back to the homepage, on the search and status pages (Phase 13).
-for (const pg of ['', 'status.html']) {
+for (const pg of ['', 'status.html', 'supervisors.html']) {
   await page.goto(`${base}${pg}`);
   const home = await page.evaluate(() => document.querySelector('footer .home a')?.getAttribute('href'));
   check(`${pg || 'search page'}: footer links back to codebpr.com`, home === 'https://codebpr.com/', String(home));

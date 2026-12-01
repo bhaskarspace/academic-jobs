@@ -1,0 +1,157 @@
+{
+ "hits": {
+  "hits": [
+   {
+    "created": "2026-09-16T05:27:50.027952+00:00",
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1494139"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1920963"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Nonlocal magic quantifies the minimum nonstabilizerness attainable under independent local unitary transformations on the two subsystems. Here, we use min-relative nonlocal magic (NLM) to characterize the crossover from ergodicity to many-body localization (MBL) in the random-field XXZ chain. Unlike entanglement entropy, NLM probes how entanglement is organized through the distance of the Schmidt "
+      }
+     ],
+     "control_number": 3203967,
+     "titles": [
+      {
+       "title": "Nonlocal Magic across the Many-Body Localization Crossover"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.dis-nn",
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2026-09-15"
+    },
+    "updated": "2026-09-17T04:29:24.429663+00:00",
+    "id": "3203967",
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/3203967?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/3203967?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/3203967?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/3203967?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/3203967?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/3203967?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3203967"
+    }
+   },
+   {
+    "created": "2026-08-10T03:03:19.154922+00:00",
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/3188722"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1973017"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1955150"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1973018"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "The failure of quantum thermalization due to Many-Body Localization (MBL) has evolved from a theoretical concept in spin chains to an experimental reality in synthetic quantum platforms, most notably superconducting circuits based on transmon qubits. Despite its significance, the MBL transition has been studied primarily under purely random disorder and local couplings, leaving more complex and re"
+      }
+     ],
+     "control_number": 3188721,
+     "titles": [
+      {
+       "title": "Many-Body Localization Induced by Correlated Disorder in Interacting Superconducting Qubits"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.dis-nn"
+       ]
+      }
+     ],
+     "earliest_date": "2026-08-07"
+    },
+    "updated": "2026-08-18T12:53:58.571560+00:00",
+    "id": "3188721",
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/3188721?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/3188721?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/3188721?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/3188721?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/3188721?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/3188721?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3188721"
+    }
+   },
+   {
+    "created": "2026-04-15T04:31:45.863332+00:00",
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2929704"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We present an introductory review of nonergodic dynamics in interacting many-body quantum systems, focusing on the phenomenon of many-body localization (MBL). We describe aspects of MBL and summarize the evidence for a crossover from the ergodic to the MBL regime in finite systems, using the paradigmatic XXZ model as an example. We then broaden the scope to other models to illustrate the generalit"
+      }
+     ],
+     "control_number": 3144864,
+     "titles": [
+      {
+       "title": "Many-body localization"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.dis-nn",
+        "cond-mat.quant-gas"
+       ]
+      }
+     ],
+     "earliest_date": "2026-04-14"
+    },
+    "updated": "2026-10-24T04:11:11.469812+00:00",
+    "id": "3144864",
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/3144864?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/3144864?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/3144864?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/3144864?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/3144864?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/3144864?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3144864"
+    }
+   }
+  ],
+  "total": 19
+ }
+}

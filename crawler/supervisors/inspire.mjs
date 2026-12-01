@@ -1,0 +1,122 @@
+// Phase 15: INSPIRE literature and author records for "Find a supervisor". Metadata is CC0. Every request goes
+// through crawler/lib/http.mjs (project UA, robots.txt, one request per host every 2 s) and names its `fields=`,
+// so an author record's email addresses are never even fetched.
+import { resolveInstitutions } from '../adapters/inspire.mjs';
+import { MAX_AUTHORS } from './aggregate.mjs';
+
+const API = 'https://inspirehep.net/api';
+const PAPER_FIELDS = 'control_number,titles.title,abstracts.value,arxiv_eprints.categories,earliest_date,authors.record';
+const AUTHOR_FIELDS = 'control_number,name.value,name.preferred_name,positions.rank,positions.current,positions.institution,positions.record,urls.value,ids';
+const PAGE = 250;
+const CAP = 10_000; // INSPIRE pages stop at 10,000 results: a window bigger than that is split
+
+const recid = (ref) => /\/(\d+)$/.exec(ref ?? '')?.[1] ?? null;
+
+/** One INSPIRE literature hit -> the reduced paper the aggregation needs (no text kept after matching). */
+export function paperOf(hit) {
+  const m = hit.metadata ?? hit;
+  return {
+    id: `inspire:${m.control_number}`,
+    date: m.earliest_date ?? '',
+    cats: [...new Set((m.arxiv_eprints ?? []).flatMap((e) => e.categories ?? []))],
+    authors: [...new Set((m.authors ?? []).map((a) => recid(a.record?.$ref)).filter(Boolean))],
+    text: [m.titles?.[0]?.title, m.abstracts?.[0]?.value].filter(Boolean).join('. '),
+  };
+}
+
+async function readQuery(http, q, { log, onPage } = {}) {
+  let url = `${API}/literature?size=${PAGE}&sort=mostrecent&fields=${PAPER_FIELDS}&q=${encodeURIComponent(q)}`;
+  let total = 0, n = 0;
+  while (url) {
+    const { data } = await http.json(url, { conditional: false });
+    total = data.hits.total;
+    for (const h of data.hits.hits) { onPage(paperOf(h)); n++; }
+    url = data.links?.next ?? null;
+  }
+  return { total, read: n };
+}
+
+/** Months [YYYY-MM-01 .. next month) covering [from, to). */
+export function months(from, to) {
+  const out = [];
+  let d = new Date(`${from.slice(0, 7)}-01T00:00:00Z`);
+  while (d.toISOString().slice(0, 10) < to) {
+    const next = new Date(d); next.setUTCMonth(next.getUTCMonth() + 1);
+    out.push([d.toISOString().slice(0, 10), next.toISOString().slice(0, 10)]);
+    d = next;
+  }
+  return out;
+}
+
+/**
+ * Every recent paper with <= 10 authors in one date window [from, to), matched to concepts as it is read.
+ * A window over 10,000 papers is halved until it fits.
+ */
+export async function sweepWindow(http, [from, to], match, { log } = {}) {
+  const q = `de >= ${from} and de < ${to} and ac 1->${MAX_AUTHORS}`;
+  const { data } = await http.json(`${API}/literature?size=1&fields=control_number&q=${encodeURIComponent(q)}`, { conditional: false });
+  if (data.hits.total >= CAP) {
+    const mid = new Date((Date.parse(from) + Date.parse(to)) / 2).toISOString().slice(0, 10);
+    if (mid <= from || mid >= to) throw new Error(`INSPIRE window ${from}..${to} has ${data.hits.total} papers and can't be split`);
+    return [...await sweepWindow(http, [from, mid], match, { log }), ...await sweepWindow(http, [mid, to], match, { log })];
+  }
+  const papers = [];
+  await readQuery(http, q, { log, onPage: (p) => { papers.push(compact(p, match)); } });
+  log?.(`inspire ${from}..${to}: ${papers.length} papers`);
+  return papers;
+}
+// Only what the aggregation needs is kept: no titles, no abstracts.
+const compact = (p, match) => ({ id: p.id, date: p.date.slice(0, 10), authors: p.authors, concepts: match(p) });
+
+/**
+ * Subset read (branch tests): each concept's own query (its query words in title or abstract, its arXiv
+ * categories) instead of the full sweep; the share's denominator then comes from one count query per listed person.
+ */
+export async function readConcepts(http, concepts, { since, matcher, log }) {
+  const papers = new Map();
+  for (const id of concepts) {
+    const c = matcher.compiled[id];
+    const words = c.query.map((q) => q.surface);
+    const text = words.map((w) => { const p = /[\s/-]/.test(w) ? `"${w}"` : w; return `t ${p} or abstracts.value:${p}`; }).join(' or ');
+    const cats = matcher.gates[id].map((f) => `arxiv_eprints.categories:${f}*`).join(' or ');
+    const q = `(${text})${cats ? ` and (${cats})` : ''} and de >= ${since} and ac 1->${MAX_AUTHORS}`;
+    const r = await readQuery(http, q, { log, onPage: (p) => { if (!papers.has(p.id)) papers.set(p.id, compact(p, matcher.match)); } });
+    log?.(`inspire ${id}: ${r.read} papers read`);
+  }
+  return [...papers.values()];
+}
+
+/** Recent papers (<= 10 authors) of one author: the share's denominator in a subset read. */
+export async function recentCount(http, author, since) {
+  const q = `authors.record.$ref:${author} and de >= ${since} and ac 1->${MAX_AUTHORS}`;
+  const { data } = await http.json(`${API}/literature?size=1&fields=control_number&q=${encodeURIComponent(q)}`, { conditional: false });
+  return data.hits.total;
+}
+
+/** Author records, 50 per request; only name, positions, urls and ids (never email addresses). */
+export async function authorRecords(http, ids, { now = new Date(), log } = {}) {
+  const out = new Map();
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    const { data } = await http.json(`${API}/authors?size=50&fields=${AUTHOR_FIELDS}&q=${encodeURIComponent(`control_number:(${chunk.join(' OR ')})`)}`, { conditional: false });
+    for (const h of data.hits.hits) out.set(String(h.metadata.control_number), authorOf(h.metadata, now));
+  }
+  log?.(`inspire: ${out.size} author records read`);
+  return out;
+}
+
+/** The reduced author record kept in the data branch. */
+export function authorOf(m, now = new Date()) {
+  const orcid = (m.ids ?? []).find((x) => x.schema === 'ORCID')?.value ?? null;
+  return {
+    name: m.name?.preferred_name ?? flipName(m.name?.value),
+    positions: (m.positions ?? []).filter((p) => p.current).map((p) => ({ rank: p.rank ?? null, current: true, institution: p.institution ?? null, inst: recid(p.record?.$ref) })),
+    urls: (m.urls ?? []).map((u) => u.value).filter((u) => typeof u === 'string' && !u.includes('@')),
+    orcid,
+    at: now.toISOString().slice(0, 10),
+  };
+}
+const flipName = (v) => (v && v.includes(',') ? v.split(',').map((x) => x.trim()).reverse().join(' ') : v ?? null);
+
+/** Institution records (full name, country) through the jobs adapter's resolver and cache. */
+export const institutions = (http, ids, cache, log) => resolveInstitutions(ids, { http, cache, log });
