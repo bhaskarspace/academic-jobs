@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache #25 (expired postings in the second index file, service worker). Phase 14 (region filter) in review. Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache #25 (expired postings in the second index file, service worker). Phase 14 (region filter) shipped 2026-12-01 (PR #26). Phase 15 (find a supervisor) planned (PR #27); code waits for the OpenAlex secret. Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -511,6 +511,102 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       even an empty `rg=`, wins).
     - Acceptance: fixture tests for the mapping (Israel, Russia, Turkey, Lebanon, Mexico, an INSPIRE posting with a
       region but no country, "VarLoc"); strict smoke check that India alone shows only Indian postings.
+15. **Find a supervisor** (plan approved 2026-12-01 with the decisions below; code starts once the OpenAlex secret is
+    confirmed). A page per concept in `concepts/physics.yaml` listing people
+    who publish on it now and hold a permanent or faculty-track position, built weekly from INSPIRE (CC0 metadata),
+    with OpenAlex evaluated for condensed matter and maths.
+    - **What was measured (2026-12-01, project UA, one request every 2 s, 751 requests).** INSPIRE, title or abstract
+      matching the concept's query words, earliest date from 2021-12-01, 10 or fewer authors; authors kept when their
+      INSPIRE record has a current position ranked SENIOR, JUNIOR or STAFF:
+
+      | Concept | Papers | Authors | Kept | ≥ 2 topic papers | ≥ 3 | SENIOR / JUNIOR / STAFF | With a homepage |
+      |---|---:|---:|---:|---:|---:|---|---:|
+      | quantum chaos | 2,991 | 5,434 | 692 | 261 | 139 | 491 / 221 / 17 | 349 |
+      | holography | 5,742 | 6,192 | 1,330 | 801 | 568 | 922 / 457 / 37 | 651 |
+      | many-body localization | 423 | 917 | 71 | 19 | 9 | 42 / 27 / 3 | 36 |
+      | topological phases | 2,538 | 4,737 | 409 | 182 | 97 | 283 / 129 / 11 | 190 |
+      | superconductivity | 9,877 | 21,293 | 1,571 | 793 | 492 | 1,135 / 415 / 92 | 716 |
+
+      (A person can hold more than one current rank, so the rank columns can add up to more than "Kept".)
+      - Most authors have no current rank at all in INSPIRE: 78 % (chaos), 55 % (holography), 87 % (MBL), 86 %
+        (topological phases), 89 % (superconductivity). The career filter is reliable where INSPIRE curates people
+        (hep-th, gr-qc) and thin elsewhere, which is the case for OpenAlex below.
+      - Superconductivity on INSPIRE is mostly accelerator work (superconducting cavities and magnets): restricting to
+        arXiv cond-mat* cuts 9,877 papers to 2,106. Every concept is therefore restricted to its `fields` (as arXiv
+        categories); the counts above are before that, so the real lists are shorter for cond-mat concepts.
+      - Share of a person's recent papers on the topic (20 kept people per concept, spread over the ranking): the
+        median is 0.06–0.25; at most 4 of 20 reach one half. "Mainly" at ≥ 50 % would label almost no one.
+    - **Data flow.**
+      1. One sweep of all recent INSPIRE literature instead of a query per concept and per person: 303,322 papers
+         (last 5 years, ≤ 10 authors), read in monthly windows (about 6,000 a month; INSPIRE pages stop at 10,000
+         results), 250 per request with `fields=` limited to control number, titles, abstracts, arXiv categories,
+         earliest date and author records: about 1,220 requests. It gives each author's total recent papers (the share's
+         denominator) for free; the per-person count query would cost one request per person (over 4,000 for the five
+         sample concepts alone).
+      2. Concepts are matched locally with the site's own matcher (`search/concepts.js`, the concept's query words in
+         title or abstract, within the concept's fields), so "holography" means the same here as in the job search.
+      3. Author records for people with ≥ 2 topic papers in some concept, 50 per request (`control_number:(… OR …)`),
+         `fields=` limited to name, positions, urls and ids. **Author records carry email addresses: the request never
+         asks for them, and the build fails if any output file contains an "@"** (`tools/check-emails.mjs` gets a
+         `--supervisors` mode).
+      4. Institution of the current position → country (INSPIRE institution record, the cache the jobs adapter
+         already keeps) → region (`config/regions.yaml`).
+    - **Requests and rate limits.** INSPIRE allows 15 requests per 5 s; the project rule is one per host every 2 s,
+      which this keeps (decided 2026-12-01). First run: about 1,220 sweep requests plus about 800 author batches ≈ 2,000 requests ≈ 70 min.
+      Weekly after that: re-read the last 3 months (new papers and late metadata, about 75 requests) and a quarter of
+      the author records on a rolling cycle (about 200), ≈ 10 min. Responses use conditional requests where INSPIRE
+      sends an ETag. Watchdog 90 min; a run that stops part-way keeps the previous week's files.
+    - **Schedule.** `supervisors.yml` runs weekly at night UTC (Sunday 01:17; the cron line is committed under the linked
+      account, see CLAUDE.md). The first full read is a manual dispatch (`full: true`); scheduled runs are incremental.
+      GitHub's scheduler is unreliable here, so the `mac/` agent also dispatches `supervisors.yml` when its newest
+      successful run is more than 8 days old (and none is queued or running); like the crawl check, it only dispatches.
+    - **Where it lives.** The weekly workflow writes raw per-concept JSON to
+      an orphan `supervisors-data` branch (one force-pushed commit, like `state`; never main). The daily `crawl.yml`
+      reads that branch and writes `dist/supervisors/<concept>.json`, so the open-positions links and removals are
+      always as fresh as the jobs (≤ 12 h). No API call from the browser.
+    - **The page** (`supervisors.html?c=holography`, linked from the search page when the query names a concept):
+      - each person: name, current institution, region, the numbers ("5 of 14 recent papers on this topic"), "mainly"
+        (at least one third of their recent papers) or "partly", the date of their latest topic paper, and links to
+        the INSPIRE profile and the homepage (when the record has one). Listed only with ≥ 2 topic papers;
+      - order: topic papers, then the latest topic paper's date. Never citations (not fetched at all);
+      - the region filter of Phase 14 (same chips, same remembered choice);
+      - a toggle "Only institutions with open positions now", from the jobs index (same match as the links below);
+      - next to each person, the open positions at their institution from the jobs index (matched with the dedupe
+        institution matcher and `config/institutions.yaml` aliases): up to 3 titles, and "N more" linking to the job
+        search;
+      - a "Request removal" link to a GitHub issue form (label `supervisor-removal`), and `config/supervisors.yaml`
+        `exclude:` (INSPIRE author ids), applied both weekly and at every daily build;
+      - a line saying where the data comes from and what "kept" means (current SENIOR/JUNIOR/STAFF in INSPIRE).
+    - **OpenAlex evaluation** (part of this phase, before shipping it for any concept). For superconductivity,
+      topological phases, strongly correlated systems and mathematical physics: works from the last 5 years with
+      ≤ 10 authors, restricted to the OpenAlex subfield (Condensed Matter Physics; Mathematical Physics), authors
+      aggregated the same way. OpenAlex has no career stage, so "estimated faculty" = a last known institution of type
+      education or facility, a first publication at least 8 years ago and ≥ 5 works in the last 5 years; every such
+      person carries an "estimated" label. Measured: how many people it adds over INSPIRE per concept, and the
+      precision of "estimated faculty" on 30 hand-checked people per concept (homepage says faculty or permanent
+      staff). It ships for a concept only if that precision is at least 80 %. The free key (openalex.org/settings/api)
+      goes in the repo secret `OPENALEX_API_KEY` (you create it): read only inside `supervisors.yml` as an environment
+      variable, sent as the `api_key` parameter, never printed, never in an error message, a URL in a log, a cached
+      file name, an artifact or any output (request URLs are logged with the key replaced by `***`; a test checks the
+      logger). OpenAlex is read the cheap way: whole subfields (Condensed Matter Physics 3104, Mathematical Physics
+      2610) with plain filters, $0.0001 a call, concepts matched locally; search filters would cost $0.001 a call.
+      - **Estimated OpenAlex cost** (measured counts, 200 works a call; authors 100 a call):
+        - First full read: condensed matter about 250,000 works in 5 years (12,837 in the last 3 months) and
+          mathematical physics 92,961 → about 1,720 calls, plus about 200 author calls ≈ **$0.19**.
+        - Weekly run: the last 3 months of both subfields (about 90 calls) plus a quarter of the author records
+          (about 50 calls) ≈ **$0.015**.
+        - The key's allowance is $1 a day. At one call every 2 s the first read takes about an hour, alongside INSPIRE
+          (a different host).
+    - Acceptance: the five sample concepts have pages; no output file contains an "@"; an excluded INSPIRE id never
+      appears; order ignores citations; a person at an institution with open postings shows them; the OpenAlex
+      report (people added, estimated-faculty precision) is in the PR.
+    - **Decided 2026-12-01:**
+      1. Numbers on every entry ("5 of 14 recent papers on this topic"); "mainly" from one third, "partly" below; only
+         people with ≥ 2 topic papers; sorted by topic papers, then recency.
+      2. One request every 2 s; weekly at night UTC; the first full read by manual dispatch; the Mac agent dispatches
+         when the last successful run is over 8 days old.
+      3. You add `OPENALEX_API_KEY`; it is used only inside the workflow and never printed or written anywhere.
+      4. The page also gets the Phase 14 region filter and "Only institutions with open positions now".
 
 After approval, the first steps are to write this plan to `PLAN.md` and write `CLAUDE.md`. `CLAUDE.md` will cover the layout, `node crawler/run.mjs --source iiser-pune --dry` to run one source locally, the steps for adding a source (registry entry, fixture, test, `docs/AUDIT.md` row), the robots/permission policy, and the rule that state lives on the `state` branch.
 
