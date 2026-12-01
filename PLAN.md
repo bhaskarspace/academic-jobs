@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 in review. Old Phase 10 (Mac fallback) dropped 2026-12-01; Phase 10 is now the NITs. Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -47,7 +47,7 @@ Every institute's posting fields are title, a posted date and/or last date, and 
 |---|---|---|---|---|
 | **IISERs** | Pune (phase 1). Kolkata: table, `DD.MM.YYYY`, encrypted IDs, so key on PDF URL + title. Mohali: Joomla RSS `?format=feed&type=rss`. TVM: `table.data_table` with ISO dates, paginated. Berhampur: table per advert | Bhopal (`/assets/*` disallowed) | Tirupati: AJAX list; the JS phase may recover it | Pune about 216 rows, Berhampur 86 PDFs |
 | **Research institutes** | IISc, ICTS (crawl-delay 10), IMSc (crawl-delay 10, 125 PDFs), IOP (RSS `/feed/?post_type=job_opening`), SINP (236-row table), RRI, S.N. Bose (ISO-8859-1), IACS (483-row table), IUCAA, TIFR-H (RSS), NCRA, CMI, ISI Kolkata, ISI Bangalore, ARIES (very slow; one request hung 18 minutes, so it needs hard timeouts), NCBS | NISER (`/storage/` disallowed), JNCASR (`/sites/default/files/` disallowed), IIA (`*.pdf` disallowed) | TIFR Mumbai, HRI and IPR (`Disallow: /`). PRL: robots.txt itself returns 403; treat as link-out until clarified | IACS, SINP, PRL and IMSc each 100–500 PDFs |
-| **IITs** (23; re-audited 2026-11-30, see docs/AUDIT.md) | KGP, B, M (crawl-delay 10), K, D, G, R (URL-encode paths with spaces), BBS (www only), H, J, Indore, Mandi, BHU, Palakkad, ISM, Goa, Dharwad, Bhilai (intermediate CA shipped), Ropar (public JSON API). Several lists come from the public JSON endpoints their pages load (KGP and BBS SRIC, IITM IC&SR, IITD IRD, Ropar) | IITB IRCC is a link-out inside an included IIT (its SAP portal refuses any client without a browser's User-Agent). KGP faculty/IPDF, IITJ projects (visitor session cookie), IITM PhD (public JSON) were added in Phase 9 | Gandhinagar (Cloudflare), Patna (data under a disallowed `/api/`). Tirupati and Jammu are rendered headless since Phase 9 | IITK DoRD 722 rows, BHU 695, IITD IRD 630, Palakkad 257: cut by date |
+| **IITs** (23; re-audited 2026-11-30, see docs/AUDIT.md) | KGP, B, M (crawl-delay 10), K, D, G, R (URL-encode paths with spaces), BBS (www only), H, J, Indore, Mandi, BHU, Palakkad, ISM, Goa, Dharwad, Bhilai (intermediate CA shipped), Ropar (public JSON API). Several lists come from the public JSON endpoints their pages load (KGP and BBS SRIC, IITM IC&SR, IITD IRD, Ropar) | IITB IRCC refused our plain UA; since Phase 10 its SAP portal is rendered with the Googlebot-style browser UA. KGP faculty/IPDF, IITJ projects (visitor session cookie), IITM PhD (public JSON) were added in Phase 9 | Gandhinagar (Cloudflare), Patna (data under a disallowed `/api/`). Tirupati and Jammu are rendered headless since Phase 9 | IITK DoRD 722 rows, BHU 695, IITD IRD 630, Palakkad 257: cut by date |
 | Suggested additions | TIFR-H, NCBS, CMI, ISI Kolkata/Bangalore, IIA, ARIES, NCRA (all above); later: IMSc-affiliated HBNI, which is HTTP only | | | |
 
 Problems the crawler has to handle (all were seen in the audit):
@@ -417,11 +417,31 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
     - **Corrigenda and addenda.** A notice that extends or changes a deadline ("Corrigendum", "Addendum", "Extension of
       last date") updates its original advert (matched by advert number, else by title and institution) instead of
       becoming a new posting. Applied to the existing IIT and IISER sources too (e.g. KGP's `facAppAddendumJson.htm`).
+    - **IITB IRCC** (decided 2026-12-01): pages loaded in Chromium send a Googlebot-style User-Agent that keeps our
+      name and the bundled Chrome version (never for Node fetches). IRCC serves it, so `iit-b-ircc` is crawled from
+      this phase on (read-only "Start" search; its SAP script needs its stylesheet).
     - Acceptance (Phase 8 style): every NIT on the status page shows OK, backfilling or link-out, none unknown.
       NIT-specific category fixtures and tender-filter fixtures are strict; live-posting checks warn.
+    - Outcome (2026-12-01): still 31 NITs (IIEST Shibpur is not one). 62 sources: 27 NITs crawled (jobs lists for
+      all 27, PhD pages for 26); link-outs: Hamirpur (deliberate: its robots.txt evidently means to block all crawlers, though `*A` is not
+      the RFC 9309 wildcard), Patna (`/api/` disallowed), Manipur and Uttarakhand
+      (Cloudflare 403 to GitHub's runners). Jamshedpur and Delhi
+      read public JSON; Warangal, Jalandhar and Puducherry are rendered. Andhra Pradesh's careers rows are all inside
+      an HTML comment today (`emptyOk`). New: `postedFromUrl: uniqid` (Silchar), `pdf: '@next1'` (Nagaland),
+      Unix-millisecond dates in json-api, KGP addenda captured from the same page load (`addenda:`).
 
-11. **OCR for scanned PDFs.** `tesseract` (eng + hin) on flagged image-only PDFs, with the results cached.
-    - Acceptance: a known scanned notice becomes searchable.
+11. **OCR for scanned PDFs, plus the notice and health follow-ups from Phase 10.**
+    - OCR (`tesseract`, English only) on image-only PDFs. Hindi pages are detected (script detection) and skipped: the
+      tokenizer drops Devanagari anyway, and bilingual adverts carry an English page. Pages are rendered at 300 dpi with
+      `pdftoppm`. At most the first 3 pages of a PDF and about 40 PDFs per run, scanned NIT adverts first. Cached by URL
+      like the pdftotext output. OCR text is indexed at low confidence and never shipped.
+    - Corrigenda that match no advert on their own page are matched across all of the institution's sources (Advt. No.
+      first, then title) before being dropped from search. Unmatched notices stay in state and are listed on the status
+      page. Corrigenda show on their advert's card.
+    - Health: one failed run (a timeout, previous postings kept) shows as "Warning"; "Failed" only after 3 failed runs
+      in a row, matching the health-issue trigger.
+    - Acceptance: a known scanned NIT or IIT advert becomes searchable by a word that appears only in the scan (strict
+      fixture test; the live check warns).
 
 12. **Labelled evaluation and the semantic-matching experiment.**
     - `tools/eval.mjs`, the labelled set (including the theory/computational/experimental cases added in Phase 2), and a numbers report in PLAN.md. The go/no-go decision is made against the bar set under Matching.

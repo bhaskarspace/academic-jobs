@@ -101,24 +101,32 @@ export async function pdfAdvert(url, { http, cache, log = () => {} }) {
 export async function attachPdfs(items, { http, cache, log, today, budget = PDF_FETCH_BUDGET }) {
   const report = { fetched: 0, skipped: [], imageOnly: 0, notices: 0, truncated: [], deferred: 0 };
   let requests = 0;
+  const read = async (url, infos) => {
+    const was = cache ? await cache.get(`pdf:v${CACHE_VERSION}:${url}`) : null;
+    // A first crawl of a large list would fetch hundreds of PDFs: take them over several runs.
+    if (!was && requests >= budget) { report.deferred++; return; }
+    const r = await pdfAdvert(url, { http, cache, log });
+    if (!was) requests++;
+    if (!was && !r.skipped) report.fetched++;
+    if (r.skipped) report.skipped.push({ url, reason: r.skipped });
+    if (r.truncated) report.truncated.push({ url, reason: r.truncated });
+    if (r.imageOnly) report.imageOnly++;
+    if (r.notice) report.notices++;
+    infos.push({ url, pages: r.pages ?? null, imageOnly: Boolean(r.imageOnly), notice: Boolean(r.notice), skipped: r.skipped ?? null, text: r.text });
+  };
   for (const it of items) {
+    // A corrigendum's PDF is read even when the advert's deadline has passed: it may extend it. Its
+    // text is kept apart (corrigendumText), only for the new date; it is not indexed.
+    if (!it.noPdfFetch && it.corrigenda?.length) {
+      const cinfos = [];
+      for (const c of it.corrigenda.slice(-2)) for (const url of (c.pdfUrls?.length ? c.pdfUrls : [c.url]).filter((u) => u && /\.pdf(?:$|[?#])/i.test(u)).slice(0, 1)) await read(url, cinfos);
+      it.corrigendumText = cinfos.map((i) => i.text).filter(Boolean).join('\n\n');
+    }
     const urls = (it.pdfUrls ?? []).slice(0, PDFS_PER_POSTING);
     if (!urls.length || it.noPdfFetch) continue;
     if (it.deadline && it.deadline < today) continue;
     const infos = [];
-    for (const url of urls) {
-      const was = cache ? await cache.get(`pdf:v${CACHE_VERSION}:${url}`) : null;
-      // A first crawl of a large list would fetch hundreds of PDFs: take them over several runs.
-      if (!was && requests >= budget) { report.deferred++; continue; }
-      const r = await pdfAdvert(url, { http, cache, log });
-      if (!was) requests++;
-      if (!was && !r.skipped) report.fetched++;
-      if (r.skipped) report.skipped.push({ url, reason: r.skipped });
-      if (r.truncated) report.truncated.push({ url, reason: r.truncated });
-      if (r.imageOnly) report.imageOnly++;
-      if (r.notice) report.notices++;
-      infos.push({ url, pages: r.pages ?? null, imageOnly: Boolean(r.imageOnly), notice: Boolean(r.notice), skipped: r.skipped ?? null, text: r.text });
-    }
+    for (const url of urls) await read(url, infos);
     it.pdfText = infos.map((i) => i.text).filter(Boolean).join('\n\n');
     it.pdfInfo = infos.map(({ text, ...rest }) => rest);
   }

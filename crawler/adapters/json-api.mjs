@@ -16,7 +16,8 @@
 //             Each value is a field path ("last_date", "jobs[].job_name") or a template with
 //             {paths} ("{designation} – {project_title}"). A path through an array ("[]") gives one
 //             value per element: joined with ", " in text, one URL each for `pdf`. Dates accept
-//             DD-MM-YYYY, 27-Nov-2026, ISO dates, and ISO timestamps (read in `tz`, default IST).
+//             DD-MM-YYYY, 27-Nov-2026, ISO dates, ISO timestamps and Unix milliseconds (read in `tz`,
+//             default IST).
 //   tz:       UTC offset for ISO timestamps (default "+05:30")
 import { clean } from '../lib/text.mjs';
 import { parseDate } from '../lib/dates.mjs';
@@ -66,6 +67,8 @@ export function renderEach(row, spec) {
 export function apiDate(v, tz = '+05:30') {
   if (v == null || v === '') return null;
   const s = String(v).trim();
+  // Unix time in milliseconds ("1795065570247": NIT Jamshedpur), read at the same offset.
+  if (/^1\d{12}$/.test(s)) return apiDate(new Date(Number(s)).toISOString(), tz);
   const stamp = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/.exec(s);
   if (stamp) {
     const t = Date.parse(stamp[4] ? s : `${s}Z`);

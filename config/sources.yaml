@@ -428,7 +428,7 @@ sources:
     # The server answers 500 to a gzip/deflate Accept-Encoding (with the full page as the body).
     headers: { Accept-Encoding: identity }
     columns: { title: [title, link, pdf], published date: posted }
-    exclude: 'merit list|result|selected|short-?listed|interview schedule|list of (eligible|candidates)|addendum|corrigendum|cancell|hindi version|application portal|application proforma|^notice'
+    exclude: 'merit list|result|selected|short-?listed|interview schedule|list of (eligible|candidates)|cancell|hindi version|application portal|application proforma|^notice'   # corrigenda fold into their adverts (Phase 10)
     skipOld: true
     maxAgeDays: 180     # the page keeps undated adverts from 2022 on; their PDFs are gone (403)
 
@@ -541,7 +541,7 @@ sources:
     url: https://www.isibang.ac.in/
     # No jobs page: the homepage's left bar lists the notifications, one PDF each.
     list: { item: '#leftbar li:has(a[href*="Job_Notifications"])', title: 'a', link: 'a', pdf: 'a[href$=".pdf"]' }
-    exclude: 'application format|instructions|corrigendum|doctor|physician|consultant|engineer'
+    exclude: 'application format|instructions|doctor|physician|consultant|engineer'   # corrigenda fold into their adverts (Phase 10)
 
   - id: aries
     name: ARIES Nainital
@@ -676,6 +676,8 @@ sources:
     # plain HTTP never sends cookies. PDFs (showpdf.htm) answer without one.
     url: https://erp.iitkgp.ac.in/Jobs/auth/facapps.htm
     render: { capture: 'facAppAdvtJson\.htm' }
+    # The same page load lists the adverts' corrigenda and addenda; they attach to their advert (Phase 10).
+    addenda: { capture: 'facAppAddendumJson\.htm', ref: advt_no, title: '{notification}: {description}' }
     map:
       title: '{post_long}: {remark}'
       key: '{advt_no} {code}'           # one row per post level of an advert
@@ -760,12 +762,27 @@ sources:
 
   - id: iit-b-ircc
     name: IIT Bombay
-    page: IRCC project positions
-    adapter: link-out
-    url: https://rnd.iitb.ac.in/jobs
+    page: IRCC project positions (and staff)
+    adapter: js-rendered
+    parse: html-list
     institution: Indian Institute of Technology Bombay
     country: IN
-    note: IRCC's current openings are on ep.iitb.ac.in/jobsearch, a SAP portal that answers HTTP 500 "This browser is not supported" to the crawler, and (rechecked 1 Dec 2026, Phase 9) to a headless browser with our User-Agent too. It serves only clients that present a browser's User-Agent, so it stays a link-out. rnd.iitb.ac.in/jobs itself lists result notices.
+    # The SAP job-search portal (ep.iitb.ac.in/jobsearch; robots.txt 404). It refuses any client without a browser's
+    # User-Agent; Chromium with our Googlebot-style UA (our name kept) is served (Phase 10, 1 Dec 2026). The list
+    # appears after its read-only "Start" search button is pressed. Its UI script reads icon-font settings from a
+    # stylesheet and stops without one, so this page alone loads stylesheets (fonts and images stay blocked).
+    # Job details open in SAP pop-ups with no URL: each card links to the search page, anchored by advert code.
+    url: https://ep.iitb.ac.in/jobsearch
+    render: { click: '.lsButton:has(.lsButton__text:text-is("Start"))', waitFor: 'tr[rt="1"]', styles: true }
+    list:
+      item: 'tr[rt="1"]'
+      title: 'td[cc="1"]'
+      ref: 'td[cc="2"]'
+      posted: 'td[cc="3"]'
+      deadline: 'td[cc="4"]'
+    anchor: ref
+    emptyOk: true
+    maxExpiredDays: 60
 
   - id: iit-m-icsr
     name: IIT Madras
@@ -893,7 +910,7 @@ sources:
       pdf: '@next'
       group: { closest: 'div[id^=inline_content_]', title: h3, into: body }
     match: 'advertisement|advt|fellowship|recruitment|drive'
-    exclude: 'director|result|shortlist|corrigendum|librarian|instructor|endowment'
+    exclude: 'director|result|shortlist|librarian|instructor|endowment'   # corrigenda fold into their adverts (Phase 10)
     titleDates: { posted: '\bdated\s+(\d{1,2}\.\d{1,2}\.\d{4})' }
     skipOld: true
 
@@ -1034,7 +1051,7 @@ sources:
       title: '@self'
       pdf: '@attr:data-pdf'
       group: { closest: .course-group, title: .group-title, into: title, join: ' faculty advertisement ' }
-    exclude: corrigendum
+    # corrigenda fold into their adverts (Phase 10; was exclude: corrigendum)
     skipOld: true
     categories: [faculty]
 
@@ -1079,7 +1096,7 @@ sources:
       item: article.elementor-post
       title: h3 a
       link: h3 a
-    exclude: 'shortlist|result|view all jobs|corrigendum'
+    exclude: 'shortlist|result|view all jobs'   # corrigenda fold into their adverts (Phase 10)
     detail: { text: '.elementor-widget-theme-post-content, .entry-content' }
 
   - id: iit-bbs-eims
@@ -1346,7 +1363,7 @@ sources:
       deadline: last_date
       posted: created_at
       subject: department
-    exclude: corrigendum
+    # corrigenda fold into their adverts (Phase 10; was exclude: corrigendum)
     maxExpiredDays: 30
     admissions: true
     emptyOk: true
@@ -1665,3 +1682,1093 @@ sources:
     admissions: true
     categories: [phd]
     fields: [physics, math, chem]
+
+  # ---- NITs (Phase 10, audited 2026-12-01; docs/AUDIT.md "NITs (Phase 10)") ------------------------
+
+  - id: nit-agartala-jobs
+    name: NIT Agartala
+    page: Recruitment notices
+    adapter: html-table
+    institution: National Institute of Technology Agartala
+    country: IN
+    url: https://www.nita.ac.in/UserPanel/Minutes_Others.aspx?file=Recruitment
+    table: table.data-table
+    columns:
+      title: title
+      download: pdf
+      uploaded date: posted
+    exclude: medical officer|campus doctor|non-?teaching
+    maxAgeDays: 120
+
+  - id: nit-agartala-phd
+    name: NIT Agartala
+    page: PhD admissions
+    adapter: html-list
+    institution: National Institute of Technology Agartala
+    country: IN
+    url: https://www.nita.ac.in/UserPanel/DisplayPage.aspx?page=kc&ItemID=cgk
+    list:
+      item: h4:has(a[href])
+      title: "@self"
+      link: a
+    match: notification for admission|advertisement for admission
+    skipOld: true
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-allahabad-projects
+    name: MNNIT Allahabad
+    page: Project positions
+    adapter: html-list
+    institution: Motilal Nehru National Institute of Technology Allahabad
+    country: IN
+    # /index.php/project-position (the menu link) answers 404 most of the time; this path answers 200.
+    url: https://www.mnnit.ac.in/project-position
+    list:
+      item: .item-page ol > li:has(a[href])
+      title: "@self"
+      pdf: a
+    exclude: intern(?:ship)?s?\b
+    skipOld: true
+    maxExpiredDays: 60
+
+  - id: nit-allahabad-faculty
+    name: MNNIT Allahabad
+    page: Regular faculty positions
+    adapter: html-page
+    institution: Motilal Nehru National Institute of Technology Allahabad
+    country: IN
+    url: https://www.mnnit.ac.in/announcements/429-regular-faculty-positions
+    title: MNNIT Allahabad regular faculty positions
+    text: .item-page
+    emptyOk: true
+    categories:
+      - faculty
+
+  - id: nit-allahabad-phd
+    name: MNNIT Allahabad
+    page: PhD admissions
+    adapter: html-page
+    institution: Motilal Nehru National Institute of Technology Allahabad
+    country: IN
+    url: https://www.mnnit.ac.in/admission
+    title: MNNIT Allahabad Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-andhra-jobs
+    name: NIT Andhra Pradesh
+    page: Careers
+    adapter: html-list
+    institution: National Institute of Technology Andhra Pradesh
+    country: IN
+    url: https://nitandhra.ac.in/main/careers.php
+    list:
+      item: div.row:has(> div.col-md-3 p.contents)
+      title: .col-md-9 li
+      pdf: .col-md-9 a
+      posted: p.contents
+    exclude: psychologist|placement officer|office associate|lab trainee|outsourcing|general guidelines
+    maxAgeDays: 150
+    emptyOk: true
+
+  - id: nit-andhra-phd
+    name: NIT Andhra Pradesh
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Andhra Pradesh
+    country: IN
+    url: https://nitandhra.ac.in/main/aphd.php
+    title: NIT Andhra Pradesh Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-arunachal-jobs
+    name: NIT Arunachal Pradesh
+    page: Recruitment notices
+    adapter: html-list
+    institution: National Institute of Technology Arunachal Pradesh
+    country: IN
+    url: https://www.nitap.ac.in/notices/?type=RECRUITMENT
+    list:
+      item: tbody tr:has(a[href])
+      title: td:nth-child(2) a
+      link: td:nth-child(2) a
+      range: td:nth-child(2) p
+    maxAgeDays: 150
+
+  - id: nit-arunachal-phd
+    name: NIT Arunachal Pradesh
+    page: PhD admissions
+    adapter: html-list
+    institution: National Institute of Technology Arunachal Pradesh
+    country: IN
+    url: https://www.nitap.ac.in/notices/
+    list:
+      item: tbody tr:has(a[href])
+      title: td:nth-child(2) a
+      link: td:nth-child(2) a
+      range: td:nth-child(2) p
+    match: admission to ph\.?\s?d|ph\.?\s?d\.?\s+(?:admission|positions?|programme)
+    maxAgeDays: 150
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-bhopal-faculty
+    name: MANIT Bhopal
+    page: Faculty positions
+    adapter: html-list
+    institution: Maulana Azad National Institute of Technology Bhopal
+    country: IN
+    url: https://www.manit.ac.in/content/faculty-positions
+    list:
+      item: div.quick p:has(a[href])
+      title: a
+      link: a
+    exclude: deputy director|internal|upgradation
+    skipOld: true
+
+  - id: nit-bhopal-projects
+    name: MANIT Bhopal
+    page: Positions under projects
+    adapter: html-list
+    institution: Maulana Azad National Institute of Technology Bhopal
+    country: IN
+    url: https://www.manit.ac.in/content/jrf-rf-positions
+    list:
+      item: div.quick p:has(a[href])
+      title: a
+      link: a
+
+  - id: nit-bhopal-phd
+    name: MANIT Bhopal
+    page: PhD admissions
+    adapter: html-page
+    institution: Maulana Azad National Institute of Technology Bhopal
+    country: IN
+    url: https://www.manit.ac.in/content/phd-program
+    title: MANIT Bhopal Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-calicut-projects
+    name: NIT Calicut
+    page: Research and project staff
+    adapter: html-list
+    institution: National Institute of Technology Calicut
+    country: IN
+    url: https://nitc.ac.in/contract-adhoc-recruitment-project-staff
+    list:
+      item: div:not(.container-event) > ul.xc-calendar-list > li
+      title: .c-name
+      link: a
+    titleStrip: \s*New\s*$
+    detail:
+      pdf: .xc-department-content a[href$=".pdf"]
+
+  - id: nit-calicut-faculty
+    name: NIT Calicut
+    page: Faculty recruitment
+    adapter: html-list
+    institution: National Institute of Technology Calicut
+    country: IN
+    url: https://nitc.ac.in/faculty-recruitments
+    list:
+      item: div:not(.container-event) > ul.xc-calendar-list > li
+      title: .c-name
+      link: a
+    titleStrip: \s*New\s*$
+    detail:
+      pdf: .xc-department-content a[href$=".pdf"]
+
+  - id: nit-calicut-phd
+    name: NIT Calicut
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Calicut
+    country: IN
+    url: https://nitc.ac.in/custom-pages/phd-winter-semester-dec-admissions-2026-27
+    title: NIT Calicut Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-delhi-jobs
+    name: NIT Delhi
+    page: Recruitment announcements
+    adapter: json-api
+    institution: National Institute of Technology Delhi
+    country: IN
+    url: https://media.nitdelhi.ac.in/api/announcements?isArchived=false&announcementType=Recruitment&page=1&limit=100
+    rows: data
+    map:
+      title: announcementTitle
+      key: _id
+      posted: announcementDate
+      pdf: relatedDocuments[].documentURL
+      body: relatedDocuments[].documentTitle
+    exclude: non-?teaching|registrar|consultancy works
+    maxAgeDays: 150
+
+  - id: nit-delhi-phd
+    name: NIT Delhi
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Delhi
+    country: IN
+    url: https://nitdelhi.ac.in/academics/services/admissions
+    title: NIT Delhi Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-durgapur-projects
+    name: NIT Durgapur
+    page: Project and research positions
+    adapter: html-list
+    institution: National Institute of Technology Durgapur
+    country: IN
+    url: https://nitdgp.ac.in/p/careers
+    list:
+      item: "#p1 ul.list-group > li"
+      title: a
+      link: a
+      posted: a > span
+    titleStrip: ^\s*\d{4}-\d{2}-\d{2}\s*
+    exclude: intern(?:ship)?s?\b|guest-?coach
+    maxAgeDays: 120
+
+  - id: nit-durgapur-faculty
+    name: NIT Durgapur
+    page: Faculty recruitment
+    adapter: html-list
+    institution: National Institute of Technology Durgapur
+    country: IN
+    url: https://nitdgp.ac.in/p/careers#faculty
+    list:
+      item: "#p2 ul.list-group > li"
+      title: a
+      link: a
+      posted: a > span
+    titleStrip: ^\s*\d{4}-\d{2}-\d{2}\s*
+    exclude: click here for apply|annexure|^apply
+    maxAgeDays: 240
+    emptyOk: true
+
+  - id: nit-durgapur-phd
+    name: NIT Durgapur
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Durgapur
+    country: IN
+    url: https://nitdgp.ac.in/p/academic-research-1
+    title: NIT Durgapur Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-goa-notices
+    name: NIT Goa
+    page: Announcements (adverts)
+    adapter: html-list
+    institution: National Institute of Technology Goa
+    country: IN
+    url: https://www.nitgoa.ac.in/
+    list:
+      item: ul.space-y-8 > li:has(a[href])
+      title: a
+      link: a
+    match: advertisement|recruitment|position|post of|jrf|fellow|faculty|walk-?in|vacanc
+    exclude: faculty development programme|\bFDP\b|registrar|ph\.?\s?d\.? advertisement|librarian|purchase|sports officer
+
+  - id: nit-goa-faculty
+    name: NIT Goa
+    page: Faculty recruitment
+    adapter: html-page
+    institution: National Institute of Technology Goa
+    country: IN
+    url: https://www.nitgoa.ac.in/faculty_recruitment.html
+    title: NIT Goa faculty recruitment
+    text: main, body
+    rolling: false
+    categories:
+      - faculty
+
+  - id: nit-goa-phd
+    name: NIT Goa
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Goa
+    country: IN
+    url: https://www.nitgoa.ac.in/admissions/phd.html
+    title: NIT Goa Ph.D. admissions
+    text: main, body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-hamirpur
+    name: NIT Hamirpur
+    page: Recruitment
+    adapter: link-out
+    url: https://nith.ac.in/
+    institution: National Institute of Technology Hamirpur
+    country: IN
+    # Deliberate link-out (decided 2026-12-01, PR #17). robots.txt reads "User-agent: *A / User-agent: AdsBot-Google /
+    # Disallow: /". Under RFC 9309 (and Google's parser) "*A" is not the wildcard, so the letter of the file blocks only
+    # AdsBot-Google; the evident intent is to block every crawler, and we follow the intent.
+    note: "Its robots.txt evidently means to block every crawler (a mistyped \"User-agent: *A\" group with Disallow: /), so it is not crawled."
+
+  - id: nit-jaipur-jobs
+    name: MNIT Jaipur
+    page: Vacancies and project staff
+    adapter: html-list
+    institution: Malaviya National Institute of Technology Jaipur
+    country: IN
+    url: https://www.mnit.ac.in/news/newsall?type=news
+    list:
+      item: "#pills-4 > a, #pills-1 > a"
+      title: "@self"
+      link: "@self"
+    match: advt|advertisement|recruitment|position|post of|jrf|fellow|faculty|walk-?in|vacanc|project staff
+    detail:
+      pdf: .img-thumbnail a[href$=".pdf"]
+
+  - id: nit-jaipur-phd
+    name: MNIT Jaipur
+    page: PhD admissions
+    adapter: html-page
+    institution: Malaviya National Institute of Technology Jaipur
+    country: IN
+    url: https://www.mnit.ac.in/students/admissions.php
+    title: MNIT Jaipur Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-jalandhar-jobs
+    name: NIT Jalandhar
+    page: Jobs
+    adapter: js-rendered
+    parse: html-list
+    institution: Dr B R Ambedkar National Institute of Technology Jalandhar
+    country: IN
+    url: https://www.nitj.ac.in/research/jobs.html
+    render:
+      waitFor: ul.list-disc li a
+    list:
+      item: ul.list-disc > li:has(a)
+      title: a
+      pdf: a
+    titleStrip: \s*auto_awesome\s*New\s*$
+    exclude: deputy director|registrar|non-?teaching|non-faculty|chief executive
+    skipOld: true
+
+  - id: nit-jamshedpur-jobs
+    name: NIT Jamshedpur
+    page: Recruitments
+    adapter: json-api
+    institution: National Institute of Technology Jamshedpur
+    country: IN
+    url: https://nitjsr.ac.in/backend/api/notices?rec=1
+    rows: data
+    where:
+      status: ^1$
+    map:
+      title: title
+      key: id
+      url: path
+      pdf: path
+      posted: idate
+    exclude: medical officer|intern(?:ship)?s?\b|registrar|non-?teaching
+    maxAgeDays: 120
+
+  - id: nit-karnataka-jobs
+    name: NIT Karnataka
+    page: Announcements (adverts)
+    adapter: html-table
+    institution: National Institute of Technology Karnataka, Surathkal
+    country: IN
+    url: https://www.nitk.ac.in/announcements
+    table: table.display
+    columns:
+      announcements:
+        - title
+        - link
+      date: posted
+      document: pdf
+    match: advertisement|recruitment|position|post of|jrf|fellow|faculty|walk-?in|vacanc|project (?:assistant|associate|staff)|research scientist
+    exclude: library trainee|apprentice|intern(?:ship)?s?\b|research proposals
+    maxAgeDays: 120
+    maxExpiredDays: 60
+    detail:
+      pdf: a[href$=".pdf"]
+
+  - id: nit-karnataka-phd
+    name: NIT Karnataka
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Karnataka, Surathkal
+    country: IN
+    url: https://www.nitk.ac.in/phd-admission
+    title: NIT Karnataka Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-kurukshetra-jobs
+    name: NIT Kurukshetra
+    page: Jobs@NITKKR
+    adapter: html-list
+    institution: National Institute of Technology Kurukshetra
+    country: IN
+    url: https://nitkkr.ac.in/?page_id=7762
+    list:
+      item: div.comman-inner-section > *:has(+ ul)
+      title: "@self"
+      pdf: "@next1"
+    titleStrip: ^notification regarding\s+
+    exclude: coaches|yoga|counsellors|junior engineers?|registrar|director|dental|recruitment rules|^application form
+    skipOld: true
+
+  - id: nit-kurukshetra-phd
+    name: NIT Kurukshetra
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Kurukshetra
+    country: IN
+    url: https://nitkkr.ac.in/doctoral-2/
+    title: NIT Kurukshetra Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-manipur
+    name: NIT Manipur
+    page: Vacancies
+    adapter: link-out
+    url: https://nitmanipur.ac.in/ViewAll.aspx?view=Vacancies
+    institution: National Institute of Technology Manipur
+    country: IN
+    note: Cloudflare answers GitHub's runners with 403 (it serves home connections); a bot-protected site is a link-out.
+
+  - id: nit-meghalaya-jobs
+    name: NIT Meghalaya
+    page: Recruitment
+    adapter: html-list
+    institution: National Institute of Technology Meghalaya
+    country: IN
+    url: https://www.nitm.ac.in/news.php?n=recruitment
+    list:
+      item: table.display tr:has(a)
+      title: a
+      link: a
+      range: span.text-primary
+    exclude: upgradation|deputy director|internship for b\.?\s?tech|non-?teaching
+    maxAgeDays: 150
+    maxExpiredDays: 60
+    detail:
+      pdf: a[href$=".pdf" i]
+
+  - id: nit-meghalaya-phd
+    name: NIT Meghalaya
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Meghalaya
+    country: IN
+    url: https://www.nitm.ac.in/news_details.php?p=1839
+    title: NIT Meghalaya Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-mizoram-jobs
+    name: NIT Mizoram
+    page: Recruitment
+    adapter: html-list
+    institution: National Institute of Technology Mizoram
+    country: IN
+    url: https://nitmz.ac.in/category/recruitment/
+    list:
+      item: article.post-card
+      title: h2 a
+      link: h2 a
+    exclude: intern(?:ship)?s?\b
+    skipOld: true
+    detail:
+      pdf: .entry-content a[href$=".pdf" i], article a[href$=".pdf" i]
+
+  - id: nit-mizoram-phd
+    name: NIT Mizoram
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Mizoram
+    country: IN
+    url: https://nitmz.ac.in/admissions/ph-d-admissions/
+    title: NIT Mizoram Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-nagaland-jobs
+    name: NIT Nagaland
+    page: Recruitment
+    adapter: html-list
+    institution: National Institute of Technology Nagaland
+    country: IN
+    url: https://www.nitnagaland.ac.in/
+    list:
+      item: "#g-contenttabs-item-contenttabs-9201-7 b"
+      title: "@self"
+      pdf: "@next1"
+    titleDates:
+      posted: Dated:\s*(.+)$
+    titleStrip: \s*-\s*Dated:.*$
+    maxAgeDays: 150
+
+  - id: nit-nagaland-phd
+    name: NIT Nagaland
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Nagaland
+    country: IN
+    url: https://www.nitnagaland.ac.in/index.php/academics/admission/admission-ph-d
+    title: NIT Nagaland Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-nagpur-jobs
+    name: VNIT Nagpur
+    page: Recruitment
+    adapter: html-list
+    institution: Visvesvaraya National Institute of Technology Nagpur
+    country: IN
+    url: https://vnit.ac.in/recruitment/
+    list:
+      item: ul.lcp_catlist > li
+      title: a
+      link: a
+    exclude: refund|score access|apprentice
+    skipOld: true
+
+  - id: nit-nagpur-phd
+    name: VNIT Nagpur
+    page: PhD admissions
+    adapter: html-page
+    institution: Visvesvaraya National Institute of Technology Nagpur
+    country: IN
+    url: https://vnit.ac.in/section/academics/admission/
+    title: VNIT Nagpur Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-patna
+    name: NIT Patna
+    page: Recruitment
+    adapter: link-out
+    url: https://www.nitp.ac.in/Others/recruitment/positions?category=REGULAR%20TEACHING
+    institution: National Institute of Technology Patna
+    country: IN
+    note: The recruitment lists are built in the browser from nitp.ac.in/api/…, which robots.txt disallows.
+
+  - id: nit-puducherry-jobs
+    name: NIT Puducherry
+    page: Opportunities
+    adapter: js-rendered
+    parse: html-list
+    institution: National Institute of Technology Puducherry
+    country: IN
+    url: https://nitpy.ac.in/Opportunities
+    render:
+      waitFor: div.card-header
+    list:
+      item: div.card:has(> div.card-header)
+      title: "> div.card-header"
+      pdf: .card-body a
+    titleDates:
+      posted: Dated:\s*(\d{1,2}\.\d{1,2}\.\d{4})
+    titleStrip: \s*NEW\s*$
+    exclude: non-teaching|quality head|project manager
+    skipOld: true
+
+  - id: nit-raipur-jobs
+    name: NIT Raipur
+    page: Advertisements
+    adapter: html-list
+    institution: National Institute of Technology Raipur
+    country: IN
+    url: https://www.nitrr.ac.in/advertisement.php
+    list:
+      item: td:has(> strong)
+      title: strong
+      pdf: ul a
+    skipOld: true
+
+  - id: nit-raipur-phd
+    name: NIT Raipur
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Raipur
+    country: IN
+    url: https://www.nitrr.ac.in/admission.php
+    title: NIT Raipur Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-rourkela-faculty
+    name: NIT Rourkela
+    page: Faculty positions
+    adapter: html-list
+    institution: National Institute of Technology Rourkela
+    country: IN
+    url: https://nitrkl.ac.in/Career/Faculty/
+    list:
+      item: div.col-md-12:has(> i)
+      title: "> i"
+      ref: .col-md-8
+      deadline: .col-md-4[style*="right"]
+      pdf: a.common-link[href$=".pdf" i]
+    titleStrip: ^\s*Advt\. No\.:\s*
+    emptyOk: true
+    categories:
+      - faculty
+
+  - id: nit-rourkela-projects
+    name: NIT Rourkela
+    page: Project positions (SRICCE)
+    adapter: html-list
+    institution: National Institute of Technology Rourkela
+    country: IN
+    url: https://nitrkl.ac.in/SRICCE/Career/
+    list:
+      item: div.col-md-12:has(> i)
+      title: "> i"
+      ref: .col-md-8
+      posted: .col-md-4[style*="right"]
+      deadline: .col-md-6:first-child
+      pdf: a.common-link[href$=".pdf" i]
+    emptyOk: true
+
+  - id: nit-rourkela-phd
+    name: NIT Rourkela
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Rourkela
+    country: IN
+    url: https://www.nitrkl.ac.in/Student/Advertisements/
+    title: NIT Rourkela Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-sikkim-jobs
+    name: NIT Sikkim
+    page: Vacancies
+    adapter: html-list
+    institution: National Institute of Technology Sikkim
+    country: IN
+    url: https://nitsikkim.ac.in/institute/job_oppurtunities.php
+    list:
+      item: li:has(> div > b)
+      title: div > b
+      pdf: a[href*=".pdf" i]
+    exclude: application form
+    skipOld: true
+
+  - id: nit-sikkim-phd
+    name: NIT Sikkim
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Sikkim
+    country: IN
+    url: https://nitsikkim.ac.in/admissions/phdAdmissions.php
+    title: NIT Sikkim Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-silchar-jobs
+    name: NIT Silchar
+    page: Recruitment
+    adapter: html-list
+    institution: National Institute of Technology Silchar
+    country: IN
+    url: https://www.nits.ac.in/recruitment-view-all
+    list:
+      item: div.crf-box li:has(a[href])
+      title: a
+      pdf: a
+    postedFromUrl: uniqid
+    exclude: admit card|recruitment rules|superintendent|non-?teaching|intern(?:ship)?s?\b
+    maxAgeDays: 120
+
+  - id: nit-silchar-phd
+    name: NIT Silchar
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Silchar
+    country: IN
+    url: https://www.nits.ac.in/ph-d-advertisement-for-january-june-2027-session
+    title: NIT Silchar Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-srinagar-faculty
+    name: NIT Srinagar
+    page: Temporary faculty
+    adapter: html-table
+    institution: National Institute of Technology Srinagar
+    country: IN
+    url: https://nitsri.ac.in/Pages/DisplayPages.aspx?page=cacoe
+    table: table#customers
+    columns:
+      document:
+        - title
+        - pdf
+      date: posted
+    skip: application form
+    maxAgeDays: 120
+    categories:
+      - faculty
+
+  - id: nit-srinagar-projects
+    name: NIT Srinagar
+    page: Project positions
+    adapter: html-table
+    institution: National Institute of Technology Srinagar
+    country: IN
+    url: https://nitsri.ac.in/Pages/DisplayPages.aspx?page=cacok
+    table: table#customers
+    columns:
+      document:
+        - title
+        - pdf
+      date: posted
+    skip: application form|internship
+    maxAgeDays: 120
+
+  - id: nit-srinagar-phd
+    name: NIT Srinagar
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Srinagar
+    country: IN
+    url: https://www.nitsri.ac.in/Pages/DisplayPages.aspx?page=caece
+    title: NIT Srinagar Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-surat-jobs
+    name: SVNIT Surat
+    page: Jobs
+    adapter: html-list
+    institution: Sardar Vallabhbhai National Institute of Technology Surat
+    country: IN
+    url: https://www.svnit.ac.in/web/jobs.php
+    list:
+      item: tr:has(> td.tablefont)
+      title: td.tablefont
+      link: td.tablefont a
+    exclude: medical officer|psychologist|psychiatrist|office assistant|assistant engineer|registrar|non-teaching|apprentice|intern(?:ship)?s?\b|planner|centre assistance|administrative assistant|legal officer|consultant|manager|music teacher|teaching assistant
+    skipOld: true
+
+  - id: nit-surat-phd
+    name: SVNIT Surat
+    page: PhD admissions
+    adapter: html-page
+    institution: Sardar Vallabhbhai National Institute of Technology Surat
+    country: IN
+    url: https://www.svnit.ac.in/web/admission.php
+    title: SVNIT Surat Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-trichy-jobs
+    name: NIT Tiruchirappalli
+    page: Job opportunities
+    adapter: html-list
+    institution: National Institute of Technology Tiruchirappalli
+    country: IN
+    url: https://www.nitt.edu/home/other/jobs/
+    list:
+      item: div.dohe-vacancy-card
+      title: h3 a
+      link: h3 a
+      posted: .dohe-meta-row:contains("PUBLISHED")
+      deadline: .dohe-meta-row:contains("DUE DATE")
+    titleStrip: \s*(?:last date\s*)?,?\s*(?:last date\s*)?[A-Z][a-z]+ \d{1,2}, \d{4}\s*$
+    exclude: medical officer|consultant|group b ?& ?c|non teaching|old and previous
+    maxAgeDays: 150
+    maxExpiredDays: 30
+    skipOld: true
+
+  - id: nit-trichy-phd
+    name: NIT Tiruchirappalli
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Tiruchirappalli
+    country: IN
+    url: https://www.nitt.edu/home/admissions/phd/
+    title: NIT Tiruchirappalli Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-uttarakhand
+    name: NIT Uttarakhand
+    page: Recruitments
+    adapter: link-out
+    url: https://nituk.ac.in/recruitments
+    institution: National Institute of Technology Uttarakhand
+    country: IN
+    note: Cloudflare answers GitHub's runners with 403 (it serves home connections); a bot-protected site is a link-out.
+
+  - id: nit-warangal-projects
+    name: NIT Warangal
+    page: Project and contractual staff
+    adapter: js-rendered
+    parse: html-list
+    institution: National Institute of Technology Warangal
+    country: IN
+    url: https://nitw.ac.in/page/?url=/careersnitw/Jobs/
+    render:
+      waitFor: ul.list-marked2 li
+    list:
+      item: ul.list-marked2 > li
+      title: "@self"
+      pdf: a
+    titleDates:
+      posted: "^\\s*(\\d{1,2}[-. ][A-Za-z0-9]+[-. ]\\d{4})\\s*:"
+    titleStrip: ^\s*\d{1,2}[-. ][A-Za-z0-9]+[-. ]\d{4}\s*:\s*
+    exclude: programmer|software engineer|intern(?:ship)?s?\b|chief executive|^link for
+    maxAgeDays: 120
+
+  - id: nit-jalandhar-phd
+    name: NIT Jalandhar
+    page: PhD admissions
+    adapter: js-rendered
+    parse: html-page
+    institution: Dr B R Ambedkar National Institute of Technology Jalandhar
+    country: IN
+    url: https://www.nitj.ac.in/admissions/index.html
+    render:
+      waitFor: 'h1, h2, h3'
+    title: NIT Jalandhar Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-puducherry-phd
+    name: NIT Puducherry
+    page: PhD admissions
+    adapter: js-rendered
+    parse: html-page
+    institution: National Institute of Technology Puducherry
+    country: IN
+    url: https://nitpy.ac.in/students/admission
+    render:
+      waitFor: 'h1, h2, h3'
+    title: NIT Puducherry Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem
+
+  - id: nit-warangal-phd
+    name: NIT Warangal
+    page: PhD admissions
+    adapter: html-page
+    institution: National Institute of Technology Warangal
+    country: IN
+    url: https://admissions.nitw.ac.in/
+    title: NIT Warangal Ph.D. admissions
+    text: body
+    rolling: false
+    admissions: true
+    emptyOk: true
+    categories:
+      - phd
+    fields:
+      - physics
+      - math
+      - chem

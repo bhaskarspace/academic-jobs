@@ -1,7 +1,8 @@
 // Raw adapter item -> Posting (see PLAN.md "Normalisation"), and merging of items that resolved
 // to the same stable ID.
-import { snippet, clean, englishText, englishTitle } from './text.mjs';
+import { snippet, clean, englishText, englishTitle, stripEmails } from './text.mjs';
 import { extractDeadlineInfo, rollingCue, reviewStart, closedCue } from './dates.mjs';
+import { extensionDate } from './corrigenda.mjs';
 import { restrictedCue, restrictedTo } from './eligibility.mjs';
 import { advertFacts, postDescription } from './advert.mjs';
 import { dropGarbled } from './garble.mjs';
@@ -52,6 +53,20 @@ function deadlineOf(raw, title, body, pdfText) {
   return null;
 }
 
+/**
+ * A corrigendum that extends the advert (crawler/lib/corrigenda.mjs): its title's date (list data, high),
+ * else an "extended to <date>" in its PDF (medium: the card marks it "?"), when later than the deadline.
+ * A rolling call stays rolling.
+ */
+function applyCorrigenda(raw, dl) {
+  if (!raw.corrigenda?.length || dl?.rolling) return dl;
+  const fromTitle = raw.corrigenda.map((c) => c.date).filter(Boolean).sort().at(-1) ?? null;
+  const fromPdf = extensionDate(raw.corrigendumText);
+  const [date, confidence] = fromTitle && (!fromPdf || fromTitle >= fromPdf) ? [fromTitle, 'high'] : fromPdf ? [fromPdf, 'medium'] : [null];
+  if (!date || (dl?.date && dl.date >= date)) return dl;
+  return { date, kind: 'deadline', confidence, from: 'corrigendum', cue: 'extended by corrigendum', was: dl?.date ?? null };
+}
+
 // An admissions call that covers physics covers all of it: tag the subfields, so the call shows in
 // the general-calls section of any physics topic search.
 // The same holds for an institute-wide rolling faculty advert that lists Physics among its departments
@@ -70,7 +85,7 @@ export function normalize(raw, { categorize, fieldsOf, sourceName, gone = null, 
   const pdfText = board ? '' : String(raw.pdfText ?? '');
   const titleRaw = raw.titleOriginal ?? raw.title ?? '';
   const pdfDesc = pdfText ? postDescription(pdfText) : '';
-  const dl = deadlineOf(raw, titleRaw, body, pdfText);
+  const dl = applyCorrigenda(raw, deadlineOf(raw, titleRaw, body, pdfText));
   const categories = categorize({ scheme: raw.scheme, values: raw.values, fixed: raw.fixedCategories, title: raw.title ?? '', body: pdfText ? `${body}\n${pdfDesc}` : body,
     institution: [raw.institution, raw.institutionAlt].filter(Boolean).join('; ') });
   // An institute-wide rolling faculty advert names its departments further down than the usual
@@ -107,7 +122,7 @@ export function normalize(raw, { categorize, fieldsOf, sourceName, gone = null, 
     url: raw.url,
     applyUrl: raw.applyUrl ?? null,
     // Cleaned here, not in the adapter, so clean-up fixes apply to cached items without a recrawl.
-    title: englishTitle(raw.titleOriginal ?? raw.title ?? ''),
+    title: stripEmails(englishTitle(raw.titleOriginal ?? raw.title ?? '')),
     institution: clean(raw.institution ?? '').replace(/\s+/g, ' '),
     institutionAlt: raw.institutionAlt ?? null,
     country: raw.country ?? null,
@@ -122,7 +137,9 @@ export function normalize(raw, { categorize, fieldsOf, sourceName, gone = null, 
     posted: raw.posted ?? null,
     // Institute pages often give the date only in prose or in the PDF ("Walk-in interviews on ...").
     deadline: dl?.date ?? null,
-    deadlineInfo: dl?.date ? { kind: dl.kind, confidence: dl.confidence, from: dl.from } : null,
+    deadlineInfo: dl?.date ? { kind: dl.kind, confidence: dl.confidence, from: dl.from, ...(dl.was ? { was: dl.was } : {}) } : null,
+    // Corrigenda/addenda folded into this advert (title and link only), newest last.
+    corrigenda: raw.corrigenda?.length ? raw.corrigenda.map((c) => ({ title: clean(c.title), url: c.url })) : undefined,
     rolling: Boolean(dl?.rolling),
     rollingInfo: dl?.rolling && dl.from !== 'list' ? { from: dl.from, cue: dl.cue, confidence: dl.confidence } : null,
     // A rolling call's review-start date ("review of applications will begin on …"): shown, never a deadline.

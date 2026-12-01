@@ -59,7 +59,7 @@ rules:
   # "INSPIRE Faculty" is a DST fellowship, not a faculty post.
   # IITs: "Assistant Professor Grade I / Grade II", also "(Contract)" or "on contract basis" for a
   # fresh PhD. "On contract" alone is not faculty (MTSO, project engineers); a teaching post is.
-  - { pattern: '(assistant|associate|full)\s+professor|\bprofessor\b|(?<!inspire[- ])faculty|lecturer|tenure|(?<!non[- ])\bteaching\s+(?:position|post)s?\b', category: faculty }
+  - { pattern: '(assistant|associate|full)\s+professor|\bprofessor\b|\b(?:asst|assoc)\.?\s*prof\b|(?<!inspire[- ])faculty|lecturer|tenure|(?<!non[- ])\bteaching\s+(?:(?:position|post)s?|recruitment)\b', category: faculty }
   # DAE grades (TIFR, IMSc, HRI, SINP, IOP, NCRA): Reader-F, Fellow-E/F/G, Scientific Officer-D/E/F.
   - { pattern: '\breader[- ]?F\b|\bfellow[- ]?[EFG]\b|scientific officer', category: faculty }
   # IITs' Institute Post-Doctoral Fellow (IPDF) is a fellowship scheme as well as a postdoc.

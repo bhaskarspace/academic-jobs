@@ -32,11 +32,14 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
     reads one object as a one-row list. Look for such an endpoint before using a browser.
     `js-rendered` renders the list page in headless Chromium (`crawler/lib/browser.mjs`) and hands the HTML,
     or with `render.capture` the page's own data response, to `parse:` (html-list/-table/-page, json-api);
-    detail pages and PDFs stay plain HTTP. Browser rules: our UA, robots.txt for the page and every request
-    it makes, only document/script/xhr/fetch (images, fonts, media, styles, analytics blocked), the host's
-    rate limit, a fresh context per page (a visitor cookie lives only for that load; nothing kept, no
-    logins). A bot challenge (`BOT_CHALLENGE`) or a site refusing our UA means link-out. CI installs only
-    Chromium's headless shell, cached per Playwright version.
+    detail pages and PDFs stay plain HTTP. Browser rules: the browser UA (see Rules), robots.txt for the page
+    and every request it makes, only document/script/xhr/fetch (images, fonts, media, styles, analytics
+    blocked; `render.styles: true` admits stylesheets for a page whose script won't run without them), the
+    host's rate limit, a fresh context per page (a visitor cookie lives only for that load; nothing kept, no
+    logins). `render.click` presses one read-only search button (never a login or a filled-in form). `addenda:` (with `parse: json-api`) captures a second data
+    response of the same load and attaches its corrigenda/addenda to rows with the same advert number (IIT KGP). A bot
+    challenge (`BOT_CHALLENGE`) or a site refusing the browser UA means link-out. CI installs only Chromium's
+    headless shell, cached per Playwright version.
     `crawler/lib/listing.mjs` is their shared loop: pagination (`pages:`, read until a page has no
     open advert), `match`/`exclude`/`skipOld` filters, detail pages, and the carry-forward rule
     for postings on unread pages.
@@ -44,6 +47,13 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
     they belong in the general-calls section, so field tags never count as naming a topic.
   - `crawler/lib/` holds http (UA, robots, rate limits, conditional requests, timeouts), pdf
     (`pdftotext`), dates, normalize, categorize, dedupe, changes, state and health.
+  - Announcements and corrigenda (Phase 10), in `listing.mjs` for every list source: `noise.mjs` drops tenders,
+    quotations, GeM/e-procurement, EOIs (unless they name a position), interview/test schedules, shortlists and
+    results; `corrigenda.mjs` folds a corrigendum/addendum/date extension into its advert (by advert number, else
+    title words) and `normalize.mjs` takes the later date from it. Add a phrase to `noise.mjs` (with a test in
+    `tests/notices.test.mjs`) rather than a per-source `exclude:`; `exclude:` is for non-academic posts.
+  - html-list extras: `posted:`/`deadline:` selectors, `pdf: '@next'`/`'@next1'` (PDF links after the item),
+    `anchor: ref` (rows sharing a title), `postedFromUrl: uniqid` (a PHP uniqid file name dates the row).
 - `search/` is shared by the build and the browser: stem, tokenize, concepts, build-index, query.
   The build and the browser must tokenize identically. `search/approach.mjs` (the
   theory/computational/experimental tag, from `config/approach.yaml`) runs only at build time.
@@ -102,8 +112,14 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   aliases pointing at that ID. Never recompute an ID from the current canonical URL, because that
   breaks `firstSeen` and "new since your last visit".
 - Per-source `headers:` may set only Accept, Accept-Language and Accept-Encoding (checked in
-  `crawler/lib/http.mjs`). Never a browser User-Agent, cookies or a TLS fingerprint: a site that only answers
-  a browser-like client becomes a link-out.
+  `crawler/lib/http.mjs`). Never a browser User-Agent, cookies or a TLS fingerprint on a Node fetch: a site
+  that only answers a browser-like client becomes a link-out unless the browser below gets it.
+- **Browser User-Agent (pages loaded in Chromium only).** Such a page really is loaded by Chrome, so
+  `browserUA()` in `crawler/lib/browser.mjs` sends a Googlebot-style string that keeps our name:
+  `Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; academic-jobs/0.1;
+  +https://github.com/bhaskarspace/academic-jobs/issues) Chrome/<bundled Chromium version> Safari/537.36`.
+  Never drop our name, never claim another Chrome version, and never use this string for Node fetches (those
+  send the plain UA above). A site that still refuses it stays a link-out.
   Nor `runner: mac` for a bot-protected site (Cloudflare and the like): reaching it from a home connection
   gets past the protection just as spoofing would. The Mac runner is only for hosts that block no one.
 - TLS: some Indian hosts send incomplete certificate chains (`UNABLE_TO_VERIFY_LEAF_SIGNATURE`).

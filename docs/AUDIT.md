@@ -32,6 +32,7 @@ Every institute's posting fields are title, a posted date and/or last date, and 
 | **IISERs** | All seven since Phase 6: Pune, Kolkata, Mohali, Bhopal, TVM, Tirupati, Berhampur (see "IISERs (Phase 6)" below). Bhopal's adverts sit under `/assets_external/`, which robots.txt allows; Tirupati's jobs pages are server-rendered with `?selected_category=` | — | — | Pune about 216 rows, Berhampur 95 adverts, TVM ~775 (31 pages) |
 | **Research institutes** | Since Phase 7 (see "Research institutes (Phase 7)" below): IISc, ICTS, IOP, SINP, RRI, S.N. Bose, IUCAA, TIFR-H, NCRA, ISI Bangalore, ARIES | NISER, JNCASR, IIA | TIFR Mumbai, HRI, IPR (`Disallow: /`); PRL (robots.txt 403); IACS (robots.txt intent); IMSc (Cloudflare blocks runners); ISI Kolkata and NCBS (runner timeouts); CMI (unreachable) | SINP keeps ~230 rows back to 2022 |
 | **IITs** (23; re-audited 2026-11-30, see "IITs (Phase 8)" below) | KGP, B, M (crawl-delay 10), K, D, G, R, BBS (www only), H, J, Indore, Mandi, BHU, Palakkad, ISM, Goa, Dharwad, Bhilai, Ropar | KGP faculty, IITB IRCC, IITM PhD and IITJ projects are link-outs inside included IITs | Gandhinagar (Cloudflare), Patna (data under a disallowed `/api/`), Tirupati and Jammu (lists built in the browser) | IITK DoRD 722 rows, BHU 695, IITD IRD 630, Palakkad 257 |
+| **NITs** (31; audited 2026-12-01, see "NITs (Phase 10)" below) | 27 crawled: recruitment or project lists for each, plus a PhD admissions page for 26 (none found for Jamshedpur). JSON endpoints for Jamshedpur and Delhi; the browser for Warangal, Jalandhar and Puducherry | Andhra Pradesh: every advert is inside an HTML comment (empty by the page's own state) | Hamirpur (robots.txt `User-agent: *A` group with `Disallow: /`), Patna (data under a disallowed `/api/`), Manipur and Uttarakhand (Cloudflare 403 to GitHub's runners) | Karnataka announcements 1,158 rows, Warangal notifications 1,800 (all tenders), Silchar 215, Durgapur 339 |
 | Suggested additions | TIFR-H, NCBS, CMI, ISI Kolkata/Bangalore, IIA, ARIES, NCRA (all above); later: IMSc-affiliated HBNI, which is HTTP only | | | |
 
 Problems the crawler has to handle (all were seen in the audit):
@@ -242,7 +243,7 @@ scripts and data requests, and keeps nothing between pages.
 
 | Page | Source id | Access | robots.txt | Verdict |
 |---|---|---|---|---|
-| IITB IRCC current openings (`ep.iitb.ac.in/jobsearch`, SAP) | `iit-b-ircc` | HTTP 500 "This browser is not supported" to our UA, over plain HTTP and in headless Chromium alike | 404 | **link-out**: it serves only clients claiming a browser's User-Agent. `rnd.iitb.ac.in/jobs` lists result notices only |
+| IITB IRCC current openings (`ep.iitb.ac.in/jobsearch`, SAP) | `iit-b-ircc` | Phase 9: HTTP 500 "This browser is not supported" to our plain UA, over HTTP and in Chromium. **Phase 10 (1 Dec 2026):** served to Chromium with the Googlebot-style browser UA (our name kept). The list appears after the read-only "Start" search; the SAP UI script needs its stylesheet (`render.styles`, fonts still blocked). Details open in SAP pop-ups with no URL, so cards link to the search page anchored by advert code | 404 | **include** (Phase 10). `rnd.iitb.ac.in/jobs` lists result notices only |
 | IITM PhD/MS admissions | `iit-m-phd` | public GET `research.iitm.ac.in/api/site-assets` (active cycle, announcements, brochure) | SPA shell (no rules) | include, json-api `single`, no browser |
 | IIT Kharagpur faculty (`erp…/Jobs/auth/facapps.htm`) | `iit-kgp-faculty` | the page's `facAppAdvtJson.htm` answers only within the `JSESSIONID` every visitor gets (no login); captured from the render. One row per post level. PDFs (`showpdf.htm`) answer without a cookie | 404 | include (js-rendered, capture). `facAppAddendumJson.htm` (addenda/corrigenda) is for Phase 10 |
 | IIT Kharagpur IPDF (`pdfapps.htm`) | `iit-kgp-ipdf` | same endpoint from this page's session | 404 | include (js-rendered, capture) |
@@ -251,3 +252,56 @@ scripts and data requests, and keeps nothing between pages.
 
 No page showed a bot challenge. Render time is 4–8 s a page; Jammu's contract page with 8 new PDFs took about 2 min
 on the first run (PDFs are fetched once).
+
+## NITs (Phase 10, 2026-12-01)
+
+The list was rechecked first: 31 NITs (Wikipedia, revision of 26 Nov 2026, with JoSAA's list; the Ministry's page
+answered 403 from Akamai). IIEST Shibpur is under the NIT Council and sometimes called the "32nd NIT", but it is not
+one and is not included. Each NIT was checked from the Mac with the project UA, robots.txt first, at least 2 s per
+host, JSON endpoints before the browser. Each has a recruitment/faculty list, a project-positions list (often the
+same page) and a PhD admissions page; "–" means the NIT has no separate page of that kind.
+
+| NIT | Jobs source(s) | Shape | PhD page | robots.txt / notes | Verdict |
+|---|---|---|---|---|---|
+| Agartala | `nit-agartala-jobs` (`UserPanel/Minutes_Others.aspx?file=Recruitment`) | table, uploaded date, 232 rows → `maxAgeDays` | `nit-agartala-phd` (h4 notices) | allowed | include |
+| Allahabad (MNNIT) | `nit-allahabad-projects` (`/project-position`), `nit-allahabad-faculty` (page) | ordered list, year folders | `nit-allahabad-phd` | allowed. The menu link `/index.php/project-position` answers 404 most of the time | include |
+| Andhra Pradesh | `nit-andhra-jobs` (`/main/careers.php`) | dated rows | `nit-andhra-phd` (`/main/aphd.php`) | the bare domain answers 200 with an empty body; the site lives under `/main/`. On 2026-12-01 every row on the careers page was inside an HTML comment (hidden in a browser too), so `emptyOk` | include (empty now) |
+| Arunachal Pradesh | `nit-arunachal-jobs` (`/notices/?type=RECRUITMENT`) | table, "Institute • date" | `nit-arunachal-phd` (notices, match) | allowed | include |
+| Bhopal (MANIT) | `nit-bhopal-faculty`, `nit-bhopal-projects` | paragraphs of links | `nit-bhopal-phd` | allowed | include |
+| Calicut | `nit-calicut-faculty`, `nit-calicut-projects` | calendar list → detail page → PDF | `nit-calicut-phd` | allowed | include |
+| Delhi | `nit-delhi-jobs`: `media.nitdelhi.ac.in/api/announcements?announcementType=Recruitment` | JSON GET the Next.js site loads | `nit-delhi-phd` | media host has no robots.txt (404); www allows | include (json-api) |
+| Durgapur | `nit-durgapur-projects` (`#p1`), `nit-durgapur-faculty` (`#p2`) | one page, tabs, dated items, 339 + 134 | `nit-durgapur-phd` | allowed | include |
+| Goa | `nit-goa-notices` (home announcements), `nit-goa-faculty` (page) | list; single advert page | `nit-goa-phd` | allowed | include |
+| Hamirpur | – | – | – | robots.txt: `User-agent: *A` / `User-agent: AdsBot-Google` / `Disallow: /`. Under RFC 9309 (and Google's parser) `*A` is not the wildcard, so the letter blocks only AdsBot-Google; the evident intent is to block every crawler, and we follow the intent | **link-out, deliberate** (`nit-hamirpur`; decided 2026-12-01) |
+| Jaipur (MNIT) | `nit-jaipur-jobs` (Vacancies + Latest News tabs) | links → detail page → PDF | `nit-jaipur-phd` | allowed | include |
+| Jalandhar | `nit-jalandhar-jobs` (`/research/jobs.html`) | built in the browser from the bundle, no data request | `nit-jalandhar-phd` (rendered) | allowed | include (js-rendered) |
+| Jamshedpur | `nit-jamshedpur-jobs`: `/backend/api/notices?rec=1` | JSON GET, dates in Unix ms | – (none found) | allowed | include (json-api) |
+| Karnataka (Surathkal) | `nit-karnataka-jobs` (`/announcements`) | table, 1,158 rows → match + `maxAgeDays` | `nit-karnataka-phd` | allowed | include |
+| Kurukshetra | `nit-kurukshetra-jobs` (`?page_id=7762`) | description block + list of PDFs | `nit-kurukshetra-phd` | allowed | include |
+| Manipur | – | paragraphs of PDF links (`ViewAll.aspx?view=Vacancies`, no www) | – | Cloudflare: 200 from the Mac, 403 to GitHub's runners (probe 2026-12-01) | **link-out** (`nit-manipur`) |
+| Meghalaya | `nit-meghalaya-jobs` (`news.php?n=recruitment`) | tables by year, "Posted on" | `nit-meghalaya-phd` (a notice page) | allowed | include |
+| Mizoram | `nit-mizoram-jobs` (`/category/recruitment/`) | WordPress posts → PDF | `nit-mizoram-phd` | allowed | include |
+| Nagaland | `nit-nagaland-jobs` (home, recruitment tab) | bold heading with date + never-closed `<ol>` (`pdf: '@next1'`) | `nit-nagaland-phd` | allowed | include |
+| Nagpur (VNIT) | `nit-nagpur-jobs` (`/recruitment/`) | list | `nit-nagpur-phd` (`/section/academics/admission/`) | `Disallow: /*.html`, `/*.htm`: only extensionless pages are used | include |
+| Patna | – | Next.js; lists come from `/api/…` | – | `/api/` disallowed; the browser obeys it, so the lists stay empty | **link-out** (`nit-patna`) |
+| Puducherry | `nit-puducherry-jobs` (`/Opportunities`) | Angular, cards with "Dated:" | `nit-puducherry-phd` (rendered) | allowed | include (js-rendered) |
+| Raipur | `nit-raipur-jobs` (`/advertisement.php`) | table cells, bold title + PDF list | `nit-raipur-phd` | allowed | include |
+| Rourkela | `nit-rourkela-faculty` (`/Career/Faculty/`), `nit-rourkela-projects` (`/SRICCE/Career/`) | cards with Advt. No., dates | `nit-rourkela-phd` (`/Student/Advertisements/`) | allowed | include |
+| Sikkim | `nit-sikkim-jobs` | list with buttons | `nit-sikkim-phd` | allowed (`?type=research` serves the same page) | include |
+| Silchar | `nit-silchar-jobs` (`/recruitment-view-all`) | 215 undated links; the PHP `uniqid()` file names carry the upload time (`postedFromUrl: uniqid`) | `nit-silchar-phd` | allowed | include |
+| Srinagar | `nit-srinagar-faculty`, `nit-srinagar-projects` (`DisplayPages.aspx`) | table, date | `nit-srinagar-phd` | allowed. "Jobs" page itself only links a 2024 scan | include |
+| Surat (SVNIT) | `nit-surat-jobs` (`/web/jobs.php`) | three tables, undated; year folders in links | `nit-surat-phd` | allowed | include |
+| Tiruchirappalli | `nit-trichy-jobs` (`/home/other/jobs/`) | cards with published and due dates, 133 | `nit-trichy-phd` | allowed | include |
+| Uttarakhand | – | table: Advt. No., text, date, PDF (`/recruitments`) | – | Cloudflare: 200 from the Mac, 403 to GitHub's runners (probe 2026-12-01) | **link-out** (`nit-uttarakhand`) |
+| Warangal | `nit-warangal-projects` (`/page/?url=/careersnitw/Jobs/`) | built in the browser (`POST /api/page/view` returns page HTML inside JSON) | `nit-warangal-phd` (admissions.nitw.ac.in) | allowed. `/api/notification/getall` (1,800 rows) holds only tenders | include (js-rendered) |
+
+Announcements: NIT lists mix adverts with tenders, quotations, GeM bids, interview schedules, shortlists, results,
+admit cards and question papers. `crawler/lib/noise.mjs` drops those titles for every list source (counted on the
+status line as "announcements dropped"); corrigenda and date extensions fold into their adverts
+(`crawler/lib/corrigenda.mjs`). Non-academic posts (medical officer, registrar, non-teaching, interns) are excluded
+per source.
+
+Corrigenda on existing sources: the `exclude: corrigendum` filters of SINP, ISI Bangalore, IIT Delhi faculty, IIT
+Bhubaneswar, IIT BHU faculty and IIT Ropar PhD were removed, so their notices fold into the adverts. IIT Kharagpur's
+faculty page loads `facAppAddendumJson.htm` next to its advert list; the same render now captures it and attaches each
+addendum/corrigendum to its advert by number (`addenda:` in `iit-kgp-faculty`).
