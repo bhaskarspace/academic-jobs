@@ -66,11 +66,13 @@ export function summarize(runs, judged) {
 
 /**
  * The go/no-go bar from PLAN.md ("Matching"): ship embeddings only if pooled recall@50 is at least 10 points above
- * v1 + concepts.
+ * the best non-embedding variant (`base`: one variant, or several, of which the best recall@50 is the baseline).
  */
 export function verdict(summary, { base = 'con', candidate = 'emb', points = 10 } = {}) {
-  const b = summary[base]?.recall50, c = summary[candidate]?.recall50;
-  if (b == null || c == null) return { go: false, gain: null, reason: 'not enough judged queries' };
+  const bases = [base].flat().filter((k) => summary[k]?.recall50 != null);
+  const best = bases.sort((x, y) => summary[y].recall50 - summary[x].recall50)[0];
+  const b = best ? summary[best].recall50 : null, c = summary[candidate]?.recall50;
+  if (b == null || c == null) return { go: false, gain: null, base: best ?? null, reason: 'not enough judged queries' };
   const gain = Math.round((c - b) * 1e6) / 1e4; // points, rounded so float noise can't decide the bar
-  return { go: gain >= points, gain, reason: `recall@50 ${(c * 100).toFixed(1)} vs ${(b * 100).toFixed(1)}: ${gain >= 0 ? '+' : ''}${gain.toFixed(1)} points (bar: +${points})` };
+  return { go: gain >= points, gain, base: best, reason: `recall@50 ${(c * 100).toFixed(1)} vs ${(b * 100).toFixed(1)} (${best}): ${gain >= 0 ? '+' : ''}${gain.toFixed(1)} points (bar: +${points})` };
 }

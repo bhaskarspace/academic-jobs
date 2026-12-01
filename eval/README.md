@@ -34,7 +34,12 @@ The document vectors and the model are kept there too.
 - `lex`: v1 lexical. This is the site's own index and query code with no concepts; spelling variants stay.
 - `con`: v1 + concepts, exactly as shipped.
 - `emb`: bge-small-en-v1.5 (q8) embeddings, ranked by cosine similarity to the query.
+- `up`: v1 + concepts + upward expansion. A typed member term (SYK, OTOC, Floquet) also expands to its concept's
+  query words and other members, at 0.6 weight and behind the field gate (`upward` in `search/query.js`, off on the site).
 - `hyb`: reciprocal-rank fusion of `con` and `emb`.
-  - It is reported, not pooled, so its numbers are a lower bound.
+- `up` and `hyb` are reported, not pooled, so their numbers are lower bounds.
+
+The go/no-go compares embeddings with the best of `lex`, `con` and `up`, on every labelled query and again without the
+queries where `con` finds nothing.
 
 Every ranking includes expired postings and lists the general-calls section after the results.

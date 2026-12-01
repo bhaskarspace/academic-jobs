@@ -456,8 +456,11 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       Indian-style, narrow ones), pooled from the top 15 of v1 lexical, v1 + concepts and embeddings (bge-small, q8);
       a local labelling page (keys 2/1/0) that saves to `eval/judgements.json`; the corpus snapshot frozen outside git
       (`~/.cache/academic-jobs/eval`). Report: P@10, nDCG@10, pooled recall@50 per variant, plus the
-      theory/computational/experimental check as a separate small table. The go/no-go decision is made against the bar
-      set under Matching.
+      theory/computational/experimental check as a separate small table. Two more variants are scored on the same labels
+      but not pooled (lower bounds): v1 + concepts + upward expansion (a typed member term such as SYK also expands to its
+      concept at 0.6 weight, behind the field gate; `upward` in `search/query.js`, off on the site) and an RRF hybrid.
+      The go/no-go is against the best non-embedding variant, reported twice: on every labelled query, and leaving out
+      the queries where v1 + concepts finds nothing (decided 2026-12-01).
     - Acceptance: you can see the eval report. Embeddings ship only if they clear the bar.
 
 13. **Main-site link.** A small PR to `bhaskarspace.github.io` adding a card the way `games.md` does.

@@ -39,6 +39,11 @@ test('the go/no-go bar: recall@50 at least 10 points above v1 + concepts', () =>
   assert.deepEqual([verdict(s, { candidate: 'hyb' }).go, verdict(s, { candidate: 'hyb' }).gain], [false, 0]);
   assert.equal(verdict(s, { candidate: 'lex' }).go, false);
   assert.equal(verdict({ con: { recall50: null } }).go, false);
+  // Against the best non-embedding variant: upward expansion at 0.75 raises the baseline, so +10 over con is not enough.
+  const best = { lex: { recall50: 0.5 }, con: { recall50: 0.6 }, up: { recall50: 0.75 }, emb: { recall50: 0.8 } };
+  const v = verdict(best, { base: ['lex', 'con', 'up'] });
+  assert.deepEqual([v.go, v.base, v.gain], [false, 'up', 5]);
+  assert.equal(verdict(best, { base: 'con' }).go, true);
 });
 
 test('eval/queries.yaml: about 25 queries with ids, guidance, and narrow ones naming what must not come up', async () => {

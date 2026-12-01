@@ -62,7 +62,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const queries = await loadQueries();
   const embeddings = !process.argv.includes('--no-embeddings');
   const runs = await runAll(queries, snap, { embeddings, log: (m) => console.error(m) });
-  const out = { snapshot: snap.meta.sha256, depth: POOL_DEPTH, variants: Object.keys(runs).filter((v) => v !== 'hyb'), queries: {}, approach: [] };
+  const out = { snapshot: snap.meta.sha256, depth: POOL_DEPTH, variants: ['lex', 'con', 'emb'].filter((v) => runs[v]), queries: {}, approach: [] };
   for (const q of queries) {
     out.queries[q.id] = { query: q.query, ids: pool(['lex', 'con', 'emb'].filter((v) => runs[v]).map((v) => runs[v][q.id]), POOL_DEPTH) };
   }

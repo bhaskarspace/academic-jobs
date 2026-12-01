@@ -11,7 +11,8 @@ import { ndcgAt, precisionAt, recallAt, summarize, verdict } from './metrics.mjs
 import { ROOT, MODEL, loadSnapshot, runAll } from './rank.mjs';
 import { loadQueries, readJson, POOL_DEPTH } from './pool.mjs';
 
-const NAMES = { lex: 'v1 lexical', con: 'v1 + concepts', emb: 'embeddings (bge-small)', hyb: 'hybrid: RRF(concepts, embeddings)*' };
+const NAMES = { lex: 'v1 lexical', con: 'v1 + concepts', up: 'v1 + concepts + upward expansion*', emb: 'embeddings (bge-small)', hyb: 'hybrid: RRF(concepts, embeddings)*' };
+const NON_EMBEDDING = ['lex', 'con', 'up'];
 const pct = (x) => (x == null ? '–' : (x * 100).toFixed(1));
 
 const snap = await loadSnapshot();
@@ -25,8 +26,15 @@ for (const q of queries) {
 const embeddings = !process.argv.includes('--no-embeddings');
 const runs = await runAll(queries.filter((q) => judged[q.id]), snap, { embeddings, log: (m) => console.error(m) });
 const sum = summarize(runs, judged);
-const v = verdict(sum, { base: 'con', candidate: 'emb' });
-const vh = runs.hyb ? verdict(sum, { base: 'con', candidate: 'hyb' }) : null;
+const v = verdict(sum, { base: NON_EMBEDDING, candidate: 'emb' });
+const vh = runs.hyb ? verdict(sum, { base: NON_EMBEDDING, candidate: 'hyb' }) : null;
+// Second line: leave out the queries where the site (v1 + concepts) finds nothing, so a gap that a concept-file line
+// would close doesn't decide the bar on its own.
+const blank = Object.keys(judged).filter((q) => !runs.con[q]?.length);
+const judgedFound = Object.fromEntries(Object.entries(judged).filter(([q]) => !blank.includes(q)));
+const sumFound = summarize(runs, judgedFound);
+const vf = verdict(sumFound, { base: NON_EMBEDDING, candidate: 'emb' });
+const vhf = runs.hyb ? verdict(sumFound, { base: NON_EMBEDDING, candidate: 'hyb' }) : null;
 
 const lines = [];
 lines.push('# Phase 12 evaluation report', '');
@@ -34,26 +42,28 @@ lines.push(`Snapshot ${snap.meta.file.replace(/\.json$/, '')} (${snap.meta.posti
 lines.push('Relevant = graded 2 for P@10 and recall@50 (lenient columns count "partly" too); nDCG@10 uses gains 3/1/0. Recall@50 is pooled: relevant postings found by any variant in its top 15.', '');
 lines.push('| Variant | P@10 | P@10 lenient | nDCG@10 | recall@50 | recall@50 lenient |', '|---|---:|---:|---:|---:|---:|');
 for (const [k, s] of Object.entries(sum)) lines.push(`| ${NAMES[k]} | ${pct(s.p10)} | ${pct(s.p10Lenient)} | ${pct(s.ndcg10)} | ${pct(s.recall50)} | ${pct(s.recall50Lenient)} |`);
-if (runs.hyb) lines.push('', '\\* not in the pool: its unjudged postings count as not relevant, so its numbers are a lower bound.');
+lines.push('', '\\* not in the pool: its unjudged postings count as not relevant, so its numbers are a lower bound.');
 lines.push('', '## Go / no-go', '');
-lines.push(`Bar (PLAN.md, Matching): ship embeddings only if recall@50 is at least 10 points above v1 + concepts, enough to justify the ~25 MB model download (${MODEL}, q8: about 34 MB).`, '');
-lines.push(`- Embeddings: ${v.reason} → **${v.go ? 'GO' : 'NO-GO'}**`);
-if (vh) lines.push(`- Hybrid (lower bound): ${vh.reason} → ${vh.go ? 'clears the bar' : 'does not clear the bar'}`);
+lines.push(`Bar (PLAN.md, Matching): ship embeddings only if recall@50 is at least 10 points above the best non-embedding variant (v1 lexical, v1 + concepts, or upward expansion), enough to justify the model download (${MODEL}, q8: about 34 MB).`, '');
+lines.push(`- All labelled queries: embeddings ${v.reason} → **${v.go ? 'GO' : 'NO-GO'}**`);
+if (vh) lines.push(`  - Hybrid (lower bound): ${vh.reason} → ${vh.go ? 'clears the bar' : 'does not clear the bar'}`);
+lines.push(`- Leaving out the ${blank.length} quer${blank.length === 1 ? 'y' : 'ies'} where v1 + concepts finds nothing (${blank.map((q) => queries.find((x) => x.id === q).query).join(', ') || 'none'}): embeddings ${vf.reason} → **${vf.go ? 'GO' : 'NO-GO'}**`);
+if (vhf) lines.push(`  - Hybrid (lower bound): ${vhf.reason} → ${vhf.go ? 'clears the bar' : 'does not clear the bar'}`);
 
-lines.push('', '## Per query', '', '| Query | relevant (partly) | P@10 lex / con / emb | recall@50 lex / con / emb |', '|---|---:|---|---|');
+lines.push('', '## Per query', '', '| Query | relevant (partly) | P@10 lex / con / up / emb | recall@50 lex / con / up / emb |', '|---|---:|---|---|');
 for (const q of queries.filter((x) => judged[x.id])) {
   const l = judged[q.id];
   const rel = Object.values(l).filter((g) => g === 2).length, part = Object.values(l).filter((g) => g === 1).length;
-  const cell = (f) => ['lex', 'con', 'emb'].filter((k) => runs[k]).map((k) => pct(f(runs[k][q.id], l))).join(' / ');
+  const cell = (f) => ['lex', 'con', 'up', 'emb'].filter((k) => runs[k]).map((k) => pct(f(runs[k][q.id], l))).join(' / ');
   lines.push(`| ${q.query}${q.narrow ? ' (narrow)' : ''} | ${rel} (${part}) | ${cell((r, x) => precisionAt(r, x, 10, 2))} | ${cell((r, x) => recallAt(r, x, 50, 2))} |`);
 }
 // Narrow queries: how many postings graded "not" each variant puts in its top 10.
 const narrow = queries.filter((q) => q.narrow && judged[q.id]);
 if (narrow.length) {
-  lines.push('', '## Narrow queries: off-topic postings in the top 10', '', '| Query | lex | con | emb |', '|---|---:|---:|---:|');
+  lines.push('', '## Narrow queries: off-topic postings in the top 10', '', '| Query | lex | con | up | emb |', '|---|---:|---:|---:|---:|');
   for (const q of narrow) {
     const off = (k) => (runs[k] ? runs[k][q.id].slice(0, 10).filter((id) => judged[q.id][id] === 0).length : '–');
-    lines.push(`| ${q.query} | ${off('lex')} | ${off('con')} | ${off('emb')} |`);
+    lines.push(`| ${q.query} | ${off('lex')} | ${off('con')} | ${off('up')} | ${off('emb')} |`);
   }
 }
 

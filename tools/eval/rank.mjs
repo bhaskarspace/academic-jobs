@@ -3,7 +3,10 @@
 //        tokenization, applied identically at build and query time)
 //   con  v1 + concepts: exactly what the site ships
 //   emb  embeddings: bge-small-en-v1.5 (quantized, transformers.js), cosine similarity of the query to each posting
-//   hyb  reciprocal-rank fusion of con and emb (reported, not pooled: its unjudged documents count as not relevant)
+//   up   v1 + concepts + upward expansion: a typed member term ("SYK") also expands to its concept (query.js
+//        `upward`, off on the site), at a lower weight, behind the field gate
+//   hyb  reciprocal-rank fusion of con and emb
+// up and hyb are reported, not pooled: their unjudged documents count as not relevant, so they are lower bounds.
 // Every ranking includes expired postings (the snapshot is frozen; what matters is matching) and lists the
 // general-calls section after the results, as the page shows it.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -44,12 +47,12 @@ export async function lexicalRankers(postings, today) {
     lex: prepare(JSON.parse(JSON.stringify(buildIndex(postings, { ...cfg, concepts: {}, built })))),
     con: prepare(JSON.parse(JSON.stringify(buildIndex(postings, { ...cfg, built })))),
   };
-  const rank = (engine, q) => {
-    const r = search(engine, q, { includeExpired: true, today });
+  const rank = (engine, q, upward = false) => {
+    const r = search(engine, q, { includeExpired: true, today, upward });
     const ids = [...r.results, ...(r.general?.results ?? [])].map((x) => x.doc.id);
     return [...new Set(ids)].slice(0, DEPTH);
   };
-  return { lex: (q) => rank(engines.lex, q), con: (q) => rank(engines.con, q) };
+  return { lex: (q) => rank(engines.lex, q), con: (q) => rank(engines.con, q), up: (q) => rank(engines.con, q, true) };
 }
 
 /** What a posting's embedding is computed from: its title, place, subject and the start of its text. */
@@ -98,10 +101,11 @@ export async function runAll(queries, snap, { log = () => {}, embeddings = true 
   const today = snap.meta.built.slice(0, 10);
   const lexical = await lexicalRankers(snap.postings, today);
   const emb = embeddings ? await embeddingRanker(snap.postings, snap.meta.sha256, { log }) : null;
-  const runs = { lex: {}, con: {}, emb: {}, hyb: {} };
+  const runs = { lex: {}, con: {}, up: {}, emb: {}, hyb: {} };
   for (const q of queries) {
     runs.lex[q.id] = lexical.lex(q.query);
     runs.con[q.id] = lexical.con(q.query);
+    runs.up[q.id] = lexical.up(q.query);
     if (emb) {
       runs.emb[q.id] = await emb(q.query);
       runs.hyb[q.id] = rrf([runs.con[q.id], runs.emb[q.id]]).slice(0, DEPTH);

@@ -180,3 +180,19 @@ test('"Open calls" order: deadlines within 30 days, then rolling calls, then lat
   assert.equal(order({ sort: 'newest' })[0], 'rolling-a', '"newest" stays newest first');
   assert.deepEqual(order({ includeExpired: true, today: '2026-12-01' }).slice(-1), ['soon-1'], 'expired goes last');
 });
+
+test('upward expansion (opt-in, Phase 12): a member term also brings in its concept, below direct hits, behind the field gate', () => {
+  assert.deepEqual(ids(search(engine, 'SYK', { today })), ['otoc'], 'off by default: the site is unchanged');
+  const up = ids(search(engine, 'SYK', { today, upward: true }));
+  assert.equal(up[0], 'otoc', 'the direct hit stays first');
+  assert.ok(up.includes('lit'), 'the parent concept\'s query words ("quantum chaos")');
+  assert.ok(up.includes('mbl'), 'sibling members (scrambling, many-body localization)');
+  assert.ok(!up.includes('control'), 'field gate: OTOC in a control-engineering post does not count');
+  // A member phrase is one clause pointing up; a weak member ("thermalization") does not point up.
+  const phrase = parseQuery(engine, 'spectral form factor', { upward: true });
+  assert.equal(phrase.clauses.length, 1);
+  assert.ok(phrase.clauses[0].up.includes('chaos'));
+  assert.deepEqual(parseQuery(engine, 'thermalization', { upward: true }).clauses[0].up, []);
+  // A query word of a concept is not expanded upward ("chaos" is already the concept).
+  assert.deepEqual(parseQuery(engine, 'chaos', { upward: true }).clauses[0].up, []);
+});
