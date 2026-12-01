@@ -64,5 +64,5 @@ The unfiltered "All fields" view: postings graded "not relevant" among the first
 | Tag | precision | recall | tagged | labelled |
 |---|---:|---:|---:|---:|
 | theory | 69.2 | 90.0 | 13 | 10 |
-| computational | 66.7 | 85.7 | 9 | 7 |
-| experimental | 61.5 | 80.0 | 13 | 10 |
+| computational | 66.7 | 100.0 | 9 | 6 |
+| experimental | 69.2 | 81.8 | 13 | 11 |

@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) in review: labelled, NO-GO for embeddings; ranking fixes folded in (PR #22). Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -486,12 +486,18 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       - Computational tag: method cues (code development, scientific software, tensor-network methods, first
         principles, GPU, machine learning, quantum/numerical algorithms) and an `ignore:` list in `config/approach.yaml`
         (resource sentences, unit names: never from a department name). On the same 26: P 44 → 67, R 57 → 86
-        (small sample). The 26 cards are a trimmed fixture (`tests/fixtures/approach/labelled.json`).
+        (small sample). The 26 cards are a trimmed fixture (`tests/fixtures/approach/labelled.json`). One label was a
+        slip (the analog quantum simulator advert is fabrication work: experimental only, relabelled 2026-12-01); with
+        it computational is P 67 / R 100 and experimental P 69 / R 82. No further tuning against these 26 cards: with
+        this few it would only memorise them. Three documented disagreements remain in the fixture test.
       - "Missing: Krylov" on results when a word matches nothing (display only).
     - Acceptance: you can see the eval report. Embeddings ship only if they clear the bar.
 
-13. **Main-site link.** A small PR to `bhaskarspace.github.io` adding a card the way `games.md` does.
-    - Acceptance: codebpr.com links to the tool.
+13. **Main-site link.** One line in the homepage header (`_layouts/homepage.html` in `bhaskarspace.github.io`), directly
+    under the games link and in its style: "🔎 I also built a search engine for PhD, postdoc and faculty positions, try
+    it here →" to `/academic-jobs/`. No separate page. The search and status pages get a footer link back to
+    codebpr.com (smoke-checked).
+    - Acceptance: codebpr.com shows the link and it opens the search.
 
 After approval, the first steps are to write this plan to `PLAN.md` and write `CLAUDE.md`. `CLAUDE.md` will cover the layout, `node crawler/run.mjs --source iiser-pune --dry` to run one source locally, the steps for adding a source (registry entry, fixture, test, `docs/AUDIT.md` row), the robots/permission policy, and the rule that state lives on the `state` branch.
 

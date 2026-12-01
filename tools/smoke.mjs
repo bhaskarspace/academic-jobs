@@ -72,6 +72,13 @@ check('… from INSPIRE and from AJO', r.jobs.some((j) => /INSPIRE/.test(j.sourc
 check('… with highlighted terms, or a "via" chip for hits in the ad text', r.jobs.slice(0, 5).every((j) => j.marks.length > 0 || j.via.length > 0));
 if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.png') });
 
+// Footer link back to the homepage, on the search and status pages (Phase 13).
+for (const pg of ['', 'status.html']) {
+  await page.goto(`${base}${pg}`);
+  const home = await page.evaluate(() => document.querySelector('footer .home a')?.getAttribute('href'));
+  check(`${pg || 'search page'}: footer links back to codebpr.com`, home === 'https://codebpr.com/', String(home));
+}
+
 // Related section: a concept member nobody mentions ("SYK") lists its concept's results apart.
 r = await run('?q=SYK');
 const rel = await page.evaluate(() => ({ hidden: document.getElementById('related').hidden, head: document.getElementById('related-head').textContent, n: document.querySelectorAll('#related-results .job').length }));

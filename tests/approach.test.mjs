@@ -49,8 +49,8 @@ test('an Experimental title at a theory-named institute stays experimental', () 
   assert.ok(!t.theory);
 });
 
-// Phase 12: the 26 hand-labelled cards (trimmed). The computational tag must agree with the labels except on the four
-// documented borderline cards, and its precision/recall must not fall below the Phase 12 numbers (a small sample).
+// Phase 12: the 26 hand-labelled cards (trimmed). The computational tag must agree with the labels except on the three
+// documented borderline cards (the analog quantum simulator card was relabelled experimental only, 2026-12-01), and its precision/recall must not fall below the Phase 12 numbers (a small sample).
 test('computational tag on the 26 labelled cards: resource sentences and unit names do not count; method cues do', async () => {
   const { readFile } = await import('node:fs/promises');
   const tagger = tag;
@@ -60,7 +60,6 @@ test('computational tag on the 26 labelled cards: resource sentences and unit na
     pd33f4ed5cf47: 'FP: machine learning applications in an experimental HEP post',
     p82edf98c7f79: 'FP: "computational physics" in a list of the institute\'s preferred fields',
     p0e8c17f9361b: 'FP: numerical methods and research code in an engineer post labelled experimental',
-    pc5f749077740: 'FN: an analog quantum simulator built in a cleanroom (probably a labelling slip)',
   };
   let tp = 0, fp = 0, fn = 0;
   const wrong = [];
@@ -71,7 +70,7 @@ test('computational tag on the 26 labelled cards: resource sentences and unit na
     if (got !== want) wrong.push(c.id);
   }
   assert.deepEqual(wrong.sort(), Object.keys(KNOWN).sort());
-  assert.ok(tp / (tp + fp) >= 0.66 && tp / (tp + fn) >= 0.85, `precision ${tp}/${tp + fp}, recall ${tp}/${tp + fn}`);
+  assert.ok(tp / (tp + fp) >= 0.66 && tp / (tp + fn) >= 0.99, `precision ${tp}/${tp + fp}, recall ${tp}/${tp + fn}`);
 });
 
 test('computational: a cue inside a resource sentence or a unit name does not count', () => {
