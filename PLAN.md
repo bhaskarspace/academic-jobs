@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01; Phase 10 (NITs) in review. Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -430,8 +430,18 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       an HTML comment today (`emptyOk`). New: `postedFromUrl: uniqid` (Silchar), `pdf: '@next1'` (Nagaland),
       Unix-millisecond dates in json-api, KGP addenda captured from the same page load (`addenda:`).
 
-11. **OCR for scanned PDFs.** `tesseract` (eng + hin) on flagged image-only PDFs, with the results cached.
-    - Acceptance: a known scanned notice becomes searchable.
+11. **OCR for scanned PDFs, plus the notice and health follow-ups from Phase 10.**
+    - OCR (`tesseract`, English only) on image-only PDFs. Hindi pages are detected (script detection) and skipped: the
+      tokenizer drops Devanagari anyway, and bilingual adverts carry an English page. Pages are rendered at 300 dpi with
+      `pdftoppm`. At most the first 3 pages of a PDF and about 40 PDFs per run, scanned NIT adverts first. Cached by URL
+      like the pdftotext output. OCR text is indexed at low confidence and never shipped.
+    - Corrigenda that match no advert on their own page are matched across all of the institution's sources (Advt. No.
+      first, then title) before being dropped from search. Unmatched notices stay in state and are listed on the status
+      page. Corrigenda show on their advert's card.
+    - Health: one failed run (a timeout, previous postings kept) shows as "Warning"; "Failed" only after 3 failed runs
+      in a row, matching the health-issue trigger.
+    - Acceptance: a known scanned NIT or IIT advert becomes searchable by a word that appears only in the scan (strict
+      fixture test; the live check warns).
 
 12. **Labelled evaluation and the semantic-matching experiment.**
     - `tools/eval.mjs`, the labelled set (including the theory/computational/experimental cases added in Phase 2), and a numbers report in PLAN.md. The go/no-go decision is made against the bar set under Matching.
