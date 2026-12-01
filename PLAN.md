@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) in review: tooling ready, awaiting labels. Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) in review: labelled, NO-GO for embeddings (PR #22). Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -461,6 +461,14 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       concept at 0.6 weight, behind the field gate; `upward` in `search/query.js`, off on the site) and an RRF hybrid.
       The go/no-go is against the best non-embedding variant, reported twice: on every labelled query, and leaving out
       the queries where v1 + concepts finds nothing (decided 2026-12-01).
+    - **Outcome (2026-12-01, `eval/report.md`): NO-GO for embeddings.** 11 queries fully labelled (281 judgements with
+      the approach check); 6 informative (SYK, OTOC, Floquet, Krylov complexity and non-Hermitian had nothing relevant
+      in the pool: the snapshot has no such postings). Over those 6: P@10 lexical 55.0 / concepts 48.3 / upward 48.3 /
+      embeddings 23.3; nDCG@10 77.7 / 76.0 / 78.2 / 38.3; recall@50 96.9 / 100.0 / 100.0 / 57.5 (hybrid 100.0, lower
+      bound). Both go/no-go lines: embeddings −42.5 points against v1 + concepts. Recall@50 is at its ceiling, so the
+      decision rests on precision, where embeddings are also far behind; on "chaos" they put 8 off-topic postings in the
+      top 10 (concepts: 1). The cheaper variant (embeddings suggesting concept-file terms) stays open.
+      Approach tag on 26 postings: theory P 69 / R 90, computational 44 / 57, experimental 62 / 80.
     - Acceptance: you can see the eval report. Embeddings ship only if they clear the bar.
 
 13. **Main-site link.** A small PR to `bhaskarspace.github.io` adding a card the way `games.md` does.
