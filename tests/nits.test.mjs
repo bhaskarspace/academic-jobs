@@ -175,6 +175,7 @@ test('NIT Andhra Pradesh: dated rows; the page as served on 2026-12-01 hides the
   const hidden = html.replace(/(<body[^>]*>)([\s\S]*)(<\/body>)/i, '$1<!--$2-->$3');
   const empty = await crawlFx('nit-andhra-jobs', null, { body: hidden });
   assert.equal(empty.items.length, 0, 'commented-out rows are not postings');
+  assert.equal(empty.items.listFound, true, 'but the list is there: empty by design, not "no items for N runs"');
   assert.equal(src('nit-andhra-jobs').emptyOk, true);
 });
 
