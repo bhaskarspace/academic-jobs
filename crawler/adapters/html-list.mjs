@@ -19,7 +19,7 @@
 //   }
 //   Special values: title '@self' (the item's own text), link '@self' (the item's href),
 //   pdf '@next' (document links among the item's following siblings, up to the next item: IIT
-//   Delhi puts the PDF button after each paragraph), pdf '@attr:data-pdf' (a link in an attribute:
+//   Delhi puts the PDF button after each paragraph), '@next1' (only the first of them: NIT Nagaland), pdf '@attr:data-pdf' (a link in an attribute:
 //   IIT BHU's <button data-pdf>, or IIT Roorkee's onclick="window.open('…')").
 //   titlePrefix: text put before every title ("Research Scientist positions: ")
 //   titleDates: { posted?: regex, deadline?: regex }   a date inside the title (group 1), and
@@ -98,7 +98,11 @@ export function parseList(html, source, baseUrl) {
       // An attribute may hold the URL itself (data-pdf) or a script call (onclick="window.open('…')").
       const fromAttr = (v) => (v && /window\.open|location/.test(v) ? /['"]([^'"]+)['"]/.exec(v)?.[1] : v);
       const hrefs = L.pdf.startsWith('@attr:') ? [fromAttr($el.attr(L.pdf.slice(6)))]
-        : L.pdf === '@next' ? (() => { const sib = $el.nextUntil(el.tagName); return sib.filter('a').add(sib.find('a')).map((_, a) => $(a).attr('href')).get().filter((h) => DOC.test(h ?? '')); })()
+        : L.pdf === '@next' || L.pdf === '@next1' ? (() => {
+          const sib = $el.nextUntil(el.tagName);
+          const docs = sib.filter('a').add(sib.find('a')).map((_, a) => $(a).attr('href')).get().filter((h) => DOC.test(h ?? ''));
+          return L.pdf === '@next1' ? docs.slice(0, 1) : docs; // '@next1': only the first (NIT Nagaland's lists are never closed, so later adverts nest inside)
+        })()
           : $el.find(L.pdf).map((_, a) => $(a).attr('href')).get();
       const abs = (h) => { try { return new URL(h.trim(), baseUrl).toString(); } catch { return null; } };
       item.pdfUrls = [...new Set(hrefs.filter((h) => h && !/\/$/.test(h)).map(abs).filter(Boolean))];

@@ -16,7 +16,7 @@
 // deadline has passed).
 import { findDates } from './dates.mjs';
 
-export const NOTICE = /\b(?:corrigend(?:um|a)|addend(?:um|a)|errat(?:um|a)|extension\s+(?:of|in)\s+(?:the\s+)?(?:last|closing|due|submission)\s+date|(?:last|closing|due)\s+date\s+(?:for\s+[^.]{0,80}?\s+)?(?:is\s+|has\s+been\s+|stands\s+)?extended|date\s+(?:of\s+\w+\s+)?extension|extended\s+(?:last|closing)\s+date|extension\s+notice|revised\s+(?:last|closing)\s+date)\b/i;
+export const NOTICE = /\b(?:corrigend(?:um|a)|addend(?:um|a)|errat(?:um|a)|extension\s+(?:of|in)\s+(?:the\s+)?(?:last|closing|due|submission)\s+date|(?:last|closing|due)\s+date\s+(?:for\s+[^.]{0,80}?\s+)?(?:is\s+|has\s+been\s+|stands\s+)?extended|date\s+(?:of\s+\w+\s+)?extension|extended\s+(?:last|closing)\s+date|extension\s+notice|extension\s+of\s+(?:the\s+)?(?:advertisement|advt\.?|notification)|revised\s+(?:last|closing)\s+date)\b/i;
 // "Advt. No. 05/2026", "Advertisement No.: IITJMU/RC/RP-100393/A-64", "Rolling Advt. No. L-10/25-26"
 const ADVT = /\b(?:advt|advertisement|adv|notification|ref(?:erence)?)\.?\s*(?:no|number|code)\.?\s*[:.\-–]?\s*([A-Z0-9][A-Z0-9/().&\- ]{0,40}?\d[A-Z0-9/()\-]*)/i;
 // A bare advert code with slashes and digits ("NITC/REC/05/2026", "IRCC/EXT455/2026")

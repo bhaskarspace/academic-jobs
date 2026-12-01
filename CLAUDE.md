@@ -36,7 +36,8 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
     and every request it makes, only document/script/xhr/fetch (images, fonts, media, styles, analytics
     blocked; `render.styles: true` admits stylesheets for a page whose script won't run without them), the
     host's rate limit, a fresh context per page (a visitor cookie lives only for that load; nothing kept, no
-    logins). `render.click` presses one read-only search button (never a login or a filled-in form). A bot
+    logins). `render.click` presses one read-only search button (never a login or a filled-in form). `addenda:` (with `parse: json-api`) captures a second data
+    response of the same load and attaches its corrigenda/addenda to rows with the same advert number (IIT KGP). A bot
     challenge (`BOT_CHALLENGE`) or a site refusing the browser UA means link-out. CI installs only Chromium's
     headless shell, cached per Playwright version.
     `crawler/lib/listing.mjs` is their shared loop: pagination (`pages:`, read until a page has no
@@ -46,6 +47,13 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
     they belong in the general-calls section, so field tags never count as naming a topic.
   - `crawler/lib/` holds http (UA, robots, rate limits, conditional requests, timeouts), pdf
     (`pdftotext`), dates, normalize, categorize, dedupe, changes, state and health.
+  - Announcements and corrigenda (Phase 10), in `listing.mjs` for every list source: `noise.mjs` drops tenders,
+    quotations, GeM/e-procurement, EOIs (unless they name a position), interview/test schedules, shortlists and
+    results; `corrigenda.mjs` folds a corrigendum/addendum/date extension into its advert (by advert number, else
+    title words) and `normalize.mjs` takes the later date from it. Add a phrase to `noise.mjs` (with a test in
+    `tests/notices.test.mjs`) rather than a per-source `exclude:`; `exclude:` is for non-academic posts.
+  - html-list extras: `posted:`/`deadline:` selectors, `pdf: '@next'`/`'@next1'` (PDF links after the item),
+    `anchor: ref` (rows sharing a title), `postedFromUrl: uniqid` (a PHP uniqid file name dates the row).
 - `search/` is shared by the build and the browser: stem, tokenize, concepts, build-index, query.
   The build and the browser must tokenize identically. `search/approach.mjs` (the
   theory/computational/experimental tag, from `config/approach.yaml`) runs only at build time.

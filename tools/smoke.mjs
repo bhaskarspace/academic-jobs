@@ -275,6 +275,34 @@ check('status page lists every Phase 7 institute source (crawled, partial or lin
     `${iitIds.length} IIT sources${bad.length ? `; ${bad.map((id) => `${id}: ${states[id] ?? 'missing'}`).join(', ')}` : ''}`);
 }
 
+// Phase 10: every NIT source (ids nit-*) is on the status page, green, backfilling or a link-out, and all
+// 31 NITs have a row. Code behaviour: strict on the live site too.
+{
+  const NITS = ['agartala', 'allahabad', 'andhra', 'arunachal', 'bhopal', 'calicut', 'delhi', 'durgapur', 'goa', 'hamirpur', 'jaipur',
+    'jalandhar', 'jamshedpur', 'karnataka', 'kurukshetra', 'manipur', 'meghalaya', 'mizoram', 'nagaland', 'nagpur', 'patna', 'puducherry',
+    'raipur', 'rourkela', 'sikkim', 'silchar', 'srinagar', 'surat', 'trichy', 'uttarakhand', 'warangal'];
+  const nitIds = health ? Object.keys(health.sources).filter((id) => id.startsWith('nit-')) : [];
+  const states = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#sources tbody tr')]
+    .map((tr) => [tr.querySelector('.id')?.textContent, tr.querySelector('.pill')?.textContent]).filter(([id]) => id)));
+  const bad = nitIds.filter((id) => !/^(OK|Link-out|Backfilling, \d+ waiting)$/.test(states[id] ?? ''));
+  const missing = NITS.filter((k) => !nitIds.some((id) => id === `nit-${k}` || id.startsWith(`nit-${k}-`)));
+  check('every NIT source on the status page is OK, backfilling or a link-out; all 31 NITs listed', nitIds.length >= 60 && bad.length === 0 && missing.length === 0,
+    `${nitIds.length} NIT sources${bad.length ? `; ${bad.map((id) => `${id}: ${states[id] ?? 'missing'}`).join(', ')}` : ''}${missing.length ? `; no source: ${missing.join(', ')}` : ''}`);
+}
+
+// Phase 10: NIT postings. What's posted now warns; announcements never being postings is code behaviour.
+{
+  const nit = (j) => /National Institute of Technology|\bNIT\b/.test(`${j.where} ${j.sources}`);
+  const jrf = (await run('?q=junior%20research%20fellow%20NIT&expired=1&f=')).jobs.find(nit);
+  posted('an NIT JRF or project position is searchable', Boolean(jrf), jrf ? `${jrf.title} (${jrf.where})` : 'not found');
+  const fac = (await run('?q=faculty%20NIT&cat=faculty&expired=1&f=')).jobs.find(nit);
+  posted('an NIT faculty advert is searchable', Boolean(fac), fac ? `${fac.title} (${fac.where})` : 'not found');
+  const NOISE = /\b(?:e-?tenders?|tender\s+notice|notice\s+inviting\s+tender|quotations?|GeM|e-?procurement|merit\s+list|answer\s+keys?|admit\s+card)\b|^\s*results?\b/i;
+  const leaked = [];
+  for (const q of ['tender', 'quotation', 'merit%20list', 'result']) leaked.push(...(await run(`?q=${q}%20NIT&expired=1&f=`)).jobs.filter((j) => nit(j) && NOISE.test(j.title)));
+  check('no NIT tender, quotation or result list is a posting', leaked.length === 0, leaked.map((j) => j.title).slice(0, 3).join(' | ') || 'none');
+}
+
 // A source with more new PDFs than one run fetches shows "Backfilling, N waiting", not OK.
 {
   const fill = await browser.newPage();

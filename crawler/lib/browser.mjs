@@ -69,13 +69,14 @@ export async function allowRequest({ url, type }, http, { styles = false } = {})
  * @param {import('./http.mjs').Http} o.http
  * @param {string} [o.waitFor]  CSS selector that appears once the list has rendered
  * @param {string} [o.capture]  regex: wait for this data response and return its body
+ * @param {string} [o.captureAlso]  regex: also return a second data response's text as `also` (null if absent)
  * @param {boolean} [o.styles] also load stylesheets: only for a page whose script needs them to run
  *                              (IITB IRCC's SAP UI reads its icon-font settings from one). Fonts stay blocked.
  * @param {string} [o.click]    CSS/text selector of a read-only search button to press once the page has
  *                              loaded (IITB IRCC's "Start"); never a login or a form with entered data
  * @param {number} [o.timeoutMs]
  */
-export async function render(url, { http, waitFor, capture, click, styles = false, timeoutMs = 45_000, signal, log = () => {} }) {
+export async function render(url, { http, waitFor, capture, captureAlso, click, styles = false, timeoutMs = 45_000, signal, log = () => {} }) {
   const why = await http.robotsBlock(url);
   if (why) throw new RobotsDisallowed(url, why);
   return http.slot(url, async () => {
@@ -98,6 +99,9 @@ export async function render(url, { http, waitFor, capture, click, styles = fals
       const re = capture ? new RegExp(capture, 'i') : null;
       const got = re ? page.waitForResponse((r) => re.test(r.url()) && r.request().resourceType() !== 'document', { timeout: timeoutMs }) : null;
       got?.catch(() => {});
+      // captureAlso: a second data response the same page load makes (IIT Kharagpur's addenda); optional.
+      const reAlso = captureAlso ? new RegExp(captureAlso, 'i') : null;
+      const gotAlso = reAlso ? page.waitForResponse((r) => reAlso.test(r.url()) && r.request().resourceType() !== 'document', { timeout: timeoutMs }).catch(() => null) : null;
       const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
       if (!res) throw new HttpError(url, 0);
       const status = res.status();
@@ -122,7 +126,8 @@ export async function render(url, { http, waitFor, capture, click, styles = fals
       http.stats.bytes += body.length;
       const n = blocked.type + blocked.analytics + blocked.robots;
       if (n) log(`rendered ${url}: blocked ${blocked.type} images/fonts/styles, ${blocked.analytics} analytics, ${blocked.robots} by robots.txt`);
-      return { url: page.url(), status, body };
+      const also = gotAlso ? await gotAlso.then((r) => (r?.ok() ? r.text() : null)).catch(() => null) : undefined;
+      return { url: page.url(), status, body, ...(also !== undefined ? { also } : {}) };
     } finally {
       signal?.removeEventListener('abort', onAbort);
       await ctx.close().catch(() => {});

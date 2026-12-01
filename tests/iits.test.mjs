@@ -37,7 +37,8 @@ async function crawlFx(id, pages, { source: override = {} } = {}) {
   const h = { get, json: async (u, opts) => { const r = await get(u, opts); return { ...r, data: JSON.parse(r.body) }; } };
   const m = new Map();
   // js-rendered: the saved render (HTML, or the captured data response) stands in for the browser.
-  const render = async (u) => { calls.push(`RENDER ${u}`); if (!(u in map)) throw Object.assign(new Error(`unexpected render ${u}`), { code: 'HTTP_404' }); return { url: u, status: 200, body: await fx(map[u]) }; };
+  // A key '<url>#also' stands for a second captured data response (render captureAlso).
+  const render = async (u) => { calls.push(`RENDER ${u}`); if (!(u in map)) throw Object.assign(new Error(`unexpected render ${u}`), { code: 'HTTP_404' }); return { url: u, status: 200, body: await fx(map[u]), ...(`${u}#also` in map ? { also: await fx(map[`${u}#also`]) } : {}) }; };
   const items = await ADAPTER[s.adapter].crawl(s, { http: h, log: () => {}, cache: { get: async (k) => m.get(k) ?? null, set: async (k, v) => { m.set(k, v); } }, today, render });
   const posts = items.map((it) => normalize(it, { categorize: cat, fieldsOf, sourceName: s.name, today }));
   return { items, posts, calls, find: (re) => posts.find((p) => re.test(p.title)) };
@@ -195,6 +196,7 @@ test('json-api: paths, templates over arrays, ISO timestamps read in IST', () =>
   assert.equal(jsonApi.apiDate('2026-11-30T20:00:00.000Z'), '2026-12-01', '20:00 UTC is the next day in IST');
   assert.equal(jsonApi.apiDate('2026-12-14T00:00:00.000Z'), '2026-12-14');
   assert.equal(jsonApi.apiDate('27-Nov-2026'), '2026-11-27');
+  assert.equal(jsonApi.apiDate('1795065570247'), new Date(1795065570247 + 330 * 60_000).toISOString().slice(0, 10), 'Unix ms (NIT Jamshedpur)');
   const rows = jsonApi.parseRows(JSON.stringify({ data: [{ t: 'JRF', d: '' }, { t: '' }] }), { id: 'x', rows: 'data', map: { title: 't', rolling: 'd' } }, 'https://h/');
   assert.equal(rows.length, 1, 'a row without a title is skipped');
   assert.equal(rows[0].rolling, true, 'an empty closing-date field makes the row rolling');
@@ -624,6 +626,14 @@ test('IIT Kharagpur (rendered, visitor-cookie data call): faculty rows per post 
   assert.equal(prof.posted, '2026-01-01');
   assert.equal(cats(prof), 'faculty:medium');
   assert.ok(prof.pdfUrls[0].startsWith('https://erp.iitkgp.ac.in/Jobs/auth/showpdf.htm?advt_no=R/01/2026'));
+  assert.equal(prof.corrigenda, undefined, 'no addenda captured, none attached');
+  // Phase 10: the addenda the same page load lists attach to their advert (by advert number).
+  const fa = await crawlFx('iit-kgp-faculty', { '': 'iit-kgp/faculty.json', 'https://erp.iitkgp.ac.in/Jobs/auth/facapps.htm#also': 'iit-kgp/addenda.json' });
+  const profA = fa.find(/^Professor: Rolling Advertisement for various Faculty Positions$/);
+  assert.deepEqual(profA.corrigenda.map((c) => c.title.split(':')[0]), ['Addendum', 'Corrigendum', 'Addendum']);
+  assert.match(profA.corrigenda[1].title, /^Corrigendum: Modification in the area of specialization/);
+  assert.equal(profA.deadline, '2026-12-31', 'an addendum with no date leaves the deadline');
+  assert.ok(fa.items.filter((it) => /R\/13\/2026/.test(it.ref ?? '')).every((it) => !it.corrigenda), 'other adverts untouched');
   const i = await crawlFx('iit-kgp-ipdf', { '': 'iit-kgp/ipdf.json' });
   assert.equal(i.posts.length, 1, 'the 2025 IPDF advert is long past');
   assert.equal(cats(i.posts[0]), 'postdoc:high,fellowship:high');

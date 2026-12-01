@@ -16,7 +16,11 @@
 //            by json-api) instead of the rendered HTML;
 //            click: a read-only search button pressed once the page has loaded (never a login);
 //            styles: also load stylesheets, only when the page's script needs them (IITB IRCC).
+//   addenda: { capture: regex, rows?: path, ref: template, title: template }   (parse: json-api only)
+//            a second data response of the same page load listing corrigenda/addenda; each one whose
+//            `ref` equals a row's ref is attached to that row as a corrigendum (IIT Kharagpur faculty).
 import { render } from '../lib/browser.mjs';
+import { crawlListing } from '../lib/listing.mjs';
 
 const PARSERS = {
   'html-list': () => import('./html-list.mjs'),
@@ -37,7 +41,8 @@ export async function crawl(source, ctx) {
   const isList = (u) => listUrls.has(u) || Boolean(source.pages && u.startsWith(source.pages.next.split('{n}')[0]));
   const browserHttp = {
     get: async (url, o = {}) => (isList(url)
-      ? (ctx.render ?? render)(url, { http, waitFor: R.waitFor, capture: R.capture, click: R.click, styles: R.styles === true, signal: http.signal, log: ctx.log ?? (() => {}) })
+      ? (ctx.render ?? render)(url, { http, waitFor: R.waitFor, capture: R.capture, captureAlso: source.addenda?.capture, click: R.click, styles: R.styles === true, signal: http.signal, log: ctx.log ?? (() => {}) })
+        .then((r) => { if (r.also !== undefined) also = r.also; return r; })
       : http.get(url, o)),
     json: (url, o) => http.json(url, o),
     isAllowed: (url) => http.isAllowed(url),
@@ -46,5 +51,30 @@ export async function crawl(source, ctx) {
     signal: http.signal,
     stats: http.stats,
   };
+  let also = null;
+  if (source.addenda && source.parse === 'json-api') {
+    return crawlListing(source, { ...ctx, http: browserHttp }, (body, s, base) => attachAddenda(mod.parseRows(body, s, base), also, source, mod));
+  }
   return mod.crawl(source, { ...ctx, http: browserHttp });
+}
+
+const normRef = (v) => String(v ?? '').toUpperCase().replace(/\s+/g, '');
+/** Attach the addenda listed in `text` (JSON) to the rows with the same advert number. */
+export function attachAddenda(rows, text, source, jsonApi) {
+  if (!text) return rows;
+  let data;
+  try { data = JSON.parse(text); } catch { return rows; }
+  const A = source.addenda;
+  for (const k of String(A.rows ?? '').split('.').filter(Boolean)) data = data?.[k];
+  if (!Array.isArray(data)) return rows;
+  for (const a of data) {
+    const ref = normRef(jsonApi.render(a, A.ref));
+    const title = jsonApi.render(a, A.title).trim();
+    if (!ref || !title) continue;
+    for (const r of rows) {
+      if (normRef(r.ref) !== ref) continue;
+      (r.corrigenda ??= []).push({ title, url: source.url, pdfUrls: [], date: null });
+    }
+  }
+  return rows;
 }

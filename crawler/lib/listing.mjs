@@ -17,6 +17,7 @@
 //   request: { method, body, encoding }   options for the list request (json-api endpoints).
 //   rollingRows: true   every row is a standing opening (a "current openings" list with no dates).
 //   titleStrip: regex   cut from every title (html-list applies it before reading titleDates).
+//   postedFromUrl: uniqid   the posted date from a PHP uniqid() file name (NIT Silchar).
 //   httpsLinks: true    http:// links to the list page's own host (with or without www.) are fetched over
 //                       https (IIT Mandi links its PDFs over http, and port 80 doesn't answer). Opt-in, since
 //                       changing a crawled source's links would change its postings' source ids.
@@ -146,11 +147,20 @@ export async function crawlListing(source, { http, log, cache, today: todayOverr
     const re = new RegExp(source.titleStrip, 'i');
     for (const r of rows) r.title = clean(r.title.replace(re, ' ')) || r.title;
   }
+  // postedFromUrl: uniqid: the file name is a PHP uniqid() ("Career_6b0a8d4c6590d.pdf"), whose first 8 hex
+  // digits are the upload time in Unix seconds (NIT Silchar's list carries no dates).
+  if (source.postedFromUrl === 'uniqid') {
+    for (const r of rows) {
+      const m = /[_/]([0-9a-f]{8})[0-9a-f]{5}\.[a-z]{3,4}$/i.exec(r.pdfUrls?.[0] ?? r.url ?? '');
+      const t = m && parseInt(m[1], 16) * 1000;
+      if (!r.posted && t > Date.UTC(2015, 0, 1) && t < Date.now() + 864e5) r.posted = new Date(t).toISOString().slice(0, 10);
+    }
+  }
   // A deadline written into the list title ("… [Last date: 05.06.2026]", "(Last Date :28-02-2024)")
   // is list data: it dates the row, so an expired row's detail page isn't fetched.
   for (const r of rows) {
     if (r.deadline) continue;
-    const m = /\b(?:last\s+date|closing\s+date|deadline)\s*(?:of\s+application\s*)?[:\-–]?\s*([0-9]{1,2}[./-][0-9]{1,2}[./-][0-9]{2,4}|[0-9]{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]{3,9},?\s+20[0-9]{2}|[A-Za-z]{3,9}\s+[0-9]{1,2},?\s+20[0-9]{2})/i.exec(r.title);
+    const m = /\b(?:last\s+date|closing\s+date|deadline)\s*(?:(?:of\s+application|to\s+apply|for\s+(?:applying|submission\s+of\s+applications?))\s*)?[:\-–]?\s*([0-9]{1,2}[./-][0-9]{1,2}[./-][0-9]{2,4}|[0-9]{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]{3,9},?\s+20[0-9]{2}|[A-Za-z]{3,9}\s+[0-9]{1,2},?\s+20[0-9]{2})/i.exec(r.title);
     const d = m && parseDate(m[1]);
     if (d) r.deadline = d;
   }
