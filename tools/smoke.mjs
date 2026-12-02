@@ -2,6 +2,7 @@
 // Browser smoke test of dist/ (or a live URL): loads the page, runs the acceptance queries and
 // saves screenshots. Usage: node tools/smoke.mjs [--url https://codebpr.com/academic-jobs/] [--shots DIR]
 import { loadYaml } from '../crawler/lib/config.mjs';
+import { findEmails } from './check-emails.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -231,7 +232,8 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
     for (const c of supIdx.concepts) {
       const j = await (await fetch(`${base}supervisors/${c.id}.json`)).json();
       at += JSON.stringify(j.people.map(({ jobs, ...p }) => p)).split('@').length - 1;
-      mails += (JSON.stringify(j.people.map((p) => p.jobs ?? [])).match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]+/g) ?? []).length;
+      // The same test as check-emails: an upload's file name ("…JRF-Nov26@nitdelhi<uuid>.pdf", NIT Delhi) is no address.
+      mails += findEmails(JSON.stringify(j.people.map((p) => p.jobs ?? []))).length;
     }
     check('no "@" in any person\'s entry, no email address in the open positions', at === 0 && mails === 0, `${at} "@", ${mails} addresses`);
     const cid = withPeople.some((c) => c.id === 'chaos') ? 'chaos' : withPeople[0].id;
