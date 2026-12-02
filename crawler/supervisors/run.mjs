@@ -39,7 +39,13 @@ const since = opt('since', null) ?? A.windowStart(now);
 const log = (m) => console.error(`${new Date().toISOString().slice(11, 19)} ${redact(m)}`);
 
 const readJson = async (f, d) => { try { return JSON.parse(await readFile(path.join(DATA, f), 'utf8')); } catch { return d; } };
-const writeJson = async (f, v) => { await mkdir(path.dirname(path.join(DATA, f)), { recursive: true }); await writeFile(path.join(DATA, f), `${JSON.stringify(v)}\n`); };
+// Nothing with an "@" is ever written (the data branch is public): see A.scrubAt.
+const writeJson = async (f, v) => {
+  const { value, dropped } = A.scrubAt(v);
+  if (dropped) log(`${f}: ${dropped} value(s) with "@" dropped`);
+  await mkdir(path.dirname(path.join(DATA, f)), { recursive: true });
+  await writeFile(path.join(DATA, f), `${JSON.stringify(value)}\n`);
+};
 
 const cfg = (await loadYaml('config/supervisors.yaml')) ?? {};
 const conceptsYaml = (await loadYaml('concepts/physics.yaml')) ?? {};
@@ -199,7 +205,8 @@ if (oaOn) {
 
 // ---- Output ----
 for (const id of matcher.ids) {
-  const list = people[id].sort(A.byTopicThenRecency);
+  // scrubPerson drops any string with an "@": a record whose name was one ("email: …@…") is not listed at all.
+  const list = people[id].filter((p) => p.name).sort(A.byTopicThenRecency);
   const c = matcher.compiled[id];
   const ship = report.concepts[id]?.openalex?.shipped ?? false;
   report.concepts[id] = {
