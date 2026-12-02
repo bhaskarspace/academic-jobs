@@ -1,0 +1,24 @@
+# "Find a supervisor" (Phase 15): crawler/supervisors/run.mjs (weekly) and tools/build.mjs (daily).
+# exclude: people who asked to be removed ("Request removal" on the page opens a GitHub issue labelled
+# supervisor-removal). One entry per person: inspire:<author record id> or openalex:<author id>. Applied at the weekly
+# read and again at every daily build, so a removal is live within 12 hours of being merged.
+exclude: []
+
+# Per-concept arXiv categories for the supervisor lists only (the job search keeps concepts/physics.yaml's fields).
+# A paper counts for a concept when its primary category starts with one of these (cross-lists never count).
+concepts:
+  localization:
+    # In hep-th and math-ph, "localization" is mostly supersymmetric localization (a computation technique), not
+    # Anderson or many-body localization: a trial read listed string theorists first.
+    categories: [cond-mat, quant-ph]
+
+# OpenAlex rows (estimated faculty) ship for a concept only when, among the people both sources know, at least
+# minPrecision of OpenAlex's "estimated faculty" hold a current SENIOR/JUNIOR/STAFF position in INSPIRE, measured on
+# at least minMatched people.
+# ship: false keeps every OpenAlex row off the site whatever the check says (decided 2026-12-02: INSPIRE people only
+# until Phase 16, which tightens "estimated faculty" and measures it on hand-checked samples). The weekly read still
+# collects OpenAlex data, for that measurement.
+openalex:
+  ship: false
+  minPrecision: 0.8
+  minMatched: 10

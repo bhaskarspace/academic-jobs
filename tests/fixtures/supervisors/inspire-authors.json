@@ -1,0 +1,101 @@
+{
+ "hits": {
+  "hits": [
+   {
+    "metadata": {
+     "name": {
+      "value": "Saguia, Andreia"
+     },
+     "control_number": 1973017,
+     "ids": [
+      {
+       "schema": "INSPIRE BAI",
+       "value": "A.Saguia.1"
+      }
+     ]
+    },
+    "updated": "2021-11-23T02:58:52.140668+00:00",
+    "id": "1973017",
+    "links": {
+     "json": "https://inspirehep.net/api/authors/1973017?format=json"
+    },
+    "created": "2021-11-23T02:58:52.140644+00:00"
+   },
+   {
+    "metadata": {
+     "positions": [
+      {
+       "institution": "Lanzhou, Inst. Modern Phys.",
+       "current": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/905390"
+       }
+      }
+     ],
+     "name": {
+      "value": "Li, Zhong Shan",
+      "preferred_name": "Zhong-Shan Li"
+     },
+     "control_number": 1494139,
+     "ids": [
+      {
+       "schema": "INSPIRE BAI",
+       "value": "Zhong.Shan.Li.1"
+      },
+      {
+       "schema": "INSPIRE ID",
+       "value": "INSPIRE-00630639"
+      }
+     ]
+    },
+    "updated": "2023-09-14T06:47:28.276427+00:00",
+    "id": "1494139",
+    "links": {
+     "json": "https://inspirehep.net/api/authors/1494139?format=json"
+    },
+    "created": "2016-10-25T00:00:00+00:00"
+   },
+   {
+    "metadata": {
+     "name": {
+      "value": "Li, Zhenglin"
+     },
+     "control_number": 1920963,
+     "ids": [
+      {
+       "schema": "INSPIRE BAI",
+       "value": "Z.Li.149"
+      }
+     ]
+    },
+    "updated": "2021-09-14T03:09:28.989040+00:00",
+    "id": "1920963",
+    "links": {
+     "json": "https://inspirehep.net/api/authors/1920963?format=json"
+    },
+    "created": "2021-09-14T03:09:28.989033+00:00"
+   },
+   {
+    "metadata": {
+     "name": {
+      "value": "Souza, Thiago R. Girão"
+     },
+     "control_number": 3188722,
+     "ids": [
+      {
+       "schema": "INSPIRE BAI",
+       "value": "T.R.G.Souza.1"
+      }
+     ]
+    },
+    "updated": "2026-08-10T03:03:19.583584+00:00",
+    "id": "3188722",
+    "links": {
+     "json": "https://inspirehep.net/api/authors/3188722?format=json"
+    },
+    "created": "2026-08-10T03:03:19.583581+00:00"
+   }
+  ],
+  "total": 4
+ }
+}

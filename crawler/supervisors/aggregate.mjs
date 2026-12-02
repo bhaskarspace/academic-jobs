@@ -1,0 +1,142 @@
+// Phase 15, "Find a supervisor": the pure part. Papers (from INSPIRE or OpenAlex, already reduced to
+// {id, date, cats, authors, text}) are matched to concepts with the site's own matcher, then counted per author.
+// Nothing here fetches; crawler/supervisors/inspire.mjs and openalex.mjs feed it, run.mjs writes the files.
+import { tokenize } from '../../search/tokenize.js';
+import { compileConcepts, makePhraseMatcher, phraseList } from '../../search/concepts.js';
+import { sameWord } from '../../search/query.js';
+
+export const YEARS = 5;            // "recent" = papers from the last 5 years
+export const MAX_AUTHORS = 10;     // only papers with 10 or fewer authors count
+export const MIN_TOPIC = 2;        // listed with at least 2 topic papers
+export const MAINLY = 1 / 3;       // "mainly" from one third of their recent papers
+export const KEEP_RANKS = new Set(['SENIOR', 'JUNIOR', 'STAFF']);
+
+/** The date the 5-year window starts, as YYYY-MM-DD, for a run on `now`. */
+export const windowStart = (now = new Date()) => {
+  const d = new Date(now);
+  d.setUTCFullYear(d.getUTCFullYear() - YEARS);
+  return d.toISOString().slice(0, 10);
+};
+
+/**
+ * arXiv category gate for a concept: its `fields` without the site's "physics" group (which would admit
+ * physics.acc-ph, and superconducting cavities with it). A paper passes when its primary category starts with one
+ * of them ("cond-mat" admits "cond-mat.supr-con"); a cross-list does not count (decided 2026-12-02: an astro-ph
+ * paper cross-listed to cond-mat is not a localization paper).
+ */
+export const conceptCategories = (concept) => (concept.fields ?? []).filter((f) => f !== 'physics');
+export const categoriesPass = (cats, prefixes) => !prefixes.length || (cats ?? []).some((c) => prefixes.some((p) => c === p || c.startsWith(`${p}.`)));
+
+/**
+ * A matcher: paper -> concept ids whose query words appear in its title or abstract and whose fields admit its
+ * categories. Uses search/concepts.js and search/tokenize.js, so a concept means the same here as in the job search.
+ */
+export function makeConceptMatcher(conceptsYaml, variants = {}, only = null, overrides = {}) {
+  const compiled = compileConcepts(conceptsYaml, variants);
+  const ids = Object.keys(compiled).filter((id) => !only || only.includes(id));
+  const phrases = makePhraseMatcher(phraseList(compiled));
+  // config/supervisors.yaml `concepts.<id>.categories` replaces the gate for the supervisor lists only (the job
+  // search keeps the concept file's fields): "localization" in hep-th is supersymmetric localization.
+  const gates = Object.fromEntries(ids.map((id) => [id, overrides[id]?.categories ?? conceptCategories(compiled[id])]));
+  // A one-word query entry matches its own form, a plural, or a curated variant (search/query.js sameWord, the job
+  // search's literal tier), never a form only Porter stemming joins to it: "localization" and "local" share the stem
+  // "local", and "local quench" is not a localization paper. Phrases match on their stems, as in the job search.
+  const entries = Object.fromEntries(ids.map((id) => [id, compiled[id].query.map((q) => ({
+    key: q.key,
+    phrase: q.terms.length > 1,
+    form: tokenize(q.surface, { variants }).find((t) => t.term === q.key)?.form ?? q.key,
+  }))]));
+  return {
+    compiled,
+    ids,
+    gates,
+    match(paper) {
+      const toks = tokenize(paper.text ?? '', { variants });
+      const forms = new Map(); // term -> the surface forms it appears in
+      for (const t of toks) (forms.get(t.term) ?? forms.set(t.term, new Set()).get(t.term)).add(t.form);
+      const phraseHits = new Set(phrases(toks).map((h) => h.term));
+      const hit = (e) => (e.phrase ? phraseHits.has(e.key) : [...(forms.get(e.key) ?? [])].some((f) => sameWord(e.form, f)));
+      const primary = paper.primary ? [paper.primary] : [];
+      return ids.filter((id) => categoriesPass(primary, gates[id]) && entries[id].some(hit));
+    },
+  };
+}
+
+/**
+ * Count topic papers per author for one concept, and every recent paper per author (the share's denominator).
+ * @param {{id, date, authors: string[], concepts: string[]}[]} papers  already matched; dates YYYY-MM(-DD)
+ * @returns {Map<string, {n, latest}>} author -> topic papers and the newest one's date
+ */
+export function countTopic(papers, concept) {
+  const out = new Map();
+  for (const p of papers) {
+    if (!p.concepts?.includes(concept)) continue;
+    for (const a of new Set(p.authors)) {
+      const e = out.get(a) ?? { n: 0, latest: '' };
+      e.n++;
+      if ((p.date ?? '') > e.latest) e.latest = p.date ?? '';
+      out.set(a, e);
+    }
+  }
+  return out;
+}
+export function countAll(papers) {
+  const out = new Map();
+  for (const p of papers) for (const a of new Set(p.authors)) out.set(a, (out.get(a) ?? 0) + 1);
+  return out;
+}
+
+/** "mainly" or "partly", from the topic papers over all recent papers. */
+export const share = (n, total) => (total > 0 && n / total >= MAINLY - 1e-9 ? 'mainly' : 'partly');
+
+/** Sort: topic papers, then the latest topic paper (newest first), then name. Citations never enter. */
+export const byTopicThenRecency = (a, b) => b.n - a.n || (b.latest ?? '').localeCompare(a.latest ?? '') || (a.name ?? '').localeCompare(b.name ?? '');
+
+/** INSPIRE author record -> the current kept position (SENIOR, JUNIOR, STAFF), or null. */
+export function keptPosition(rec) {
+  const cur = (rec?.positions ?? []).filter((p) => p.current && KEEP_RANKS.has(p.rank));
+  return cur[0] ?? null;
+}
+/** Has the record a current position that rules faculty out (a postdoc, a student)? */
+export const knownNotFaculty = (rec) => {
+  const cur = (rec?.positions ?? []).filter((p) => p.current && p.rank);
+  return cur.length > 0 && !cur.some((p) => KEEP_RANKS.has(p.rank));
+};
+
+/**
+ * OpenAlex has no career stage. "Estimated faculty": a last known institution of type education or facility, a first
+ * publication at least 8 years ago (works in a year at least 8 years back, within counts_by_year) and at least 5
+ * works in the last 5 years. Always shown with the "estimated" label.
+ */
+export function estimatedFaculty(author, now = new Date()) {
+  const y = now.getUTCFullYear();
+  const inst = author.last_known_institutions?.[0];
+  if (!inst || !['education', 'facility'].includes(inst.type)) return false;
+  const years = author.counts_by_year ?? [];
+  const early = years.some((c) => c.year <= y - 8 && c.works_count > 0);
+  const recent = years.filter((c) => c.year > y - YEARS).reduce((a, c) => a + (c.works_count ?? 0), 0);
+  return early && recent >= 5;
+}
+export const openalexRecent = (author, now = new Date()) => (author.counts_by_year ?? []).filter((c) => c.year > now.getUTCFullYear() - YEARS).reduce((a, c) => a + (c.works_count ?? 0), 0);
+
+// No email address, ever: dropped from any string field, and a homepage that is a mailto: link is not kept.
+const AT = /@/;
+export const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u) && !AT.test(u) ? u : null);
+export function scrubPerson(p) {
+  const out = {};
+  for (const [k, v] of Object.entries(p)) {
+    if (v == null || v === '') continue;
+    if (typeof v === 'string' && AT.test(v)) continue;
+    out[k] = v;
+  }
+  return out;
+}
+
+const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]+/g, ' ').trim();
+/** "Shenker, Stephen H." / "Stephen H. Shenker" -> "shenker s": surname and first initial, for name matching. */
+export function nameKey(name) {
+  const s = String(name ?? '');
+  const [last, first] = s.includes(',') ? s.split(',').map((x) => x.trim()) : [s.trim().split(/\s+/).at(-1), s.trim().split(/\s+/).slice(0, -1).join(' ')];
+  const l = norm(last).split(' ').at(-1) ?? '';
+  return `${l} ${norm(first).charAt(0)}`.trim();
+}

@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache #25 (expired postings in the second index file, service worker). Phase 14 (region filter) shipped 2026-12-01 (PR #26). Phase 15 (find a supervisor) planned (PR #27); code waits for the OpenAlex secret. Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache #25 (expired postings in the second index file, service worker). Phase 14 (region filter) shipped 2026-12-01 (PR #26). Phase 15 (find a supervisor) in review. Phase 16 (OpenAlex supervisors) planned 2026-12-02. Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -600,6 +600,9 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
     - Acceptance: the five sample concepts have pages; no output file contains an "@"; an excluded INSPIRE id never
       appears; order ignores citations; a person at an institution with open postings shows them; the OpenAlex
       report (people added, estimated-faculty precision) is in the PR.
+    - **Found while building (2026-12-01):** in hep-th and math-ph "localization" is mostly supersymmetric
+      localization; a trial read listed string theorists first. `config/supervisors.yaml` restricts the localization
+      list to cond-mat and quant-ph (the job search keeps the concept file's fields).
     - **Decided 2026-12-01:**
       1. Numbers on every entry ("5 of 14 recent papers on this topic"); "mainly" from one third, "partly" below; only
          people with ≥ 2 topic papers; sorted by topic papers, then recency.
@@ -607,6 +610,27 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
          when the last successful run is over 8 days old.
       3. You add `OPENALEX_API_KEY`; it is used only inside the workflow and never printed or written anywhere.
       4. The page also gets the Phase 14 region filter and "Only institutions with open positions now".
+    - **Decided 2026-12-02** (after the branch test: OpenAlex precision proxy 0.68 for quantum chaos, 0.73 for
+      localization):
+      1. Keep the 0.8 threshold and ship INSPIRE people only: `config/supervisors.yaml` `openalex.ship: false` keeps
+         every OpenAlex row off the site until Phase 16. The weekly read still collects OpenAlex data for it.
+      2. A paper counts toward a concept only when its **primary** arXiv category is in the concept's fields; a
+         cross-listing does not count (INSPIRE lists the primary category first, checked against arXiv). This removes
+         astro-ph and other cross-listed papers for every concept.
+
+16. **OpenAlex supervisors.** Bring OpenAlex people back, for the fields INSPIRE covers poorly, once "estimated faculty"
+    is shown to be right often enough.
+    - **Stricter faculty signals:** first paper at least 10 years ago; last or corresponding author on a substantial
+      share of their recent papers (the share to be set from the sample below); at least 3 topic papers. These come on
+      top of Phase 15's (a university or facility as the last known institution, ≥ 5 works in 5 years).
+    - **Precision measured on hand-checked samples,** not INSPIRE ranks (they undercount condensed-matter faculty, so
+      they are a poor yardstick): 30 people per concept, drawn at random from those the signals keep, listed with their
+      OpenAlex profile and homepage for you to mark "faculty/permanent" or not. A concept ships when at least 80 % are.
+    - **If it passes:** OpenAlex people appear in their own collapsed section below the INSPIRE list, "Also working on
+      this (career stage estimated from publications)", never mixed into the INSPIRE order. People already in the
+      INSPIRE list (same ORCID, or same name and country) are not repeated.
+    - Acceptance: the samples and your marks are in the PR; `openalex.ship` turns on only for concepts that passed; no
+      output file contains an "@"; the OpenAlex cost per weekly run stays in the plan.
 
 After approval, the first steps are to write this plan to `PLAN.md` and write `CLAUDE.md`. `CLAUDE.md` will cover the layout, `node crawler/run.mjs --source iiser-pune --dry` to run one source locally, the steps for adding a source (registry entry, fixture, test, `docs/AUDIT.md` row), the robots/permission policy, and the rule that state lives on the `state` branch.
 

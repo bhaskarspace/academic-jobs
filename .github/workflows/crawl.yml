@@ -119,11 +119,25 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true   # .state/ is a dot-directory; upload-artifact skips those by default
 
+      - name: Load supervisor data (Find a supervisor, weekly)
+        run: |
+          mkdir -p .supervisors
+          SUP=supervisors-data
+          if [ "${{ github.ref_name }}" != "main" ] && git ls-remote --exit-code --heads origin "supervisors-test/${{ github.ref_name }}" >/dev/null; then SUP="supervisors-test/${{ github.ref_name }}"; fi
+          if git ls-remote --exit-code --heads origin "$SUP" >/dev/null; then
+            git fetch --depth=1 origin "$SUP"
+            git archive FETCH_HEAD out | tar -x -C .supervisors
+          else
+            echo "No $SUP branch yet: the supervisor page says the lists aren't built."
+          fi
+
       - name: Build site
-        run: node tools/build.mjs
+        run: node tools/build.mjs --supervisors .supervisors
 
       - name: No email addresses in the public index
-        run: node tools/check-emails.mjs --index dist/data/index.json --postings .out/postings.json
+        run: |
+          node tools/check-emails.mjs --index dist/data/index.json --postings .out/postings.json
+          node tools/check-emails.mjs --supervisors dist/supervisors
 
       - name: Health issues (open after 3 zero runs, close on recovery)
         continue-on-error: true   # an API hiccup must not stop the deploy or the state push

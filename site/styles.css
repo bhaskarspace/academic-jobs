@@ -179,3 +179,17 @@ td.date { white-space: nowrap; }
 .relax { text-decoration: underline dotted; cursor: help; }
 .summary .missing { white-space: nowrap; }
 .pdfnote { color: var(--muted); font-size: 0.85rem; margin: 0 0 0.25rem; }
+
+/* Find a supervisor (Phase 15) */
+.controls select#concept { font: inherit; padding: 0.25rem 0.4rem; margin-left: 0.3rem; max-width: 100%; }
+.person .counts { margin: 0.2rem 0; font-variant-numeric: tabular-nums; }
+.person .share { font-weight: 600; }
+.person .share.mainly { color: var(--accent); }
+.person .share.partly { color: var(--muted); }
+.person .links { margin: 0.2rem 0; font-size: 0.9rem; }
+.person .links .removal { color: var(--muted); }
+.person .jobs-here { margin-top: 0.3rem; font-size: 0.9rem; }
+.person .jobs-here .lbl { color: var(--muted); }
+.badge.est { color: var(--soon); border-style: dashed; font-weight: normal; font-size: 0.75rem; }
+.about-sup { margin-top: 2rem; max-width: 46rem; color: var(--muted); font-size: 0.92rem; }
+.suplink { margin: 0.2rem 0 0.6rem; font-size: 0.92rem; }

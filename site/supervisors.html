@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find a Supervisor</title>
+  <meta name="description" content="People who publish on a physics topic now and hold a faculty or permanent position, from INSPIRE-HEP, with the open positions at their institutions.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Find a supervisor</h1>
+    <p class="lede">People who publish on a topic now and hold a faculty or permanent position, with the open
+      positions at their institutions. Built weekly from INSPIRE-HEP.</p>
+  </header>
+  <main>
+    <form class="controls" onsubmit="return false">
+      <label>Topic <select id="concept"></select></label>
+      <div class="cats fields regions" id="regions" role="group" aria-label="Region (choose one or more)"></div>
+      <div class="opts">
+        <label class="check"><input type="checkbox" id="openonly"> Only institutions with open positions now</label>
+      </div>
+    </form>
+    <p class="summary" id="summary" aria-live="polite">Loading…</p>
+    <ol class="results people" id="people"></ol>
+    <button type="button" class="more" id="more" hidden>Show more</button>
+    <section class="about-sup">
+      <h2 class="sub">Who is listed</h2>
+      <p>From INSPIRE-HEP: authors of at least 2 papers on the topic in the last 5 years (counting only papers with 10
+        or fewer authors; the topic is matched in the title or abstract, and the paper's primary arXiv category must be one of the topic's
+        fields; a cross-listing does not count), whose INSPIRE
+        profile gives a current senior, junior or staff position. "Mainly" means at least a third of their recent
+        papers are on the topic. Ordered by papers on the topic, then the most recent one; citations play no part.</p>
+      <p id="about-est" hidden>Marked <span class="badge est">estimated</span>: from OpenAlex, which records no career stage. Listed when
+        their last known institution is a university or research facility, their first paper is at least 8 years old
+        and they have at least 5 papers in the last 5 years. Check their page before writing to them.</p>
+      <p>No email addresses are collected or shown. Anyone listed can ask to be removed: use "Request removal" next to
+        the name, or <a id="removal-any" href="https://github.com/bhaskarspace/academic-jobs/issues/new?template=supervisor-removal.yml">open a removal request</a>.</p>
+    </section>
+  </main>
+  <footer class="foot">
+    <p id="updated"></p>
+    <p><a href="./">Search positions</a> · <a href="status.html">Source status</a> ·
+      <a href="https://github.com/bhaskarspace/academic-jobs">Source code</a></p>
+    <p class="home"><a href="https://codebpr.com/">← Bhaskar Shukla · codebpr.com</a></p>
+  </footer>
+  <script type="module" src="supervisors.js"></script>
+</body>
+</html>

@@ -15,6 +15,9 @@ At 06:30 and 18:30 local time (IST), and once after the Mac wakes if a time was 
 3. if it started more than 14 hours ago (`STALE_HOURS`), runs
    `gh workflow run crawl.yml -R bhaskarspace/academic-jobs --ref main`.
 
+It does the same for `supervisors.yml` ("Find a supervisor", scheduled weekly on Sunday night UTC) with a limit of
+8 days (`SUPERVISOR_STALE_HOURS`, 192): GitHub's weekly schedule is as unreliable as the daily one.
+
 Offline, or `gh` not signed in: it logs that and exits; the next time slot tries again. Every decision
 is logged to `~/Library/Logs/academic-jobs-dispatch.log`.
 

@@ -1,0 +1,546 @@
+{
+ "meta": {
+  "cost_usd": 0.001,
+  "next_cursor": null
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W7154449729",
+   "publication_date": "2026-04-14",
+   "title": "Many-body localization",
+   "abstract_inverted_index": {
+    "We": [
+     0,
+     21,
+     51
+    ],
+    "present": [
+     1
+    ],
+    "an": [
+     2,
+     49
+    ],
+    "introductory": [
+     3
+    ],
+    "review": [
+     4
+    ],
+    "of": [
+     5,
+     17,
+     24
+    ],
+    "nonergodic": [
+     6
+    ],
+    "dynamics": [
+     7
+    ],
+    "in": [
+     8,
+     40
+    ],
+    "interacting": [
+     9
+    ],
+    "many-body": [
+     10,
+     18
+    ],
+    "quantum": [
+     11
+    ],
+    "systems,": [
+     12,
+     42
+    ],
+    "focusing": [
+     13
+    ],
+    "on": [
+     14
+    ],
+    "the": [
+     15,
+     28,
+     34,
+     37,
+     44,
+     54
+    ],
+    "phenomenon": [
+     16
+    ],
+    "localization": [
+     19
+    ],
+    "(MBL).": [
+     20
+    ],
+    "describe": [
+     22
+    ],
+    "aspects": [
+     23
+    ],
+    "MBL": [
+     25,
+     38
+    ],
+    "and": [
+     26
+    ],
+    "summarize": [
+     27
+    ],
+    "evidence": [
+     29
+    ],
+    "for": [
+     30
+    ],
+    "a": [
+     31
+    ],
+    "crossover": [
+     32
+    ],
+    "from": [
+     33
+    ],
+    "ergodic": [
+     35
+    ],
+    "to": [
+     36,
+     56,
+     59
+    ],
+    "regime": [
+     39
+    ],
+    "finite": [
+     41
+    ],
+    "using": [
+     43
+    ],
+    "paradigmatic": [
+     45
+    ],
+    "XXZ": [
+     46
+    ],
+    "model": [
+     47
+    ],
+    "as": [
+     48
+    ],
+    "example.": [
+     50
+    ],
+    "then": [
+     52
+    ],
+    "broaden": [
+     53
+    ],
+    "scope": [
+     55
+    ],
+    "other": [
+     57
+    ],
+    "models": [
+     58
+    ]
+   },
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5057568216",
+      "display_name": "Jakub Zakrzewski",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-0998-9460",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-0998-9460"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I126596746",
+       "display_name": "Jagiellonian University",
+       "ror": "https://ror.org/03bqmcz70",
+       "country_code": "PL",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I126596746"
+       ]
+      }
+     ],
+     "countries": [
+      "PL"
+     ],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "Zakrzewski, Jakub",
+     "raw_orcid": null
+    }
+   ],
+   "primary_topic": {
+    "id": "https://openalex.org/T11804",
+    "display_name": "Quantum many-body systems",
+    "score": 1,
+    "subfield": {
+     "id": "https://openalex.org/subfields/3104",
+     "display_name": "Condensed Matter Physics"
+    },
+    "field": {
+     "id": "https://openalex.org/fields/31",
+     "display_name": "Physics and Astronomy"
+    },
+    "domain": {
+     "id": "https://openalex.org/domains/3",
+     "display_name": "Physical Sciences"
+    }
+   }
+  },
+  {
+   "id": "https://openalex.org/W4417178440",
+   "publication_date": "2025-12-09",
+   "title": "Nonstabilizerness Dynamics in Many-Body Localized Systems",
+   "abstract_inverted_index": {
+    "Nonstabilizerness,": [
+     0
+    ],
+    "also": [
+     1
+    ],
+    "known": [
+     2
+    ],
+    "as": [
+     3
+    ],
+    "\"magic,\"": [
+     4
+    ],
+    "quantifies": [
+     5
+    ],
+    "the": [
+     6,
+     15,
+     27,
+     38,
+     49
+    ],
+    "deviation": [
+     7
+    ],
+    "of": [
+     8,
+     29
+    ],
+    "quantum": [
+     9,
+     19
+    ],
+    "states": [
+     10
+    ],
+    "from": [
+     11
+    ],
+    "stabilizer": [
+     12,
+     39
+    ],
+    "states,": [
+     13
+    ],
+    "capturing": [
+     14
+    ],
+    "complexity": [
+     16
+    ],
+    "necessary": [
+     17
+    ],
+    "for": [
+     18
+    ],
+    "computational": [
+     20
+    ],
+    "advantage.": [
+     21
+    ],
+    "In": [
+     22
+    ],
+    "this": [
+     23
+    ],
+    "Letter,": [
+     24
+    ],
+    "we": [
+     25,
+     52
+    ],
+    "investigate": [
+     26
+    ],
+    "dynamics": [
+     28
+    ],
+    "nonstabilizerness": [
+     30
+    ],
+    "in": [
+     31
+    ],
+    "disordered": [
+     32
+    ],
+    "many-body": [
+     33
+    ],
+    "localized": [
+     34
+    ],
+    "(MBL)": [
+     35
+    ],
+    "systems": [
+     36
+    ],
+    "using": [
+     37
+    ],
+    "Rényi": [
+     40
+    ],
+    "entropy": [
+     41
+    ],
+    "(SRE).": [
+     42
+    ],
+    "Leveraging": [
+     43
+    ],
+    "a": [
+     44
+    ],
+    "phenomenological": [
+     45
+    ],
+    "description": [
+     46
+    ],
+    "based": [
+     47
+    ],
+    "on": [
+     48
+    ],
+    "ℓ-bit": [
+     50
+    ],
+    "model,": [
+     51
+    ],
+    "analytically": [
+     53
+    ],
+    "and": [
+     54
+    ],
+    "numerically": [
+     55
+    ],
+    "demonstrate": [
+     56
+    ],
+    "that": [
+     57
+    ],
+    "interactions": [
+     58
+    ],
+    "profoundly": [
+     59
+    ]
+   },
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5052791592",
+      "display_name": "Pedro R. Nicácio Falcão",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-5893-0460",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-5893-0460"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I126596746",
+       "display_name": "Jagiellonian University",
+       "ror": "https://ror.org/03bqmcz70",
+       "country_code": "PL",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I126596746"
+       ]
+      }
+     ],
+     "countries": [
+      "PL"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Pedro R. Nicácio Falcão",
+     "raw_orcid": "https://orcid.org/0000-0001-5893-0460"
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5038340000",
+      "display_name": "Piotr Sierant",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-9219-7274",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-9219-7274"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I2799803557",
+       "display_name": "Barcelona Supercomputing Center",
+       "ror": "https://ror.org/05sd8tv96",
+       "country_code": "ES",
+       "type": "facility",
+       "lineage": [
+        "https://openalex.org/I2799803557",
+        "https://openalex.org/I9617848"
+       ]
+      }
+     ],
+     "countries": [
+      "ES"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Piotr Sierant",
+     "raw_orcid": "https://orcid.org/0000-0001-9219-7274"
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5057568216",
+      "display_name": "Jakub Zakrzewski",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-0998-9460",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-0998-9460"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I126596746",
+       "display_name": "Jagiellonian University",
+       "ror": "https://ror.org/03bqmcz70",
+       "country_code": "PL",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I126596746"
+       ]
+      }
+     ],
+     "countries": [
+      "PL"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jakub Zakrzewski",
+     "raw_orcid": "https://orcid.org/0000-0003-0998-9460"
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5059494944",
+      "display_name": "Emanuele Tirrito",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-7067-1203",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-7067-1203"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I12323705",
+       "display_name": "The Abdus Salam International Centre for Theoretical Physics (ICTP)",
+       "ror": "https://ror.org/009gyvm78",
+       "country_code": "IT",
+       "type": "facility",
+       "lineage": [
+        "https://openalex.org/I12323705",
+        "https://openalex.org/I1286959531",
+        "https://openalex.org/I1293226324",
+        "https://openalex.org/I2801247003"
+       ]
+      },
+      {
+       "id": "https://openalex.org/I71267560",
+       "display_name": "University of Naples Federico II",
+       "ror": "https://ror.org/05290cv24",
+       "country_code": "IT",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I71267560"
+       ]
+      }
+     ],
+     "countries": [
+      "IT"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Emanuele Tirrito",
+     "raw_orcid": null
+    }
+   ],
+   "primary_topic": {
+    "id": "https://openalex.org/T11804",
+    "display_name": "Quantum many-body systems",
+    "score": 1,
+    "subfield": {
+     "id": "https://openalex.org/subfields/3104",
+     "display_name": "Condensed Matter Physics"
+    },
+    "field": {
+     "id": "https://openalex.org/fields/31",
+     "display_name": "Physics and Astronomy"
+    },
+    "domain": {
+     "id": "https://openalex.org/domains/3",
+     "display_name": "Physical Sciences"
+    }
+   }
+  }
+ ]
+}

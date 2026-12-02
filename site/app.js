@@ -1,5 +1,5 @@
 // Search page. Loads the prebuilt index once and searches in the browser.
-import { prepare, search, highlight, isExpired, mergePdfIndex } from '../search/query.js';
+import { prepare, search, highlight, isExpired, mergePdfIndex, parseQuery } from '../search/query.js';
 import { REGIONS, REGION_KEYS } from '../search/regions.js';
 
 const PAGE = 50;
@@ -139,6 +139,16 @@ function renderRegions(counts) {
       onclick: () => toggle(key),
     }, label, el('span', { class: 'n' }, String(counts[key] ?? 0)))),
   );
+}
+
+// A query that names a topic with a supervisor list links to it (supervisors/index.json, loaded once).
+let supIndex = null;
+fetch('supervisors/index.json').then((r) => (r.ok ? r.json() : null)).then((j) => { supIndex = j; if (engine) renderSupLink(); }).catch(() => {});
+function renderSupLink() {
+  const have = new Map((supIndex?.concepts ?? []).filter((c) => c.n > 0).map((c) => [c.id, c]));
+  const ids = state.q.trim() && engine ? [...new Set(parseQuery(engine, state.q).clauses.flatMap((c) => c.concepts))].filter((id) => have.has(id)) : [];
+  $('suplink').hidden = !ids.length;
+  if (ids.length) $('suplink').replaceChildren('Find a supervisor: ', ...ids.flatMap((id, i) => [i ? ' · ' : '', el('a', { href: `supervisors.html?c=${encodeURIComponent(id)}` }, `${have.get(id).label} (${have.get(id).n} people) →`)]));
 }
 
 const resetPages = () => { state.shown = PAGE; state.generalShown = GENERAL_PAGE; state.relatedShown = GENERAL_PAGE; };
@@ -300,6 +310,7 @@ function update() {
   renderCats(counts);
   renderFields(counts);
   renderRegions(counts.regions);
+  renderSupLink();
   const n = results.length;
   const what = state.category ? CAT_LABEL[state.category].toLowerCase() + ' ' : '';
   let msg = state.q.trim()

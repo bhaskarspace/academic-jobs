@@ -42,7 +42,7 @@ export function jaccard(a, b) {
 }
 
 const fold = (s) => String(s ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const words = (t) => fold(t).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(Boolean);
+export const words = (t) => fold(t).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(Boolean);
 
 export function shingles(text) {
   const w = words(text).slice(0, SHINGLE_WORDS);
@@ -59,7 +59,7 @@ export function containment(a, b) {
   return n / small.size;
 }
 
-const GENERIC = new Set(('university universitat universite universita universidad universiteit college institute institut instituto ' +
+export const GENERIC = new Set(('university universitat universite universita universidad universiteit college institute institut instituto ' +
   'inst school department dept faculty center centre laboratory lab national research science sciences physics physical ' +
   'theoretical theory mathematics mathematical math applied advanced studies study main and the of for at de der des la le di ' +
   'u univ coll technology technical state royal academy chinese new').split(' '));
