@@ -10,7 +10,8 @@ import { inspect } from 'node:util';
 import { loadYaml } from '../crawler/lib/config.mjs';
 import { buildVariants } from '../search/tokenize.js';
 import * as A from '../crawler/supervisors/aggregate.mjs';
-import { paperOf as inspirePaper, authorOf, months } from '../crawler/supervisors/inspire.mjs';
+import { paperOf as inspirePaper, authorOf, months, recentOf, institutionOf } from '../crawler/supervisors/inspire.mjs';
+import { makeSameInstitute } from '../crawler/supervisors/institutes.mjs';
 import { paperOf as oaPaper, abstractText, redact, OpenAlex, worksFilter } from '../crawler/supervisors/openalex.mjs';
 import { shipConcept, makeInstitutionMatch, staleOverrides, topicJob, topicFields } from '../tools/supervisors.mjs';
 import { supervisorLeaks } from '../tools/check-emails.mjs';
@@ -184,16 +185,17 @@ test('a position typed in without an institution record: the ICN, else only the 
     const q = decodeURIComponent(new URL(url).searchParams.get('q'));
     asked.push(q);
     const hit = (m) => ({ data: { hits: { hits: m ? [{ metadata: m }] : [] } } });
-    if (q === 'legacy_ICN:"Princeton U."') return hit({ institution_hierarchy: [{ name: 'Department of Physics' }, { name: 'Princeton University' }], addresses: [{ country_code: 'US' }] });
+    if (q === 'legacy_ICN:"Princeton U."') return hit({ institution_hierarchy: [{ name: 'Department of Physics' }, { name: 'Princeton University' }], institution_type: ['University'], addresses: [{ country_code: 'US' }] });
     if (q === 'Niels Bohr Institute') return hit({ institution_hierarchy: [{ name: 'Niels Bohr Institute' }], addresses: [{ country_code: 'DK' }] });
     return hit(null);
   } };
   const m = {};
   const cache = { get: async (k) => m[k], set: async (k, v) => { m[k] = v; } };
   const out = await institutionsByName(http, ['Princeton U.', 'Niels Bohr Institute', 'Nowhere'], cache);
-  assert.deepEqual(out.get('Princeton U.'), { name: 'Princeton University, Department of Physics', country: 'US' });
-  assert.deepEqual(out.get('Niels Bohr Institute'), { name: 'Niels Bohr Institute', country: 'DK' });
-  assert.deepEqual(out.get('Nowhere'), { name: 'Nowhere', country: null });
+  assert.deepEqual(out.get('Princeton U.'), { name: 'Princeton University, Department of Physics', country: 'US', type: 'University' });
+  // A free-text hit gives the country only: its type may be another institution's.
+  assert.deepEqual(out.get('Niels Bohr Institute'), { name: 'Niels Bohr Institute', country: 'DK', type: null });
+  assert.deepEqual(out.get('Nowhere'), { name: 'Nowhere', country: null, type: null });
   const n = asked.length;
   await institutionsByName(http, ['Princeton U.'], cache);
   assert.equal(asked.length, n, 'cached');
@@ -348,4 +350,100 @@ test('Phase 16 rule 5: open positions only at the person\'s own institute, PhD/p
   assert.equal(topicJob({ cat: ['pd:h'], f: ['hep-ex', 'physics'] }, topics.localization), false);
   assert.equal(topicJob({ cat: ['pd:h'], f: ['cond-mat.dis-nn'] }, topics.localization), true);
   assert.equal(topicJob({ cat: ['fel:m'], f: ['quant-ph', 'physics'] }, topics.localization), true);
+});
+
+// ---- Phase 16 follow-up (decided 2026-12-02): real records and papers, fetched with fields= (no email addresses). ----
+const followup = async () => {
+  const f = await fx('inspire-phase16-followup.json');
+  const authors = Object.fromEntries(f.authors.hits.hits.map((h) => [String(h.metadata.control_number), authorOf(h.metadata, NOW)]));
+  const insts = new Map(f.institutions.hits.hits.map((h) => [String(h.metadata.control_number), institutionOf(h.metadata, NOW)]));
+  // recentOf on the saved responses (the request is checked: one author, <= 10 authors, newest first).
+  const latest = {};
+  for (const [a, data] of Object.entries(f.latest)) {
+    const http = { json: async (u) => { assert.match(decodeURIComponent(u), new RegExp(`sort=mostrecent.*authors\\.record\\.\\$ref:${a} and de >= 2021-12-02 and ac 1->10`)); return { data }; } };
+    latest[a] = await recentOf(http, a, '2021-12-02');
+  }
+  const im = makeInstitutionMatch((await loadYaml('config/institutions.yaml')).aliases, (await loadYaml('config/supervisors.yaml')).umbrellas);
+  const same = makeSameInstitute(insts, im);
+  const instOf = (pos) => insts.get(pos.inst) ?? null;
+  return { authors, insts, latest, same, instOf };
+};
+
+test('follow-up 1: the profile check is skipped when a third or more of at most 150 recent papers are on the topic', async () => {
+  const { authors } = await followup();
+  const gg = authors['1039177'];
+  assert.deepEqual(gg.cats, ['nucl-th'], 'Antonio M. Garcia-Garcia');
+  const chaos = matcher.fields.chaos;
+  assert.equal(A.profilePass(gg.cats, chaos), false);
+  assert.equal(A.profileOk(gg, chaos, 12, 25), true, '12 of 25 on quantum chaos: stays listed');
+  const r = await p16();
+  assert.equal(A.profileOk(r['1046256'], chaos, 14, 402), false, 'Wang, 14 of 402: a merged record, never rescued');
+  assert.equal(A.profileOk(r['1046256'], chaos, 140, 402), false, 'not even when mainly on the topic: over 150 papers');
+  assert.equal(A.profileOk(r['1067459'], matcher.fields.localization, 9, 30), false, 'Basu, 9 of 30: under a third');
+  assert.equal(A.profileOk(r['1067459'], matcher.fields.localization, 10, 30), true, 'a third exactly: kept');
+  assert.equal(A.profileOk(gg, chaos, 50, 151), false, '151 papers: the check applies');
+  // Tang (7 of 12) would pass the check, but a current PhD position keeps him off the list.
+  assert.equal(A.profileOk(r['1257693'], matcher.fields.localization, 7, 12), true);
+  assert.equal(A.listedPosition(r['1257693']), null);
+});
+
+test('follow-up 2: "rank not recorded" only at a university or research center, and with at least 5 recent papers', async () => {
+  const { authors, latest, same, instOf, insts } = await followup();
+  const r = await p16();
+  insts.set('1252948', insts.get('1252948'));
+  // Shunyu Yao: unranked current position at Anthropic, which has no INSPIRE institution record (type unknown).
+  assert.deepEqual(authors['1889548'].positions.map((p) => [p.rank, p.institution, p.inst]), [[null, 'Anthropic', null]]);
+  assert.deepEqual(A.placePerson(authors['1889548'], { latest: [], total: 9, instOf, same }), { skip: 'type' });
+  // Pranjal Nayak: CERN is a Research Center, but 2 recent papers in all.
+  assert.equal(insts.get('902725').type, 'Research Center');
+  assert.deepEqual(A.placePerson(authors['1480795'], { latest: [], total: 2, instOf, same }), { skip: 'papers' });
+  assert.equal(A.placePerson(authors['1480795'], { latest: [], total: 5, instOf, same }).norank, true, '5 papers: listed');
+  // Mahapatra: NIT Rourkela is a University; 20 recent papers, all at NIT Rourkela.
+  const m = A.placePerson(r['1078082'], { latest: latest['1078082'].latest, total: latest['1078082'].total, instOf, same });
+  assert.equal(latest['1078082'].total, 20);
+  assert.deepEqual([m.norank, m.moved, m.rank, m.inst.type, m.inst.country], [true, null, null, 'University', 'IN']);
+  // A kept rank needs neither limit (Basu, SENIOR, 30 papers; a SENIOR at a company would be listed too).
+  assert.equal(A.placePerson(r['1067459'], { latest: [], total: 3, instOf: () => ({ type: 'Company' }), same }).rank, 'SENIOR');
+});
+
+test('follow-up 3: a stale profile: both latest papers name another institute, which is shown, with the rank not recorded', async () => {
+  const { authors, latest, same, instOf, insts } = await followup();
+  // Piet Brouwer: the profile says Cornell (unranked); his two latest papers with an affiliation say Freie Universitat
+  // Berlin, under two different records ("Freie U., Berlin (main)", "Freie U., Berlin"); "Unlisted, DE" is ignored.
+  const b = latest['1062363'];
+  assert.equal(b.total, 9);
+  assert.deepEqual(b.latest.map((x) => x.ids), [['1080831'], ['902809']]);
+  assert.equal(authors['1062363'].positions[0].inst, '907520');
+  assert.ok(same('1080831', '902809') && !same('1080831', '907520'));
+  const p = A.placePerson(authors['1062363'], { latest: b.latest, total: b.total, instOf, same });
+  assert.equal(p.moved, '1080831');
+  assert.equal(p.norank, true);
+  assert.equal(p.rank, null);
+  assert.equal(p.inst.country, 'DE', 'region and open positions follow the papers');
+  assert.match(p.inst.name, /Freie Universit/);
+  // A kept rank at the old institution is not carried over: SENIOR at Cornell, papers at Berlin -> rank not recorded.
+  const senior = { ...authors['1062363'], positions: [{ ...authors['1062363'].positions[0], rank: 'SENIOR' }] };
+  assert.deepEqual([A.placePerson(senior, { latest: b.latest, total: 9, instOf, same }).rank, A.placePerson(senior, { latest: b.latest, total: 9, instOf, same }).norank], [null, true]);
+  // ... and then the "rank not recorded" limits apply: 4 recent papers is too few.
+  assert.deepEqual(A.placePerson(senior, { latest: b.latest, total: 4, instOf, same }), { skip: 'papers' });
+  // Julian Sonner: his latest paper with an affiliation gives the profile's own record: not moved.
+  const s = latest['1039421'];
+  assert.equal(A.paperAffiliation({ inst: '910394' }, s.latest, same), null);
+  assert.ok(same('910394', '913279'), '"Geneva U., Dept. Theor. Phys." and "U. Geneva (main)" are one institute');
+  // No judgement: fewer than two papers with an affiliation; the two papers disagree; no institution record.
+  assert.equal(A.paperAffiliation({ inst: '907520' }, b.latest.slice(0, 1), same), null);
+  assert.equal(A.paperAffiliation({ inst: '907520' }, [{ ids: ['1080831'] }, { ids: ['902725'] }], same), null);
+  assert.equal(A.paperAffiliation({ inst: null, institution: 'Cornell U.' }, b.latest, same), null);
+  // The full read's papers carry the same affiliations: latestAffiliations keeps the two newest per author.
+  const papers = [
+    { date: '2025-01-07', aff: { 1062363: ['902809'] } }, { date: '2026-06-02', aff: { 1062363: ['1080831'] } },
+    { date: '2023-08-24', aff: { 1062363: ['1080831'] } }, { date: '2026-07-06', authors: ['1062363'] },
+  ];
+  assert.deepEqual(A.latestAffiliations(papers, new Set(['1062363'])).get('1062363').map((x) => x.ids), [['1080831'], ['902809']]);
+  // INSPIRE's literature response -> the paper's aff map (Unlisted left out).
+  assert.deepEqual(inspirePaper({ metadata: { control_number: 1, authors: [{ record: { $ref: 'https://inspirehep.net/api/authors/1062363' }, affiliations: [{ value: 'Unlisted, DE', record: { $ref: 'https://inspirehep.net/api/institutions/912239' } }, { value: 'Freie U., Berlin (main)', record: { $ref: 'https://inspirehep.net/api/institutions/1080831' } }] }] } }).aff, { 1062363: ['1080831'] });
+  // The page says where the affiliation came from.
+  const js = await readFile(new URL('../site/supervisors.js', import.meta.url), 'utf8');
+  assert.match(js, /p\.fromPapers \?[^\n]*from recent papers/);
+  void insts;
 });

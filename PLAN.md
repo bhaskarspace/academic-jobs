@@ -646,6 +646,18 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
        Sciences, …) matches nothing. Fixes CAS (30 posts across its institutes), Brandeis (History, a leave
        fellowship), SINP (administrative posts), Penn State showing the University of Pennsylvania's, IHEP Protvino
        showing IHEP Beijing's.
+    - **Decided 2026-12-02, after the branch run:**
+      1. The profile subject check is skipped for someone with at most 150 recent papers of which at least a third are
+         on the topic (their profile is only out of date: Antonio García-García lists nucl-th, with 12 of 25 papers on
+         quantum chaos). A merged record (Wang, 14 of 402) is never rescued.
+      2. "Rank not recorded" only at an INSPIRE institution of type University or Research Center (not a company,
+         not an institution without a record: Shunyu Yao at Anthropic), and with at least 5 recent papers (Pranjal
+         Nayak, CERN, 2).
+      3. Stale profiles: when both of a person's two most recent papers with an affiliation give an institute other
+         than the profile's current one (Piet Brouwer: Cornell in the profile, Freie Universität Berlin on his papers),
+         that institute is shown ("from recent papers") and used for the region and the open positions; the rank then
+         counts as not recorded, so the limits in 2 apply. Papers now keep their authors' affiliations
+         (`MATCH_VERSION` 4: the next weekly run reads every month again, about 3 h, resumable).
     - Acceptance: strict fixture tests for each rule on those real records and postings; a branch run on quantum chaos
       and localization with the list changes in the PR; live smoke checks that Wang, Tang and Basu are not listed and
       that "University of California" without a campus shows no open positions.

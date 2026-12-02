@@ -10,7 +10,7 @@
 //     the topic's fields only, from the jobs index (up to 3, and how many in all).
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { GENERIC, words } from '../crawler/lib/dedupe.mjs';
+import { makeInstitutionMatch } from '../crawler/supervisors/institutes.mjs';
 import { isExpired } from '../search/query.js';
 import { makeRegionMapper } from '../search/regions.js';
 import { isPhysicsField } from '../search/concepts.js';
@@ -18,43 +18,7 @@ import { conceptCategories } from '../crawler/supervisors/aggregate.mjs';
 
 const MAX_JOBS = 3;
 
-// A comma part that names a unit inside an institute, not the institute: dropped before matching.
-const UNIT = /\b(department|dept|school|faculty|division|group|section|chair|lehrstuhl|cluster|programme|program)\b|^\s*(center|centre) for\b/i;
-const same = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
-// Generic institution words (dedupe's list) less "state": Penn State is not the University of Pennsylvania.
-const DULL = new Set([...GENERIC].filter((x) => x !== 'state'));
-
-/**
- * Institute matcher for "open positions here" (Phase 16): a posting matches at the person's own institute, never only
- * at an umbrella body or a university system. Both names lose their unit parts ("…, Department of Physics"); then they
- * match when the alias table (config/institutions.yaml) gives both the same canonical name, when the remaining parts
- * are the same set ("Institute of Physics, Chinese Academy of Sciences" = "Chinese Academy of Sciences, Institute of
- * Physics"), or when most distinctive words agree (Jaccard >= 0.6 over words of 4+ letters that aren't generic).
- * "Chinese Academy of Sciences, Institute of High Energy Physics" therefore no longer matches the Institute of
- * Theoretical Physics, and "University of California" (campus not recorded) matches no campus.
- */
-export function makeInstitutionMatch(aliases = {}, umbrellas = []) {
-  const norm = (x) => words(x).join(' ');
-  const umbrella = new Set(umbrellas.map(norm));
-  const alias = new Map();
-  for (const [canon, vs] of Object.entries(aliases)) for (const v of [canon, ...vs]) alias.set(norm(v), norm(canon));
-  const one = (name) => {
-    const parts = name.split(',').map((x) => x.trim()).filter((x) => x && !UNIT.test(x));
-    const whole = norm(parts.join(', '));
-    const w = new Set(words(parts.join(' ')).filter((x) => x.length >= 4 && !DULL.has(x)));
-    return { key: alias.get(whole) ?? alias.get(norm(name)) ?? whole, parts: new Set(parts.map((x) => alias.get(norm(x)) ?? norm(x))), w };
-  };
-  // A name that is only an umbrella body ("University of California", campus not recorded) is no institute.
-  const sig = (s) => String(s ?? '').split(';').map((x) => x.trim()).filter(Boolean).map(one).filter((x) => x.key && !umbrella.has(x.key));
-  const close = (a, b) => {
-    if (a.key === b.key || same(a.parts, b.parts)) return true;
-    if (!a.w.size || !b.w.size) return false;
-    let n = 0;
-    for (const x of a.w) if (b.w.has(x)) n++;
-    return n / (a.w.size + b.w.size - n) >= 0.6;
-  };
-  return { sig, same: (sa, sb) => sa.some((a) => sb.some((b) => close(a, b))) };
-}
+export { makeInstitutionMatch } from '../crawler/supervisors/institutes.mjs';
 
 const KINDS = /^(phd|pd|fac|fel):/; // PhD, postdoc, faculty, fellowship (never "other": administrative, technical)
 /**

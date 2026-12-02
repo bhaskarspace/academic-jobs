@@ -1,0 +1,1569 @@
+{
+ "authors": {
+  "hits": {
+   "hits": [
+    {
+     "links": {
+      "json": "https://inspirehep.net/api/authors/1039177?format=json"
+     },
+     "metadata": {
+      "positions": [
+       {
+        "institution": "Shanghai Jiao Tong U.",
+        "current": true,
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/911458"
+        },
+        "rank": "SENIOR"
+       },
+       {
+        "institution": "Princeton U.",
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/903139"
+        }
+       },
+       {
+        "institution": "SUNY, Stony Brook",
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/903237"
+        },
+        "rank": "PHD"
+       },
+       {
+        "institution": "Madrid, Autonoma U.",
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/902976"
+        },
+        "rank": "UNDERGRADUATE"
+       }
+      ],
+      "arxiv_categories": [
+       "nucl-th"
+      ],
+      "urls": [
+       {
+        "value": "https://www.physics.sjtu.edu.cn/en/people/1/antonio"
+       }
+      ],
+      "name": {
+       "value": "Garcia-Garcia, Antonio M.",
+       "preferred_name": "Antonio M. Garcia-Garcia"
+      },
+      "control_number": 1039177,
+      "ids": [
+       {
+        "schema": "INSPIRE BAI",
+        "value": "A.M.Garcia.Garcia.1"
+       },
+       {
+        "schema": "INSPIRE ID",
+        "value": "INSPIRE-00513668"
+       },
+       {
+        "schema": "SPIRES",
+        "value": "HEPNAMES-635332"
+       }
+      ]
+     },
+     "updated": "2023-09-14T06:43:08.990939+00:00",
+     "id": "1039177",
+     "created": "2006-09-25T00:00:00+00:00"
+    },
+    {
+     "links": {
+      "json": "https://inspirehep.net/api/authors/1062363?format=json"
+     },
+     "metadata": {
+      "positions": [
+       {
+        "institution": "Cornell U., Phys. Dept.",
+        "current": true,
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/907520"
+        }
+       },
+       {
+        "end_date": "1999",
+        "institution": "Harvard U.",
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/902835"
+        },
+        "rank": "POSTDOC",
+        "start_date": "1997"
+       },
+       {
+        "end_date": "1997",
+        "institution": "Leiden U.",
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/902958"
+        },
+        "rank": "PHD"
+       }
+      ],
+      "arxiv_categories": [
+       "quant-ph"
+      ],
+      "urls": [
+       {
+        "value": "http://www.physics.cornell.edu/people/faculty/?page=website/faculty&action=show/id=5"
+       }
+      ],
+      "name": {
+       "value": "Brouwer, Piet W.",
+       "preferred_name": "Piet W. Brouwer"
+      },
+      "control_number": 1062363,
+      "ids": [
+       {
+        "schema": "INSPIRE BAI",
+        "value": "P.W.Brouwer.1"
+       },
+       {
+        "schema": "INSPIRE ID",
+        "value": "INSPIRE-00158501"
+       },
+       {
+        "schema": "SPIRES",
+        "value": "HEPNAMES-898856"
+       }
+      ]
+     },
+     "updated": "2023-09-13T22:32:26.830553+00:00",
+     "id": "1062363",
+     "created": "2009-09-10T00:00:00+00:00"
+    },
+    {
+     "links": {
+      "json": "https://inspirehep.net/api/authors/1480795?format=json"
+     },
+     "metadata": {
+      "positions": [
+       {
+        "institution": "CERN",
+        "current": true,
+        "hidden": false,
+        "curated_relation": false,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/902725"
+        },
+        "start_date": "2022"
+       },
+       {
+        "end_date": "2022",
+        "institution": "Geneva U., Dept. Theor. Phys.",
+        "current": false,
+        "hidden": false,
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/910394"
+        },
+        "rank": "POSTDOC",
+        "start_date": "2019"
+       },
+       {
+        "end_date": "2019",
+        "institution": "Kentucky U.",
+        "current": false,
+        "hidden": false,
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/904048"
+        },
+        "rank": "POSTDOC",
+        "start_date": "2017"
+       },
+       {
+        "end_date": "2017",
+        "institution": "TIFR, Mumbai, Dept. Theor. Phys.",
+        "current": false,
+        "hidden": false,
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/1120890"
+        },
+        "rank": "PHD",
+        "start_date": "2012"
+       },
+       {
+        "end_date": "2012",
+        "institution": "Indian Inst. Tech., Kanpur",
+        "current": false,
+        "hidden": false,
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/902870"
+        },
+        "rank": "UNDERGRADUATE",
+        "start_date": "2008"
+       }
+      ],
+      "arxiv_categories": [
+       "hep-th"
+      ],
+      "name": {
+       "value": "Nayak, Pranjal",
+       "preferred_name": "Pranjal Nayak"
+      },
+      "control_number": 1480795,
+      "ids": [
+       {
+        "schema": "INSPIRE BAI",
+        "value": "Pranjal.Nayak.1"
+       },
+       {
+        "schema": "ORCID",
+        "value": "0000-0003-4811-9839"
+       }
+      ]
+     },
+     "updated": "2023-09-14T06:29:43.775736+00:00",
+     "id": "1480795",
+     "created": "2016-08-11T00:00:00+00:00"
+    },
+    {
+     "links": {
+      "json": "https://inspirehep.net/api/authors/1889548?format=json"
+     },
+     "metadata": {
+      "positions": [
+       {
+        "institution": "Anthropic",
+        "current": true,
+        "hidden": false,
+        "curated_relation": false,
+        "start_date": "2024"
+       },
+       {
+        "end_date": "2024",
+        "institution": "UC, Berkeley (main)",
+        "current": false,
+        "hidden": false,
+        "curated_relation": false,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/1189913"
+        },
+        "rank": "POSTDOC",
+        "start_date": "2024"
+       },
+       {
+        "end_date": "2024",
+        "institution": "Stanford U.",
+        "current": false,
+        "hidden": false,
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/911820"
+        },
+        "rank": "PHD",
+        "start_date": "2019"
+       },
+       {
+        "end_date": "2019",
+        "institution": "Tsinghua U., Beijing",
+        "current": false,
+        "hidden": false,
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/904826"
+        },
+        "rank": "UNDERGRADUATE",
+        "start_date": "2015"
+       }
+      ],
+      "arxiv_categories": [
+       "cond-mat",
+       "hep-th",
+       "gr-qc"
+      ],
+      "urls": [
+       {
+        "value": "https://scholar.google.com/citations?user=i4kyLbwAAAAJ&hl=zh-CN"
+       }
+      ],
+      "name": {
+       "value": "Yao, Shunyu",
+       "preferred_name": "Shunyu Yao"
+      },
+      "control_number": 1889548,
+      "ids": [
+       {
+        "schema": "INSPIRE BAI",
+        "value": "Shunyu.Yao.1"
+       },
+       {
+        "schema": "INSPIRE ID",
+        "value": "INSPIRE-00833980"
+       },
+       {
+        "schema": "ORCID",
+        "value": "0000-0002-8732-7844"
+       }
+      ]
+     },
+     "updated": "2025-01-29T09:17:18.111056+00:00",
+     "id": "1889548",
+     "created": "2021-07-22T03:35:37.931664+00:00"
+    }
+   ],
+   "total": 4
+  },
+  "links": {
+   "self": "https://inspirehep.net/api/authors/?q=control_number%3A%281039177%20OR%201889548%20OR%201480795%20OR%201062363%29&size=10&page=1&fields=control_number,name.value,name.preferred_name,positions,arxiv_categories,urls.value,ids",
+   "json": "https://inspirehep.net/api/authors/?q=control_number%3A%281039177%20OR%201889548%20OR%201480795%20OR%201062363%29&size=10&page=1&fields=control_number,name.value,name.preferred_name,positions,arxiv_categories,urls.value,ids&format=json"
+  }
+ },
+ "latest": {
+  "1039421": {
+   "hits": {
+    "hits": [
+     {
+      "id": "3215021",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3215021?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3215021?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3215021?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3215021?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3215021?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3215021?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3215021"
+      },
+      "updated": "2026-11-04T13:56:03.763763+00:00",
+      "created": "2026-10-15T09:10:27.916183+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1039421"
+         }
+        }
+       ],
+       "control_number": 3215021,
+       "earliest_date": "2026-10-13"
+      }
+     },
+     {
+      "id": "3208457",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3208457?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3208457?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3208457?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3208457?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3208457?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3208457?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3208457"
+      },
+      "updated": "2026-10-27T11:22:40.250250+00:00",
+      "created": "2026-09-29T05:12:35.180021+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1039421"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/910394"
+           },
+           "value": "Geneva U., Dept. Theor. Phys."
+          }
+         ]
+        }
+       ],
+       "control_number": 3208457,
+       "earliest_date": "2026-09-25"
+      }
+     },
+     {
+      "id": "3200796",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3200796?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3200796?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3200796?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3200796?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3200796?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3200796?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3200796"
+      },
+      "updated": "2026-11-04T06:49:58.519274+00:00",
+      "created": "2026-09-09T04:10:43.036093+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1039421"
+         }
+        }
+       ],
+       "control_number": 3200796,
+       "earliest_date": "2026-09-04"
+      }
+     },
+     {
+      "id": "3180588",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3180588?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3180588?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3180588?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3180588?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3180588?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3180588?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3180588"
+      },
+      "updated": "2026-09-10T17:26:07.165570+00:00",
+      "created": "2026-07-15T13:05:54.283693+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1039421"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/902813"
+           },
+           "value": "Geneva U."
+          }
+         ]
+        }
+       ],
+       "control_number": 3180588,
+       "earliest_date": "2026-07-14"
+      }
+     },
+     {
+      "id": "3144767",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3144767?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3144767?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3144767?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3144767?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3144767?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3144767?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3144767"
+      },
+      "updated": "2026-04-16T04:13:19.582277+00:00",
+      "created": "2026-04-15T04:22:45.075418+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1039421"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/913279"
+           },
+           "value": "U. Geneva (main)"
+          }
+         ]
+        }
+       ],
+       "control_number": 3144767,
+       "earliest_date": "2026-04-14"
+      }
+     },
+     {
+      "id": "3139435",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3139435?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3139435?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3139435?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3139435?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3139435?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3139435?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3139435"
+      },
+      "updated": "2026-09-12T02:56:52.536483+00:00",
+      "created": "2026-04-07T04:19:23.678243+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1039421"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/913279"
+           },
+           "value": "U. Geneva (main)"
+          }
+         ]
+        }
+       ],
+       "control_number": 3139435,
+       "earliest_date": "2026-04-05"
+      }
+     },
+     {
+      "id": "3093248",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3093248?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3093248?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3093248?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3093248?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3093248?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3093248?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3093248"
+      },
+      "updated": "2026-11-05T11:17:05.641487+00:00",
+      "created": "2025-12-17T04:19:33.560363+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1039421"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/913279"
+           },
+           "value": "U. Geneva (main)"
+          }
+         ]
+        }
+       ],
+       "control_number": 3093248,
+       "earliest_date": "2025-12-15"
+      }
+     },
+     {
+      "id": "3084448",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3084448?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3084448?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3084448?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3084448?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3084448?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3084448?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3084448"
+      },
+      "updated": "2026-11-04T13:33:30.046969+00:00",
+      "created": "2025-11-19T04:19:31.398080+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1039421"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/913279"
+           },
+           "value": "U. Geneva (main)"
+          }
+         ]
+        }
+       ],
+       "control_number": 3084448,
+       "earliest_date": "2025-11-17"
+      }
+     },
+     {
+      "id": "3071688",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3071688?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3071688?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3071688?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3071688?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3071688?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3071688?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3071688"
+      },
+      "updated": "2026-06-10T04:08:40.313030+00:00",
+      "created": "2025-10-22T04:18:32.668540+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1039421"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/913279"
+           },
+           "value": "U. Geneva (main)"
+          }
+         ]
+        }
+       ],
+       "control_number": 3071688,
+       "earliest_date": "2025-10-20"
+      }
+     },
+     {
+      "id": "2944147",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/2944147?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/2944147?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/2944147?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/2944147?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/2944147?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/2944147?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2944147"
+      },
+      "updated": "2026-09-10T17:25:21.697172+00:00",
+      "created": "2025-07-10T04:18:21.572886+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1039421"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/908519"
+           },
+           "value": "Harvard U., Phys. Dept."
+          },
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/902725"
+           },
+           "value": "CERN"
+          },
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/913279"
+           },
+           "value": "U. Geneva (main)"
+          }
+         ]
+        }
+       ],
+       "control_number": 2944147,
+       "earliest_date": "2025-07-08"
+      }
+     }
+    ],
+    "total": 28
+   },
+   "links": {
+    "self": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1039421%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&fields=control_number,earliest_date,authors.record,authors.affiliations.record,authors.affiliations.value",
+    "next": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1039421%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=2&fields=control_number,earliest_date,authors.record,authors.affiliations.record,authors.affiliations.value",
+    "bibtex": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1039421%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=bibtex",
+    "latex-eu": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1039421%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=latex-eu",
+    "latex-us": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1039421%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=latex-us",
+    "json": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1039421%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&fields=control_number,earliest_date,authors.record,authors.affiliations.record,authors.affiliations.value&format=json",
+    "json-expanded": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1039421%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=json-expanded",
+    "cv": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1039421%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=cv"
+   }
+  },
+  "1062363": {
+   "hits": {
+    "hits": [
+     {
+      "created": "2026-07-07T04:20:59.677222+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1062363"
+         }
+        }
+       ],
+       "control_number": 3177603,
+       "earliest_date": "2026-07-06"
+      },
+      "updated": "2026-12-02T08:30:36.178347+00:00",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3177603?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3177603?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3177603?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3177603?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3177603?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3177603?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3177603"
+      },
+      "id": "3177603"
+     },
+     {
+      "created": "2026-08-19T12:03:10.633197+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1062363"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/912239"
+           },
+           "value": "Unlisted, DE"
+          },
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/1080831"
+           },
+           "value": "Freie U., Berlin (main)"
+          }
+         ]
+        }
+       ],
+       "control_number": 3192461,
+       "earliest_date": "2026-06-02"
+      },
+      "updated": "2026-09-03T13:01:55.084424+00:00",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3192461?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3192461?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3192461?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3192461?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3192461?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3192461?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3192461"
+      },
+      "id": "3192461"
+     },
+     {
+      "created": "2026-01-07T12:45:08.004317+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1062363"
+         }
+        }
+       ],
+       "control_number": 3097410,
+       "earliest_date": "2026-01-06"
+      },
+      "updated": "2026-01-08T04:14:00.823155+00:00",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3097410?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3097410?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3097410?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3097410?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3097410?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3097410?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3097410"
+      },
+      "id": "3097410"
+     },
+     {
+      "created": "2025-03-31T04:10:14.124089+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1062363"
+         }
+        }
+       ],
+       "control_number": 2905698,
+       "earliest_date": "2025-03-27"
+      },
+      "updated": "2026-10-08T03:47:54.828458+00:00",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/2905698?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/2905698?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/2905698?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/2905698?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/2905698?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/2905698?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2905698"
+      },
+      "id": "2905698"
+     },
+     {
+      "created": "2025-01-09T04:22:55.210526+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1062363"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/902809"
+           },
+           "value": "Freie U., Berlin"
+          }
+         ]
+        }
+       ],
+       "control_number": 2866268,
+       "earliest_date": "2025-01-07"
+      },
+      "updated": "2025-10-05T12:06:25.947975+00:00",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/2866268?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/2866268?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/2866268?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/2866268?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/2866268?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/2866268?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2866268"
+      },
+      "id": "2866268"
+     },
+     {
+      "created": "2024-03-28T10:09:51.234451+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1062363"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/1080831"
+           },
+           "value": "Freie U., Berlin (main)"
+          }
+         ]
+        }
+       ],
+       "control_number": 2772234,
+       "earliest_date": "2023-08-24"
+      },
+      "updated": "2026-02-09T13:51:46.955709+00:00",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/2772234?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/2772234?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/2772234?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/2772234?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/2772234?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/2772234?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2772234"
+      },
+      "id": "2772234"
+     },
+     {
+      "created": "2023-04-17T05:32:18.350059+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1062363"
+         }
+        }
+       ],
+       "control_number": 2651545,
+       "earliest_date": "2023-04-13"
+      },
+      "updated": "2026-08-12T12:11:07.168450+00:00",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/2651545?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/2651545?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/2651545?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/2651545?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/2651545?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/2651545?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2651545"
+      },
+      "id": "2651545"
+     },
+     {
+      "created": "2022-12-22T06:33:06.108744+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1062363"
+         }
+        }
+       ],
+       "control_number": 2617048,
+       "earliest_date": "2022-12-21"
+      },
+      "updated": "2025-07-17T20:22:00.525231+00:00",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/2617048?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/2617048?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/2617048?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/2617048?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/2617048?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/2617048?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2617048"
+      },
+      "id": "2617048"
+     },
+     {
+      "created": "2021-12-20T07:02:27.081576+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1062363"
+         }
+        }
+       ],
+       "control_number": 1993470,
+       "earliest_date": "2021-12-17"
+      },
+      "updated": "2026-02-09T12:09:23.794140+00:00",
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/1993470?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/1993470?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/1993470?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/1993470?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/1993470?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/1993470?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A1993470"
+      },
+      "id": "1993470"
+     }
+    ],
+    "total": 9
+   },
+   "links": {
+    "self": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1062363%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&fields=control_number,earliest_date,authors.record,authors.affiliations.record,authors.affiliations.value",
+    "bibtex": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1062363%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=bibtex",
+    "latex-eu": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1062363%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=latex-eu",
+    "latex-us": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1062363%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=latex-us",
+    "json": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1062363%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&fields=control_number,earliest_date,authors.record,authors.affiliations.record,authors.affiliations.value&format=json",
+    "json-expanded": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1062363%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=json-expanded",
+    "cv": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1062363%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=cv"
+   }
+  },
+  "1078082": {
+   "hits": {
+    "hits": [
+     {
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3213753?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3213753?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3213753?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3213753?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3213753?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3213753?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3213753"
+      },
+      "created": "2026-10-12T03:29:28.813478+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1078082"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/1252948"
+           },
+           "value": "Rourkela, NIT"
+          }
+         ]
+        }
+       ],
+       "control_number": 3213753,
+       "earliest_date": "2026-10-09"
+      },
+      "updated": "2026-10-13T05:03:31.239168+00:00",
+      "id": "3213753"
+     },
+     {
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3212928?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3212928?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3212928?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3212928?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3212928?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3212928?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3212928"
+      },
+      "created": "2026-10-09T04:57:30.296672+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1078082"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/1252948"
+           },
+           "value": "Rourkela, NIT"
+          }
+         ]
+        }
+       ],
+       "control_number": 3212928,
+       "earliest_date": "2026-10-08"
+      },
+      "updated": "2026-11-04T02:28:57.071318+00:00",
+      "id": "3212928"
+     },
+     {
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3140710?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3140710?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3140710?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3140710?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3140710?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3140710?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3140710"
+      },
+      "created": "2026-04-08T04:21:18.467742+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1078082"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/1252948"
+           },
+           "value": "Rourkela, NIT"
+          }
+         ]
+        }
+       ],
+       "control_number": 3140710,
+       "earliest_date": "2026-04-07"
+      },
+      "updated": "2026-12-02T09:32:23.779426+00:00",
+      "id": "3140710"
+     },
+     {
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/3093309?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/3093309?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/3093309?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/3093309?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/3093309?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/3093309?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3093309"
+      },
+      "created": "2025-12-17T04:23:38.695412+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1078082"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/1252948"
+           },
+           "value": "Rourkela, NIT"
+          }
+         ]
+        }
+       ],
+       "control_number": 3093309,
+       "earliest_date": "2025-12-16"
+      },
+      "updated": "2026-09-02T07:09:08.767013+00:00",
+      "id": "3093309"
+     },
+     {
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/2959632?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/2959632?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/2959632?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/2959632?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/2959632?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/2959632?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2959632"
+      },
+      "created": "2025-08-13T04:09:27.631585+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1078082"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/1252948"
+           },
+           "value": "Rourkela, NIT"
+          }
+         ]
+        }
+       ],
+       "control_number": 2959632,
+       "earliest_date": "2025-08-12"
+      },
+      "updated": "2026-04-04T16:50:55.379842+00:00",
+      "id": "2959632"
+     },
+     {
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/2940818?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/2940818?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/2940818?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/2940818?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/2940818?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/2940818?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2940818"
+      },
+      "created": "2025-07-02T04:09:28.644353+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1078082"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/1252948"
+           },
+           "value": "Rourkela, NIT"
+          }
+         ]
+        }
+       ],
+       "control_number": 2940818,
+       "earliest_date": "2025-07-01"
+      },
+      "updated": "2025-11-17T12:12:04.995894+00:00",
+      "id": "2940818"
+     },
+     {
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/2923424?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/2923424?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/2923424?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/2923424?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/2923424?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/2923424?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2923424"
+      },
+      "created": "2025-05-22T04:12:46.651349+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1078082"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/1252948"
+           },
+           "value": "Rourkela, NIT"
+          }
+         ]
+        }
+       ],
+       "control_number": 2923424,
+       "earliest_date": "2025-05-21"
+      },
+      "updated": "2025-10-05T14:57:14.315379+00:00",
+      "id": "2923424"
+     },
+     {
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/2890872?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/2890872?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/2890872?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/2890872?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/2890872?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/2890872?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2890872"
+      },
+      "created": "2025-02-19T04:35:00.974515+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1078082"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/1252948"
+           },
+           "value": "Rourkela, NIT"
+          }
+         ]
+        }
+       ],
+       "control_number": 2890872,
+       "earliest_date": "2025-02-18"
+      },
+      "updated": "2025-06-30T04:25:34.622188+00:00",
+      "id": "2890872"
+     },
+     {
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/2852158?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/2852158?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/2852158?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/2852158?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/2852158?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/2852158?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2852158"
+      },
+      "created": "2024-11-27T04:20:31.104160+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1078082"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/1252948"
+           },
+           "value": "Rourkela, NIT"
+          }
+         ]
+        }
+       ],
+       "control_number": 2852158,
+       "earliest_date": "2024-11-26"
+      },
+      "updated": "2026-10-12T14:52:28.670723+00:00",
+      "id": "2852158"
+     },
+     {
+      "links": {
+       "bibtex": "https://inspirehep.net/api/literature/2849902?format=bibtex",
+       "latex-eu": "https://inspirehep.net/api/literature/2849902?format=latex-eu",
+       "latex-us": "https://inspirehep.net/api/literature/2849902?format=latex-us",
+       "json": "https://inspirehep.net/api/literature/2849902?format=json",
+       "json-expanded": "https://inspirehep.net/api/literature/2849902?format=json-expanded",
+       "cv": "https://inspirehep.net/api/literature/2849902?format=cv",
+       "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2849902"
+      },
+      "created": "2024-11-20T04:22:26.084950+00:00",
+      "metadata": {
+       "authors": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/authors/1078082"
+         },
+         "affiliations": [
+          {
+           "record": {
+            "$ref": "https://inspirehep.net/api/institutions/1252948"
+           },
+           "value": "Rourkela, NIT"
+          }
+         ]
+        }
+       ],
+       "control_number": 2849902,
+       "earliest_date": "2024-11-19"
+      },
+      "updated": "2026-06-04T10:03:59.457383+00:00",
+      "id": "2849902"
+     }
+    ],
+    "total": 20
+   },
+   "links": {
+    "self": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1078082%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&fields=control_number,earliest_date,authors.record,authors.affiliations.record,authors.affiliations.value",
+    "next": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1078082%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=2&fields=control_number,earliest_date,authors.record,authors.affiliations.record,authors.affiliations.value",
+    "bibtex": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1078082%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=bibtex",
+    "latex-eu": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1078082%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=latex-eu",
+    "latex-us": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1078082%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=latex-us",
+    "json": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1078082%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&fields=control_number,earliest_date,authors.record,authors.affiliations.record,authors.affiliations.value&format=json",
+    "json-expanded": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1078082%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=json-expanded",
+    "cv": "https://inspirehep.net/api/literature/?sort=mostrecent&q=authors.record.%24ref%3A1078082%20and%20de%20%3E%3D%202021-12-02%20and%20ac%201-%3E10&size=10&page=1&format=cv"
+   }
+  }
+ },
+ "institutions": {
+  "hits": {
+   "hits": [
+    {
+     "created": "2011-12-12T00:00:00+00:00",
+     "id": "1080831",
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/1080831?format=json"
+     },
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "DE",
+        "country": "Germany"
+       }
+      ],
+      "institution_type": [
+       "University"
+      ],
+      "legacy_ICN": "Freie U., Berlin (main)",
+      "control_number": 1080831,
+      "institution_hierarchy": [
+       {
+        "name": "Freie Universität Berlin"
+       }
+      ]
+     },
+     "updated": "2021-06-26T01:59:44.420730+00:00"
+    },
+    {
+     "created": "2005-11-10T00:00:00+00:00",
+     "id": "910394",
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/910394?format=json"
+     },
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "CH",
+        "country": "Switzerland"
+       }
+      ],
+      "institution_type": [
+       "University"
+      ],
+      "legacy_ICN": "Geneva U., Dept. Theor. Phys.",
+      "control_number": 910394,
+      "institution_hierarchy": [
+       {
+        "name": "Faculté des Sciences, Département de Physique Théorique"
+       },
+       {
+        "name": "Université de Genève"
+       }
+      ]
+     },
+     "updated": "2025-05-27T06:48:51.082918+00:00"
+    },
+    {
+     "created": "1998-07-01T00:00:00+00:00",
+     "id": "907520",
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/907520?format=json"
+     },
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "US",
+        "country": "United States"
+       }
+      ],
+      "institution_type": [
+       "University"
+      ],
+      "legacy_ICN": "Cornell U., Phys. Dept.",
+      "control_number": 907520,
+      "institution_hierarchy": [
+       {
+        "name": "Department of Physics"
+       },
+       {
+        "name": "Cornell University"
+       }
+      ]
+     },
+     "updated": "2025-01-03T22:42:25.273877+00:00"
+    },
+    {
+     "created": "2013-09-06T00:00:00+00:00",
+     "id": "1252948",
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/1252948?format=json"
+     },
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "IN",
+        "country": "India"
+       }
+      ],
+      "institution_type": [
+       "University"
+      ],
+      "legacy_ICN": "Rourkela, NIT",
+      "control_number": 1252948,
+      "institution_hierarchy": [
+       {
+        "name": "National Institute of Technology Rourkela"
+       }
+      ]
+     },
+     "updated": "2021-06-25T14:42:32.936434+00:00"
+    },
+    {
+     "created": "2011-06-10T00:00:00+00:00",
+     "id": "913279",
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/913279?format=json"
+     },
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "CH",
+        "country": "Switzerland"
+       }
+      ],
+      "institution_type": [
+       "University"
+      ],
+      "legacy_ICN": "U. Geneva (main)",
+      "control_number": 913279,
+      "institution_hierarchy": [
+       {
+        "name": "Université de Genève"
+       }
+      ]
+     },
+     "updated": "2021-06-26T01:18:41.119891+00:00"
+    },
+    {
+     "created": "2002-01-02T00:00:00+00:00",
+     "id": "908519",
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/908519?format=json"
+     },
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "US",
+        "country": "United States"
+       }
+      ],
+      "institution_type": [
+       "University"
+      ],
+      "legacy_ICN": "Harvard U., Phys. Dept.",
+      "control_number": 908519,
+      "institution_hierarchy": [
+       {
+        "name": "High Energy Physics Department"
+       },
+       {
+        "name": "Harvard University"
+       }
+      ]
+     },
+     "updated": "2021-06-25T15:56:35.534386+00:00"
+    },
+    {
+     "created": "1989-08-10T00:00:00+00:00",
+     "id": "902813",
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/902813?format=json"
+     },
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "CH",
+        "country": "Switzerland"
+       }
+      ],
+      "institution_type": [
+       "University"
+      ],
+      "legacy_ICN": "Geneva U.",
+      "control_number": 902813,
+      "institution_hierarchy": [
+       {
+        "acronym": "DPNC",
+        "name": "Faculté des Sciences, Département de Physique Nucléaire et Corpusculaire"
+       },
+       {
+        "name": "Université de Genève"
+       }
+      ]
+     },
+     "updated": "2025-05-27T06:46:40.830165+00:00"
+    },
+    {
+     "created": "1989-08-08T00:00:00+00:00",
+     "id": "902809",
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/902809?format=json"
+     },
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "DE",
+        "country": "Germany"
+       }
+      ],
+      "institution_type": [
+       "University"
+      ],
+      "legacy_ICN": "Freie U., Berlin",
+      "control_number": 902809,
+      "institution_hierarchy": [
+       {
+        "name": "Fachbereich Physik"
+       },
+       {
+        "name": "Freie Universität Berlin"
+       }
+      ]
+     },
+     "updated": "2023-09-07T10:52:37.083983+00:00"
+    },
+    {
+     "created": "2010-07-09T00:00:00+00:00",
+     "id": "912239",
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/912239?format=json"
+     },
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "DE",
+        "country": "Germany"
+       }
+      ],
+      "legacy_ICN": "Unlisted, DE",
+      "control_number": 912239
+     },
+     "updated": "2021-06-25T15:57:19.033002+00:00"
+    },
+    {
+     "created": "1989-07-16T00:00:00+00:00",
+     "id": "902725",
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/902725?format=json"
+     },
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "FR",
+        "country": "France"
+       },
+       {
+        "country_code": "CH",
+        "country": "Switzerland"
+       }
+      ],
+      "institution_type": [
+       "Research Center"
+      ],
+      "legacy_ICN": "CERN",
+      "control_number": 902725,
+      "institution_hierarchy": [
+       {
+        "acronym": "CERN",
+        "name": "European Organization for Nuclear Research"
+       }
+      ]
+     },
+     "updated": "2021-06-26T01:16:14.198016+00:00"
+    }
+   ],
+   "total": 10
+  },
+  "links": {
+   "self": "https://inspirehep.net/api/institutions/?q=control_number%3A%28902725%20OR%201252948%20OR%20907520%20OR%201080831%20OR%20910394%20OR%20902813%20OR%20913279%20OR%20908519%20OR%20912239%20OR%20902809%29&size=100&page=1&fields=control_number,legacy_ICN,institution_hierarchy,institution_type,addresses.country_code",
+   "json": "https://inspirehep.net/api/institutions/?q=control_number%3A%28902725%20OR%201252948%20OR%20907520%20OR%201080831%20OR%20910394%20OR%20902813%20OR%20913279%20OR%20908519%20OR%20912239%20OR%20902809%29&size=100&page=1&fields=control_number,legacy_ICN,institution_hierarchy,institution_type,addresses.country_code&format=json"
+  }
+ }
+}

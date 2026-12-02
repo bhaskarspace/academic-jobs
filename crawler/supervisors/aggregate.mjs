@@ -139,6 +139,69 @@ export const profilePass = (cats, gate) => !cats?.length || !gate?.length
   || cats.some((c) => gate.some((p) => c === p || c.startsWith(`${p}.`) || p.startsWith(`${c}.`)));
 
 /**
+ * The profile subject check is skipped (decided 2026-12-02) for someone whose recent papers are mainly on the topic (a
+ * third or more) and who has at most REVIEW_TOTAL of them: their profile's categories are only out of date (Antonio
+ * Garcia-Garcia lists nucl-th, with 12 of 25 papers on quantum chaos). A merged record (Wang: 14 of 402) never is.
+ */
+export const profileOk = (rec, fields, n, total) =>
+  (total <= REVIEW_TOTAL && share(n, total) === 'mainly') || profilePass(rec?.cats, fields);
+
+/** "Rank not recorded" is listed only at these INSPIRE institution types, and with at least 5 recent papers. */
+export const RESEARCH_TYPES = new Set(['University', 'Research Center']);
+export const MIN_NORANK_PAPERS = 5;
+
+/**
+ * For each author in `who`, the affiliations on their two most recent papers that carry one (newest first), from
+ * the swept papers' `aff` (author id -> institution record ids). Phase 16: stale profiles.
+ */
+export function latestAffiliations(papers, who) {
+  const out = new Map();
+  for (const p of papers) {
+    if (!p.aff) continue;
+    for (const [a, ids] of Object.entries(p.aff)) {
+      if (!who.has(a) || !ids?.length) continue;
+      const l = out.get(a) ?? out.set(a, []).get(a);
+      l.push({ date: p.date ?? '', ids });
+      l.sort((x, y) => y.date.localeCompare(x.date));
+      if (l.length > 2) l.length = 2;
+    }
+  }
+  return out;
+}
+
+/**
+ * A stale profile (decided 2026-12-02): the institution both of a person's two most recent papers give, when neither
+ * paper gives the profile's current one. `same(a, b)` says whether two institution record ids are one institute (same
+ * id, or the institute matcher on their names and countries: "Cornell U." and "Cornell U., Phys. Dept." are one).
+ * Returns the papers' institution id, or null (no change: fewer than two papers with an affiliation, a paper giving
+ * the profile's institution, the two papers disagreeing, or a profile position with no institution record).
+ */
+export function paperAffiliation(pos, latest = [], same = (a, b) => a === b) {
+  if (!pos?.inst || latest.length < 2) return null;
+  const [a, b] = latest;
+  if ([...a.ids, ...b.ids].some((x) => same(x, pos.inst))) return null;
+  return a.ids.find((x) => b.ids.some((y) => same(x, y))) ?? null;
+}
+
+/**
+ * Where and how a person is listed (Phase 16): the listed position, moved to the papers' institution when the profile
+ * is stale (the rank is then "not recorded": INSPIRE's rank was for the old institution), and the limits for "rank not
+ * recorded": a University or Research Center, and at least MIN_NORANK_PAPERS recent papers.
+ * @param instOf  position -> {name, country, type} (from its record id, else its typed-in name)
+ * @returns {{pos, inst, rank, norank, moved}} or {skip: 'position' | 'type' | 'papers'}
+ */
+export function placePerson(rec, { latest, total, instOf, same }) {
+  const base = listedPosition(rec);
+  if (!base) return { skip: 'position' };
+  const moved = paperAffiliation(base.pos, latest, same);
+  const inst = moved ? instOf({ inst: moved }) : instOf(base.pos);
+  const norank = Boolean(moved) || base.norank;
+  if (norank && !RESEARCH_TYPES.has(inst?.type)) return { skip: 'type' };
+  if (norank && total < MIN_NORANK_PAPERS) return { skip: 'papers' };
+  return { pos: base.pos, inst, rank: norank ? null : base.pos.rank, norank, moved: moved ?? null };
+}
+
+/**
  * Review file (Phase 16, rule 4): anyone who would be listed (a listed position) with more than REVIEW_TOTAL recent
  * papers (<= 10 authors): a likely merged record. Report only: nobody is removed for it; `removedByProfile` names the
  * concepts the profile subject check already removed them from.
@@ -154,7 +217,7 @@ export function reviewList({ authors, totals, topics, fields }) {
     if (!rec?.name || total <= REVIEW_TOTAL || !listedPosition(rec)) continue;
     const concepts = Object.keys(topics).filter((id) => (topics[id].get(a)?.n ?? 0) >= MIN_TOPIC);
     if (!concepts.length) continue;
-    out.push({ inspire: a, name: rec.name, total, cats: rec.cats ?? [], concepts, removedByProfile: concepts.filter((id) => !profilePass(rec.cats, fields[id])) });
+    out.push({ inspire: a, name: rec.name, total, cats: rec.cats ?? [], concepts, removedByProfile: concepts.filter((id) => !profileOk(rec, fields[id], topics[id].get(a).n, total)) });
   }
   return out.sort((x, y) => y.total - x.total || x.inspire.localeCompare(y.inspire));
 }
