@@ -44,6 +44,15 @@ test('category gate: the "physics" group is not an arXiv category (no supercondu
   assert.ok(A.categoriesPass(['hep-th'], ['hep-th']) && !A.categoriesPass(['hep-ph'], ['hep-th']) && A.categoriesPass(['cond-mat.str-el'], ['cond-mat']));
 });
 
+test('a one-word query matches its own form, plurals and curated variants, not what Porter stemming alone joins', () => {
+  const m = (text, primary = 'cond-mat.dis-nn') => matcher.match({ text, primary });
+  assert.ok(m('Many-body localization in disordered spin chains').includes('localization'));
+  assert.ok(m('Anderson localisation of light').includes('localization'));
+  for (const t of ['Local quench dynamics in a CFT', 'Locality and operator growth', 'Localized states at an edge']) assert.ok(!m(t).includes('localization'), t);
+  assert.ok(m('Holographic duals of strange metals', 'hep-th').includes('holography'), 'curated variant holography/holographic');
+  assert.ok(m('Signatures of quantum chaos in spectra', 'quant-ph').includes('chaos'));
+});
+
 test('counting: topic papers and every recent paper per author; listed from 2; "mainly" from one third; order ignores citations', () => {
   const papers = [
     { id: 1, date: '2026-05-01', authors: ['a', 'b'], concepts: ['chaos'] },
@@ -84,7 +93,9 @@ test('INSPIRE author records: current positions, homepage, ORCID; never an email
 test('OpenAlex works: subfield as the field, abstract rebuilt from the inverted index, matched like INSPIRE', async () => {
   const works = (await fx('openalex-works.json')).results.map(oaPaper);
   assert.deepEqual(works.map((w) => w.cats), [['cond-mat'], ['cond-mat']]);
-  assert.ok(works.every((w) => matcher.match(w).includes('localization')));
+  // The review says "localization"; the second paper only "localized", which counts only under the concept's own
+  // terms, not its query words (the supervisor lists use the query words: see the one-word-form test).
+  assert.deepEqual(works.map((w) => matcher.match(w).includes('localization')), [true, false]);
   assert.equal(abstractText({ chaos: [1], quantum: [0] }), 'quantum chaos');
   assert.match(worksFilter({ since: '2021-12-01', words: ['quantum chaos', 'chaotic'] }), /authors_count:<11.*subfield\.id:2610\|3104.*title_and_abstract\.search:quantum chaos\|chaotic/);
 });

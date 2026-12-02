@@ -3,6 +3,7 @@
 // Nothing here fetches; crawler/supervisors/inspire.mjs and openalex.mjs feed it, run.mjs writes the files.
 import { tokenize } from '../../search/tokenize.js';
 import { compileConcepts, makePhraseMatcher, phraseList } from '../../search/concepts.js';
+import { sameWord } from '../../search/query.js';
 
 export const YEARS = 5;            // "recent" = papers from the last 5 years
 export const MAX_AUTHORS = 10;     // only papers with 10 or fewer authors count
@@ -37,16 +38,26 @@ export function makeConceptMatcher(conceptsYaml, variants = {}, only = null, ove
   // config/supervisors.yaml `concepts.<id>.categories` replaces the gate for the supervisor lists only (the job
   // search keeps the concept file's fields): "localization" in hep-th is supersymmetric localization.
   const gates = Object.fromEntries(ids.map((id) => [id, overrides[id]?.categories ?? conceptCategories(compiled[id])]));
+  // A one-word query entry matches its own form, a plural, or a curated variant (search/query.js sameWord, the job
+  // search's literal tier), never a form only Porter stemming joins to it: "localization" and "local" share the stem
+  // "local", and "local quench" is not a localization paper. Phrases match on their stems, as in the job search.
+  const entries = Object.fromEntries(ids.map((id) => [id, compiled[id].query.map((q) => ({
+    key: q.key,
+    phrase: q.terms.length > 1,
+    form: tokenize(q.surface, { variants }).find((t) => t.term === q.key)?.form ?? q.key,
+  }))]));
   return {
     compiled,
     ids,
     gates,
     match(paper) {
       const toks = tokenize(paper.text ?? '', { variants });
-      const have = new Set(toks.map((t) => t.term));
-      for (const h of phrases(toks)) have.add(h.term);
+      const forms = new Map(); // term -> the surface forms it appears in
+      for (const t of toks) (forms.get(t.term) ?? forms.set(t.term, new Set()).get(t.term)).add(t.form);
+      const phraseHits = new Set(phrases(toks).map((h) => h.term));
+      const hit = (e) => (e.phrase ? phraseHits.has(e.key) : [...(forms.get(e.key) ?? [])].some((f) => sameWord(e.form, f)));
       const primary = paper.primary ? [paper.primary] : [];
-      return ids.filter((id) => categoriesPass(primary, gates[id]) && compiled[id].query.some((q) => have.has(q.key)));
+      return ids.filter((id) => categoriesPass(primary, gates[id]) && entries[id].some(hit));
     },
   };
 }
