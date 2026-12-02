@@ -626,7 +626,8 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
 16. **Supervisor list accuracy** (decided 2026-12-02, after the first full read listed a solar astronomer fourth under
     quantum chaos and a current PhD student under localization). Rules, not overrides:
     1. **Profile subject check.** When an INSPIRE author record lists arXiv categories, at least one must be in the
-       topic's fields (the same fields its papers are counted in). Jing-Xiu Wang (1046256) and Zhicheng Tang (1257693)
+       topic's fields (concepts/physics.yaml's, "physics" included: profiles list few, often old, categories, and the
+       stricter paper gate dropped Subir Sachdev, hep-th only, from localization on the branch run). Jing-Xiu Wang (1046256) and Zhicheng Tang (1257693)
        are astro-ph only. It also removes Shantanu Basu (1067459, astro-ph only), so his localization override is
        deleted. A record listing no categories passes.
     2. **No current students.** Never list anyone with a current PHD, MASTER or UNDERGRADUATE position, even beside a

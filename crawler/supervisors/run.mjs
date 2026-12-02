@@ -150,7 +150,7 @@ for (const id of matcher.ids) {
     if (A.currentStudent(rec) && (rec.positions ?? []).some((p) => p.current && A.KEEP_RANKS.has(p.rank))) accuracy[id].student++;
     const listed = A.listedPosition(rec);
     if (!listed) continue;
-    if (!A.profilePass(rec.cats, matcher.gates[id])) {
+    if (!A.profilePass(rec.cats, matcher.fields[id])) {
       accuracy[id].profile++;
       continue;
     }
@@ -169,7 +169,7 @@ for (const id of matcher.ids) {
 // Review file (Phase 16): anyone listable with more recent papers (<= 10 authors) than REVIEW_TOTAL, a likely merged
 // record. Report only: nobody is removed for it (the profile subject check above may already have removed them).
 const totalsMap = new Map([...candidates].map((a) => [a, (SUBSET ? subsetTotals.get(a) : inspireTotals.get(a)) ?? 0]));
-const review = A.reviewList({ authors, totals: totalsMap, topics: topicBy, gates: matcher.gates });
+const review = A.reviewList({ authors, totals: totalsMap, topics: topicBy, fields: matcher.fields });
 report.accuracy = accuracy;
 report.review = review.length;
 report.inspire = { papers: inspirePapers.length, requests: http.stats.requests, authorRecords: Object.keys(authors).length };

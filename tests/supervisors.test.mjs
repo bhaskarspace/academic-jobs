@@ -233,7 +233,7 @@ const p16 = async () => Object.fromEntries((await fx('inspire-authors-phase16.js
 
 test('Phase 16 rule 1: the profile subject check drops astro-ph-only records from physics topics (Wang, Tang, Basu)', async () => {
   const r = await p16();
-  const gate = (id) => matcher.gates[id];
+  const gate = (id) => matcher.fields[id];
   assert.deepEqual(r['1046256'].cats, ['astro-ph'], 'Jing-Xiu Wang');
   assert.equal(A.profilePass(r['1046256'].cats, gate('chaos')), false, 'Wang is not listed under quantum chaos');
   assert.equal(A.profilePass(r['1257693'].cats, gate('localization')), false, 'Tang is not listed under localization');
@@ -244,6 +244,10 @@ test('Phase 16 rule 1: the profile subject check drops astro-ph-only records fro
   assert.ok(A.profilePass([], gate('chaos')) && A.profilePass(undefined, gate('chaos')));
   assert.ok(A.profilePass(['cond-mat'], ['cond-mat.dis-nn']) && A.profilePass(['cond-mat.dis-nn'], ['cond-mat']));
   assert.ok(!A.profilePass(['math'], ['math-ph']), '"math" is not "math-ph"');
+  // The concept file's fields, not the stricter paper gate: real records from the branch run (2026-12-02).
+  assert.ok(A.profilePass(['hep-th'], gate('localization')), 'Subir Sachdev (990796) lists hep-th only');
+  assert.ok(A.profilePass(['physics'], gate('chaos')), 'Curt von Keyserlingk (1258760) lists "physics" only');
+  assert.ok(!A.profilePass(['nucl-th'], gate('chaos')), 'Antonio Garcia-Garcia (1039177) lists nucl-th only: dropped (reported)');
   // The override file no longer names Basu.
   const sup = await loadYaml('config/supervisors.yaml');
   assert.ok(!(sup.overrides ?? []).some((o) => String(o.inspire) === '1067459'));
@@ -289,14 +293,14 @@ test('Phase 16 rule 4: more than 150 recent papers (<= 10 authors) is a likely m
   // Wang had 402 recent papers in the first full read (2026-12-02); Mahapatra and Basu, ordinary counts.
   const totals = new Map([['1046256', 402], ['1078082', 40], ['1067459', 151], ['1257693', 300]]);
   const topics = { chaos: new Map([['1046256', { n: 14 }], ['1078082', { n: 2 }]]), localization: new Map([['1067459', { n: 9 }], ['1257693', { n: 7 }]]) };
-  const list = A.reviewList({ authors, totals, topics, gates: matcher.gates });
+  const list = A.reviewList({ authors, totals, topics, fields: matcher.fields });
   assert.deepEqual(list.map((x) => [x.inspire, x.total, x.concepts, x.removedByProfile]), [
     ['1046256', 402, ['chaos'], ['chaos']], // Wang: in the review file; the list drops him through rule 1 only
     ['1067459', 151, ['localization'], ['localization']],
   ], 'Tang (300) is a current student: never listed, so not for review; 150 or fewer: not for review');
   // Report only: a merged-looking record whose profile passes stays listed (the review file removes nobody).
   const big = { ...authors['1078082'] };
-  const l2 = A.reviewList({ authors: { 1078082: big }, totals: new Map([['1078082', 200]]), topics: { localization: new Map([['1078082', { n: 3 }]]) }, gates: matcher.gates });
+  const l2 = A.reviewList({ authors: { 1078082: big }, totals: new Map([['1078082', 200]]), topics: { localization: new Map([['1078082', { n: 3 }]]) }, fields: matcher.fields });
   assert.deepEqual(l2[0].removedByProfile, []);
   const src = await readFile(new URL('../crawler/supervisors/run.mjs', import.meta.url), 'utf8');
   assert.match(src, /writeJson\('out\/review\.json'/);

@@ -46,10 +46,14 @@ export function makeConceptMatcher(conceptsYaml, variants = {}, only = null, ove
     phrase: q.terms.length > 1,
     form: tokenize(q.surface, { variants }).find((t) => t.term === q.key)?.form ?? q.key,
   }))]));
+  // The profile subject check (Phase 16) uses the concept file's own fields, "physics" included: an author profile's
+  // categories are few and often old, so the stricter paper gate would drop Subir Sachdev (hep-th) from localization.
+  const fields = Object.fromEntries(ids.map((id) => [id, compiled[id].fields ?? []]));
   return {
     compiled,
     ids,
     gates,
+    fields,
     match(paper) {
       const toks = tokenize(paper.text ?? '', { variants });
       const forms = new Map(); // term -> the surface forms it appears in
@@ -128,7 +132,7 @@ export const knownNotFaculty = (rec) => {
 
 /**
  * Profile subject check (Phase 16): when the author record lists arXiv categories, at least one must be in the
- * concept's fields. A record whose papers are another author's (Jing-Xiu Wang, astro-ph only, under quantum chaos) is
+ * concept's fields (concepts/physics.yaml, matcher.fields; "physics" admits a profile listing "physics"). A record whose papers are another author's (Jing-Xiu Wang, astro-ph only, under quantum chaos) is
  * caught here. A record listing no categories passes. Prefixes either way: "cond-mat" admits "cond-mat.dis-nn".
  */
 export const profilePass = (cats, gate) => !cats?.length || !gate?.length
@@ -139,9 +143,9 @@ export const profilePass = (cats, gate) => !cats?.length || !gate?.length
  * papers (<= 10 authors): a likely merged record. Report only: nobody is removed for it; `removedByProfile` names the
  * concepts the profile subject check already removed them from.
  * @param authors  id -> reduced INSPIRE record; totals: id -> recent papers; topics: concept -> Map(id -> {n});
- *                 gates: concept -> arXiv fields
+ *                 fields: concept -> the concept's fields (matcher.fields)
  */
-export function reviewList({ authors, totals, topics, gates }) {
+export function reviewList({ authors, totals, topics, fields }) {
   const ids = new Set(Object.values(topics).flatMap((m) => [...m.keys()]));
   const out = [];
   for (const a of ids) {
@@ -150,7 +154,7 @@ export function reviewList({ authors, totals, topics, gates }) {
     if (!rec?.name || total <= REVIEW_TOTAL || !listedPosition(rec)) continue;
     const concepts = Object.keys(topics).filter((id) => (topics[id].get(a)?.n ?? 0) >= MIN_TOPIC);
     if (!concepts.length) continue;
-    out.push({ inspire: a, name: rec.name, total, cats: rec.cats ?? [], concepts, removedByProfile: concepts.filter((id) => !profilePass(rec.cats, gates[id])) });
+    out.push({ inspire: a, name: rec.name, total, cats: rec.cats ?? [], concepts, removedByProfile: concepts.filter((id) => !profilePass(rec.cats, fields[id])) });
   }
   return out.sort((x, y) => y.total - x.total || x.inspire.localeCompare(y.inspire));
 }
