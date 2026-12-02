@@ -78,8 +78,10 @@ function person(p) {
     p.nJobs > p.jobs.length ? [' · ', el('a', { href: `./?q=${encodeURIComponent(p.inst)}&f=` }, `${p.nJobs - p.jobs.length} more`)] : null) : null;
   return el('li', { class: 'job person' },
     el('h2', {}, profile ? el('a', { href: profile, rel: 'noopener' }, p.name) : p.name,
-      p.est ? [' ', el('span', { class: 'badge est', title: 'From OpenAlex, which records no career stage: estimated from their institution and publication record' }, 'estimated')] : null),
-    el('p', { class: 'where' }, where || 'Institution not recorded'),
+      p.est ? [' ', el('span', { class: 'badge est', title: 'From OpenAlex, which records no career stage: estimated from their institution and publication record' }, 'estimated')] : null,
+      p.norank ? [' ', el('span', { class: 'badge norank', title: 'Their INSPIRE profile gives a current position without a rank, after earlier postdoc positions' }, 'rank not recorded')] : null),
+    el('p', { class: 'where' }, where || 'Institution not recorded',
+      p.fromPapers ? el('span', { class: 'from-papers', title: 'Their INSPIRE profile gives another current position: this is the affiliation on their two most recent papers' }, ' · from recent papers') : null),
     el('p', { class: 'counts' }, `${p.n} of ${p.total} recent papers on this topic · `, share, p.latest ? ` · latest ${month(p.latest)}` : ''),
     el('p', { class: 'links' },
       profile ? el('a', { href: profile, rel: 'noopener' }, p.inspire ? 'INSPIRE profile' : 'OpenAlex profile') : null,

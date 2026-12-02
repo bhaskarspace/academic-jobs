@@ -2,6 +2,7 @@
 // Browser smoke test of dist/ (or a live URL): loads the page, runs the acceptance queries and
 // saves screenshots. Usage: node tools/smoke.mjs [--url https://codebpr.com/academic-jobs/] [--shots DIR]
 import { loadYaml } from '../crawler/lib/config.mjs';
+import { findEmails } from './check-emails.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -231,7 +232,8 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
     for (const c of supIdx.concepts) {
       const j = await (await fetch(`${base}supervisors/${c.id}.json`)).json();
       at += JSON.stringify(j.people.map(({ jobs, ...p }) => p)).split('@').length - 1;
-      mails += (JSON.stringify(j.people.map((p) => p.jobs ?? [])).match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]+/g) ?? []).length;
+      // The same test as check-emails: an upload's file name ("…JRF-Nov26@nitdelhi<uuid>.pdf", NIT Delhi) is no address.
+      mails += findEmails(JSON.stringify(j.people.map((p) => p.jobs ?? []))).length;
     }
     check('no "@" in any person\'s entry, no email address in the open positions', at === 0 && mails === 0, `${at} "@", ${mails} addresses`);
     const cid = withPeople.some((c) => c.id === 'chaos') ? 'chaos' : withPeople[0].id;
@@ -251,6 +253,20 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
       if (!withPeople.some((c) => c.id === o.concept)) continue;
       const list = await (await fetch(`${base}supervisors/${o.concept}.json`)).json();
       check(`override: inspire:${o.inspire} is not listed under ${o.concept}`, !list.people.some((p) => String(p.inspire) === String(o.inspire)));
+    }
+    // Phase 16 (supervisor list accuracy), on the real cases: astro-ph-only profiles and a current student are not listed.
+    for (const [id, who, why] of [['chaos', '1046256', 'Jing-Xiu Wang: astro-ph-only profile'], ['localization', '1257693', 'Zhicheng Tang: current PhD position, astro-ph-only profile'], ['localization', '1067459', 'Shantanu Basu: astro-ph-only profile (override removed)']]) {
+      if (!withPeople.some((c) => c.id === id)) continue;
+      const list = await (await fetch(`${base}supervisors/${id}.json`)).json();
+      check(`Phase 16: inspire:${who} is not listed under ${id} (${why})`, !list.people.some((p) => String(p.inspire) === who));
+    }
+    {
+      const lists = await Promise.all(withPeople.map(async (c) => (await (await fetch(`${base}supervisors/${c.id}.json`)).json()).people));
+      const norank = lists.flat().filter((p) => p.norank);
+      posted('Phase 16: some people are listed as "rank not recorded" (an unranked current position after a postdoc)', norank.length > 0, `${norank.length} entries, e.g. ${norank[0]?.name ?? '-'}`);
+      // No open position joined at an umbrella body: "University of California" with no campus shows none.
+      const ucs = lists.flat().filter((p) => /^University of California(, Department of [A-Za-z ]+)?$/.test(p.inst ?? ''));
+      check('Phase 16: "University of California" with no campus shows no open positions (an umbrella, not an institute)', ucs.every((p) => !p.nJobs), `${ucs.length} such entries`);
     }
     check('… every entry has a "Request removal" link to the issue form', ps.every((p) => /issues\/new\?template=supervisor-removal\.yml/.test(p.removal)));
     const shares = ps.map((p) => /(\d+) of (\d+) recent papers on this topic · (mainly|partly)/.exec(p.counts)).filter(Boolean);

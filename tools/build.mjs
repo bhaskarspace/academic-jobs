@@ -68,11 +68,15 @@ await writeFile(path.join(path.dirname(postingsFile), 'variant-candidates.yaml')
 try { await copyFile(healthFile, path.join(out, 'data', 'health.json')); } catch { /* optional */ }
 
 // Find a supervisor: the weekly data joined with today's open positions (empty index when there is no data yet).
-const { writeSupervisors } = await import('./supervisors.mjs');
+const { writeSupervisors, topicFields } = await import('./supervisors.mjs');
+const conceptsYaml = (await (await import('../crawler/lib/config.mjs')).loadYaml('concepts/physics.yaml')) ?? {};
 const supCfg = (await (await import('../crawler/lib/config.mjs')).loadYaml('config/supervisors.yaml')) ?? {};
 const sup = await writeSupervisors({
   dataDir: supervisorsDir, outDir: path.join(out, 'supervisors'), docs: idx.docs, built,
-  config: { exclude: supCfg.exclude ?? [], overrides: supCfg.overrides ?? [], regions: cfg.regions, aliases: cfgAll.institutions?.aliases ?? {}, openalex: supCfg.openalex?.ship === true },
+  config: {
+    exclude: supCfg.exclude ?? [], overrides: supCfg.overrides ?? [], regions: cfg.regions, aliases: cfgAll.institutions?.aliases ?? {}, umbrellas: supCfg.umbrellas ?? [],
+    openalex: supCfg.openalex?.ship === true, topics: topicFields(conceptsYaml.concepts ?? {}, supCfg.concepts ?? {}),
+  },
 });
 console.error(`supervisors: ${sup.concepts.length ? sup.concepts.map((c) => `${c.id} ${c.n}`).join(', ') : 'no data yet'}`);
 // An override whose INSPIRE record changed: an annotation on the Actions run, so it is seen and can be removed.

@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache #25 (expired postings in the second index file, service worker). Phase 14 (region filter) shipped 2026-12-01 (PR #26). Phase 15 (find a supervisor) shipped 2026-12-02 (PR #31; fix PRs #32 overrides, #33 resumable full read, #34 "@" scrub; first full read run 46879004052, 2 h 25 min). Phase 16 (OpenAlex supervisors) planned 2026-12-02. Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache #25 (expired postings in the second index file, service worker). Phase 14 (region filter) shipped 2026-12-01 (PR #26). Phase 15 (find a supervisor) shipped 2026-12-02 (PR #31; fix PRs #32 overrides, #33 resumable full read, #34 "@" scrub; first full read run 46879004052, 2 h 25 min). Phase 16 (supervisor list accuracy) in review. Phase 17 (OpenAlex supervisors) planned 2026-12-02 (was Phase 16; renumbered 2026-12-02). Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -618,12 +618,51 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
     - **Decided 2026-12-02** (after the branch test: OpenAlex precision proxy 0.68 for quantum chaos, 0.73 for
       localization):
       1. Keep the 0.8 threshold and ship INSPIRE people only: `config/supervisors.yaml` `openalex.ship: false` keeps
-         every OpenAlex row off the site until Phase 16. The weekly read still collects OpenAlex data for it.
+         every OpenAlex row off the site until Phase 17. The weekly read still collects OpenAlex data for it.
       2. A paper counts toward a concept only when its **primary** arXiv category is in the concept's fields; a
          cross-listing does not count (INSPIRE lists the primary category first, checked against arXiv). This removes
          astro-ph and other cross-listed papers for every concept.
 
-16. **OpenAlex supervisors.** Bring OpenAlex people back, for the fields INSPIRE covers poorly, once "estimated faculty"
+16. **Supervisor list accuracy** (decided 2026-12-02, after the first full read listed a solar astronomer fourth under
+    quantum chaos and a current PhD student under localization). Rules, not overrides:
+    1. **Profile subject check.** When an INSPIRE author record lists arXiv categories, at least one must be in the
+       topic's fields (concepts/physics.yaml's, "physics" included: profiles list few, often old, categories, and the
+       stricter paper gate dropped Subir Sachdev, hep-th only, from localization on the branch run). Jing-Xiu Wang (1046256) and Zhicheng Tang (1257693)
+       are astro-ph only. It also removes Shantanu Basu (1067459, astro-ph only), so his localization override is
+       deleted. A record listing no categories passes.
+    2. **No current students.** Never list anyone with a current PHD, MASTER or UNDERGRADUATE position, even beside a
+       current JUNIOR one (Tang has both).
+    3. **Rank not recorded.** A current position with no rank is listed, marked "rank not recorded", when the record
+       has an earlier POSTDOC position and no current student or postdoc position (Subhash Mahapatra, 1078082: NIT
+       Rourkela, no rank; earlier postdocs at IMSc and Leuven). Author records now keep past ranks and the profile's
+       arXiv categories (`AUTHOR_VERSION` 2: every cached record is read again at the next weekly run).
+    4. **Review file.** Anyone listable with more than 150 recent papers (≤ 10 authors) goes into `out/review.json`
+       and the run summary as a likely merged record. Report only: nobody is removed for it unless rule 1 applies.
+    5. **"Open positions here"**: only PhD, postdoc, faculty and fellowship posts in the topic's fields (a post tagged
+       only "physics" counts for topics whose fields include physics; a post with no fields never), at the person's
+       own institute: unit parts ("Department of Physics") dropped, then the alias table, the same set of name parts,
+       or most distinctive words in common, and the same country. A name that is only an umbrella body
+       (`config/supervisors.yaml` `umbrellas:`: University of California with no campus, the Chinese Academy of
+       Sciences, …) matches nothing. Fixes CAS (30 posts across its institutes), Brandeis (History, a leave
+       fellowship), SINP (administrative posts), Penn State showing the University of Pennsylvania's, IHEP Protvino
+       showing IHEP Beijing's.
+    - **Decided 2026-12-02, after the branch run:**
+      1. The profile subject check is skipped for someone with at most 150 recent papers of which at least a third are
+         on the topic (their profile is only out of date: Antonio García-García lists nucl-th, with 12 of 25 papers on
+         quantum chaos). A merged record (Wang, 14 of 402) is never rescued.
+      2. "Rank not recorded" only at an INSPIRE institution of type University or Research Center (not a company,
+         not an institution without a record: Shunyu Yao at Anthropic), and with at least 5 recent papers (Pranjal
+         Nayak, CERN, 2).
+      3. Stale profiles: when both of a person's two most recent papers with an affiliation give an institute other
+         than the profile's current one (Piet Brouwer: Cornell in the profile, Freie Universität Berlin on his papers),
+         that institute is shown ("from recent papers") and used for the region and the open positions; the rank then
+         counts as not recorded, so the limits in 2 apply. Papers now keep their authors' affiliations
+         (`MATCH_VERSION` 4: the next weekly run reads every month again, about 3 h, resumable).
+    - Acceptance: strict fixture tests for each rule on those real records and postings; a branch run on quantum chaos
+      and localization with the list changes in the PR; live smoke checks that Wang, Tang and Basu are not listed and
+      that "University of California" without a campus shows no open positions.
+
+17. **OpenAlex supervisors.** Bring OpenAlex people back, for the fields INSPIRE covers poorly, once "estimated faculty"
     is shown to be right often enough.
     - **Stricter faculty signals:** first paper at least 10 years ago; last or corresponding author on a substantial
       share of their recent papers (the share to be set from the sample below); at least 3 topic papers. These come on

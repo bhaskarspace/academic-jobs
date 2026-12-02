@@ -191,5 +191,7 @@ td.date { white-space: nowrap; }
 .person .jobs-here { margin-top: 0.3rem; font-size: 0.9rem; }
 .person .jobs-here .lbl { color: var(--muted); }
 .badge.est { color: var(--soon); border-style: dashed; font-weight: normal; font-size: 0.75rem; }
+.from-papers { color: var(--muted); font-size: 0.85rem; }
+.badge.norank { color: var(--muted); border-style: dashed; font-weight: normal; font-size: 0.75rem; }
 .about-sup { margin-top: 2rem; max-width: 46rem; color: var(--muted); font-size: 0.92rem; }
 .suplink { margin: 0.2rem 0 0.6rem; font-size: 0.92rem; }

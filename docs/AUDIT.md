@@ -326,4 +326,9 @@ out of the weekly data. That is the moment to check INSPIRE and remove the overr
 
 | Added | INSPIRE author | Concept | Why | Topic papers when added |
 |---|---|---|---|---|
-| 2026-12-02 | 1067459 (Shantanu Basu, astrophysics, University of Western Ontario) | localization | The record mixes in another author's cond-mat papers (non-Hermitian and quasiperiodic chains, primary cond-mat), which the primary-category rule cannot catch | 9 of 30 |
+| (none) | | | | |
+
+Removed: 2026-12-02 (Phase 16), 1067459 (Shantanu Basu), localization, added the same day because the record mixes in
+another author's cond-mat papers. The profile subject check (the record lists astro-ph only) now drops him, as it does
+Jing-Xiu Wang (1046256, quantum chaos) and Zhicheng Tang (1257693, localization; also a current PhD position). Prefer a
+rule to an override; `out/review.json` (more than 150 recent papers, a likely merged record) lists candidates to check.

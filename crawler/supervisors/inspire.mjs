@@ -1,16 +1,37 @@
 // Phase 15: INSPIRE literature and author records for "Find a supervisor". Metadata is CC0. Every request goes
 // through crawler/lib/http.mjs (project UA, robots.txt, one request per host every 2 s) and names its `fields=`,
 // so an author record's email addresses are never even fetched.
-import { resolveInstitutions } from '../adapters/inspire.mjs';
+import { institutionName } from '../adapters/inspire.mjs';
 import { MAX_AUTHORS } from './aggregate.mjs';
 
 const API = 'https://inspirehep.net/api';
-const PAPER_FIELDS = 'control_number,titles.title,abstracts.value,arxiv_eprints.categories,earliest_date,authors.record';
-const AUTHOR_FIELDS = 'control_number,name.value,name.preferred_name,positions.rank,positions.current,positions.institution,positions.record,urls.value,ids';
+const PAPER_FIELDS = 'control_number,titles.title,abstracts.value,arxiv_eprints.categories,earliest_date,authors.record,authors.affiliations.record,authors.affiliations.value';
+const AUTHOR_FIELDS = 'control_number,name.value,name.preferred_name,positions.rank,positions.current,positions.institution,positions.record,urls.value,ids,arxiv_categories';
 const PAGE = 250;
+// Bump when authorOf keeps more of the record: cached records of an older version are read again.
+export const AUTHOR_VERSION = 2; // 2: past ranks and arXiv categories (Phase 16)
 const CAP = 10_000; // INSPIRE pages stop at 10,000 results: a window bigger than that is split
 
 const recid = (ref) => /\/(\d+)$/.exec(ref ?? '')?.[1] ?? null;
+
+/**
+ * An author's affiliations on one paper, as INSPIRE institution record ids. "Unlisted, …" is INSPIRE's placeholder
+ * for an institution without a record: it says nothing, so it is left out, as is an affiliation without a record.
+ */
+export const affIds = (author) => [...new Set((author?.affiliations ?? [])
+  .filter((x) => !/^Unlisted\b/i.test(x.value ?? ''))
+  .map((x) => recid(x.record?.$ref)).filter(Boolean))];
+
+/** id -> affiliation ids, for the authors of one paper who have any (Phase 16: stale profiles). */
+const affOf = (m) => {
+  const out = {};
+  for (const a of m.authors ?? []) {
+    const id = recid(a.record?.$ref);
+    const ids = affIds(a);
+    if (id && ids.length) out[id] = ids;
+  }
+  return out;
+};
 
 /** One INSPIRE literature hit -> the reduced paper the aggregation needs (no text kept after matching). */
 export function paperOf(hit) {
@@ -22,6 +43,7 @@ export function paperOf(hit) {
     // INSPIRE lists the arXiv primary category first (checked against arXiv, 2026-12-02).
     primary: m.arxiv_eprints?.[0]?.categories?.[0] ?? null,
     authors: [...new Set((m.authors ?? []).map((a) => recid(a.record?.$ref)).filter(Boolean))],
+    aff: affOf(m),
     text: [m.titles?.[0]?.title, m.abstracts?.[0]?.value].filter(Boolean).join('. '),
   };
 }
@@ -68,7 +90,7 @@ export async function sweepWindow(http, [from, to], match, { log } = {}) {
   return papers;
 }
 // Only what the aggregation needs is kept: no titles, no abstracts.
-const compact = (p, match) => ({ id: p.id, date: p.date.slice(0, 10), authors: p.authors, concepts: match(p) });
+const compact = (p, match) => ({ id: p.id, date: p.date.slice(0, 10), authors: p.authors, ...(p.aff && Object.keys(p.aff).length ? { aff: p.aff } : {}), concepts: match(p) });
 
 /**
  * Subset read (branch tests): each concept's own query (its query words in title or abstract, its arXiv
@@ -88,11 +110,19 @@ export async function readConcepts(http, concepts, { since, matcher, log }) {
   return [...papers.values()];
 }
 
-/** Recent papers (<= 10 authors) of one author: the share's denominator in a subset read. */
-export async function recentCount(http, author, since) {
+/**
+ * One author's recent papers (<= 10 authors), in a subset read: how many (the share's denominator), and the
+ * affiliations on the most recent ones that carry one (newest first; Phase 16: stale profiles). One request.
+ */
+export async function recentOf(http, author, since) {
   const q = `authors.record.$ref:${author} and de >= ${since} and ac 1->${MAX_AUTHORS}`;
-  const { data } = await http.json(`${API}/literature?size=1&fields=control_number&q=${encodeURIComponent(q)}`, { conditional: false });
-  return data.hits.total;
+  const { data } = await http.json(`${API}/literature?size=10&sort=mostrecent&fields=control_number,earliest_date,authors.record,authors.affiliations.record,authors.affiliations.value&q=${encodeURIComponent(q)}`, { conditional: false });
+  const latest = [];
+  for (const h of data.hits.hits) {
+    const ids = affIds((h.metadata.authors ?? []).find((x) => recid(x.record?.$ref) === String(author)));
+    if (ids.length) latest.push({ date: (h.metadata.earliest_date ?? '').slice(0, 10), ids });
+  }
+  return { total: data.hits.total, latest: latest.slice(0, 2) };
 }
 
 /** Author records, 50 per request; only name, positions, urls and ids (never email addresses). */
@@ -113,15 +143,56 @@ export function authorOf(m, now = new Date()) {
   return {
     name: m.name?.preferred_name ?? flipName(m.name?.value),
     positions: (m.positions ?? []).filter((p) => p.current).map((p) => ({ rank: p.rank ?? null, current: true, institution: p.institution ?? null, inst: recid(p.record?.$ref) })),
+    // Ranks of past positions (Phase 16: an earlier POSTDOC lets a current position with no rank be listed).
+    past: [...new Set((m.positions ?? []).filter((p) => !p.current && p.rank).map((p) => p.rank))],
+    // The arXiv categories on the profile (Phase 16: at least one must be in the concept's fields).
+    cats: [...new Set(m.arxiv_categories ?? [])],
     urls: (m.urls ?? []).map((u) => u.value).filter((u) => typeof u === 'string' && !u.includes('@')),
     orcid,
     at: now.toISOString().slice(0, 10),
+    v: AUTHOR_VERSION,
   };
 }
 const flipName = (v) => (v && v.includes(',') ? v.split(',').map((x) => x.trim()).reverse().join(' ') : v ?? null);
 
-/** Institution records (full name, country) through the jobs adapter's resolver and cache. */
-export const institutions = (http, ids, cache, log) => resolveInstitutions(ids, { http, cache, log });
+const INST_TTL_DAYS = 90;
+/**
+ * Institution records: full name, country, INSPIRE's institution_type (Phase 16: "rank not recorded" is listed at a
+ * University or Research Center only) and the parent record. 100 per request, cached for 90 days under their own key (the jobs adapter's
+ * cache entries carry no type).
+ */
+export async function institutions(http, ids, cache, log, now = new Date()) {
+  const out = new Map();
+  const missing = [];
+  for (const id of ids) {
+    const c = await cache.get(`inspire-inst:v3:${id}`);
+    if (c && Date.parse(now) - Date.parse(c.at) < INST_TTL_DAYS * 864e5) out.set(id, c); else missing.push(id);
+  }
+  for (let i = 0; i < missing.length; i += 100) {
+    const chunk = missing.slice(i, i + 100);
+    try {
+      const { data } = await http.json(`${API}/institutions?size=100&fields=control_number,institution_hierarchy,institution_type,addresses.country_code,related_records&q=${encodeURIComponent(`control_number:(${chunk.join(' OR ')})`)}`, { conditional: false });
+      for (const h of data.hits?.hits ?? []) {
+        const rec = institutionOf(h.metadata, now);
+        out.set(String(h.metadata.control_number), rec);
+        await cache.set(`inspire-inst:v3:${h.metadata.control_number}`, rec);
+      }
+    } catch (e) {
+      log?.(`institution records unavailable (${e.message})`);
+    }
+  }
+  if (missing.length) log?.(`looked up ${missing.length} institution records`);
+  return out;
+}
+/** One INSPIRE institution record -> {name, country, type}. */
+export const institutionOf = (m, now = new Date()) => ({
+  name: institutionName(m),
+  country: m.addresses?.[0]?.country_code ?? null,
+  type: m.institution_type?.[0] ?? null,
+  // INSPIRE's curated parent link ("Cornell U., Phys. Dept." -> "Cornell U."): one institute, for stale profiles.
+  parent: recid((m.related_records ?? []).find((r) => r.relation === 'parent')?.record?.$ref) ?? null,
+  at: now.toISOString(),
+});
 
 /**
  * A position with no institution record link ("Princeton U." typed in): look the name up as an ICN; failing that, a
@@ -130,17 +201,18 @@ export const institutions = (http, ids, cache, log) => resolveInstitutions(ids, 
 export async function institutionsByName(http, names, cache, log) {
   const out = new Map();
   for (const name of names) {
-    const key = `inspire-inst-name:${name}`;
+    const key = `inspire-inst-name:v2:${name}`;
     const hit = await cache.get(key);
     if (hit) { out.set(name, hit); continue; }
     const clean = name.replace(/"/g, '');
-    const find = async (q) => (await http.json(`${API}/institutions?size=1&fields=control_number,institution_hierarchy,addresses.country_code&q=${encodeURIComponent(q)}`, { conditional: false })).data.hits?.hits?.[0]?.metadata;
+    const find = async (q) => (await http.json(`${API}/institutions?size=1&fields=control_number,institution_hierarchy,institution_type,addresses.country_code&q=${encodeURIComponent(q)}`, { conditional: false })).data.hits?.hits?.[0]?.metadata;
     try {
       // The ICN first (exact, full name too); else a free-text search, of which only the country is taken.
       const icn = await find(`legacy_ICN:"${clean}"`);
       const text = icn ? null : await find(clean);
-      const rec = icn ? { name: (icn.institution_hierarchy ?? []).map((x) => x.name).filter(Boolean).reverse().join(', ') || name, country: icn.addresses?.[0]?.country_code ?? null }
-        : { name, country: text?.addresses?.[0]?.country_code ?? null };
+      // The type only from an exact ICN match: a free-text hit may be another institution.
+      const rec = icn ? { name: (icn.institution_hierarchy ?? []).map((x) => x.name).filter(Boolean).reverse().join(', ') || name, country: icn.addresses?.[0]?.country_code ?? null, type: icn.institution_type?.[0] ?? null }
+        : { name, country: text?.addresses?.[0]?.country_code ?? null, type: null };
       await cache.set(key, rec);
       out.set(name, rec);
     } catch (e) {

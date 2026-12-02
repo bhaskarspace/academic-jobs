@@ -9,12 +9,26 @@ exclude: []
 # record that has another author's papers mixed in. `papers` is the number of topic papers the record had for the
 # concept when the override was added: the daily build logs a warning when that number changes or the person drops
 # out of the weekly data, so the override can be removed once INSPIRE fixes the record. Listed in docs/AUDIT.md.
-overrides:
-  - inspire: 1067459   # Shantanu Basu (astrophysics, University of Western Ontario)
-    concept: localization
-    reason: INSPIRE record mixes in another author's cond-mat papers
-    papers: 9
-    added: 2026-12-02
+overrides: []
+# (2026-12-02: Shantanu Basu, 1067459, localization, removed in Phase 16: the profile subject check drops him, as his
+# INSPIRE profile lists astro-ph only.)
+
+# umbrellas: bodies that are not one institute (a university system, an academy of institutes). A name that is only
+# one of these, after its unit parts ("Department of Physics") are dropped, matches no open position: "University of
+# California" with no campus would otherwise show every UC campus's posts. Matched on the whole name.
+umbrellas:
+  - University of California
+  - Chinese Academy of Sciences
+  - University of Chinese Academy of Sciences
+  - Max Planck Society
+  - CNRS
+  - CSIC
+  - INFN
+  - Russian Academy of Sciences
+  - Polish Academy of Sciences
+  - Helmholtz Association
+  - State University of New York
+  - University of Texas System
 
 # Per-concept arXiv categories for the supervisor lists only (the job search keeps concepts/physics.yaml's fields).
 # A paper counts for a concept when its primary category starts with one of these (cross-lists never count).
@@ -28,7 +42,7 @@ concepts:
 # minPrecision of OpenAlex's "estimated faculty" hold a current SENIOR/JUNIOR/STAFF position in INSPIRE, measured on
 # at least minMatched people.
 # ship: false keeps every OpenAlex row off the site whatever the check says (decided 2026-12-02: INSPIRE people only
-# until Phase 16, which tightens "estimated faculty" and measures it on hand-checked samples). The weekly read still
+# until Phase 17, which tightens "estimated faculty" and measures it on hand-checked samples). The weekly read still
 # collects OpenAlex data, for that measurement.
 openalex:
   ship: false

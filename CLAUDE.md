@@ -73,13 +73,17 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
 - `crawler/supervisors/` (Phase 15, "Find a supervisor"): `run.mjs` is the weekly read (INSPIRE literature in monthly
   windows + author records; OpenAlex condensed-matter and mathematical-physics works + authors), `aggregate.mjs` the
   pure part (concept matching with the site's matcher, on the paper's primary arXiv category only, counts, "mainly" from one third, ≥ 2 topic papers, current
-  SENIOR/JUNIOR/STAFF, OpenAlex "estimated faculty"). `.github/workflows/supervisors.yml` (weekly, Sunday 01:17 UTC;
+  SENIOR/JUNIOR/STAFF and no current student position, or an unranked current position after a postdoc ("rank not recorded": a University or
+  Research Center, ≥ 5 recent papers); the institution on both latest papers when it differs from the profile's ("from recent papers", rank then
+  not recorded; `crawler/supervisors/institutes.mjs`); the profile's arXiv categories, when listed, must include one of the topic's fields
+  (skipped for ≤ 150 recent papers, a third or more on the topic); more than 150 recent papers goes to `out/review.json`, report only; OpenAlex "estimated faculty"). "Open positions here": PhD/postdoc/faculty/fellowship
+  posts in the topic's fields at the person's own institute (`umbrellas:` never match). `.github/workflows/supervisors.yml` (weekly, Sunday 01:17 UTC;
   first full read by dispatch with `full`; on a branch it writes `supervisors-test/<branch>` and takes `concepts` for
   a subset read) keeps its data on the orphan `supervisors-data` branch (one force-pushed commit; never main).
   `crawl.yml` reads that branch and `tools/supervisors.mjs` joins it with the open positions into
   `dist/supervisors/`. `config/supervisors.yaml`: `exclude:` (removal requests only), `overrides:` (our per-concept corrections where an
   INSPIRE record is wrong; never shown; the build warns when the record changes; listed in `docs/AUDIT.md`), per-concept `categories:`
-  overrides, the OpenAlex precision gate, `openalex.ship` (off until Phase 16). Never an email address (any "@" in the output fails
+  overrides, the OpenAlex precision gate, `openalex.ship` (off until Phase 17). Never an email address (any "@" in the output fails
   `check-emails --supervisors`), never citations in the order, never an API call from the browser. The OpenAlex key
   lives only in the workflow's environment; `openalex.mjs` redacts it from every log line and error.
 - `tools/eval/` and `eval/` (Phase 12): the labelled evaluation (see `eval/README.md`). The frozen corpus, vectors and

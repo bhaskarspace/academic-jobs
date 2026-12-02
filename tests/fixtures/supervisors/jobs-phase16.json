@@ -1,0 +1,382 @@
+[
+ {
+  "t": "Assistant/Associate Professor of Computer Science in Artificial Intelligence and Machine Learning",
+  "i": "Brandeis University, Computer Science Department",
+  "c": "US",
+  "cat": [
+   "fac:h"
+  ],
+  "f": [
+   "cs"
+  ],
+  "roll": 1,
+  "u": "https://academicjobsonline.org/ajo/jobs/33480"
+ },
+ {
+  "t": "Faculty Leave Fellowship",
+  "i": "Brandeis University, Crown Center for Middle East Studies",
+  "c": "US",
+  "cat": [
+   "fel:h",
+   "fac:m"
+  ],
+  "f": [
+   "econ",
+   "humanities"
+  ],
+  "gen": 1,
+  "d": "2026-12-15",
+  "u": "https://academicjobsonline.org/ajo/jobs/32683"
+ },
+ {
+  "t": "Assistant Professor of American Jewish History",
+  "i": "Brandeis University, Department of History",
+  "c": "US",
+  "cat": [
+   "fac:h"
+  ],
+  "gen": 1,
+  "d": "2027-10-01",
+  "u": "https://academicjobsonline.org/ajo/jobs/32372"
+ },
+ {
+  "t": "Assistant Professor in Engineering",
+  "i": "Brandeis University, Engineering",
+  "c": "US",
+  "cat": [
+   "fac:h"
+  ],
+  "f": [
+   "eng"
+  ],
+  "roll": 1,
+  "u": "https://academicjobsonline.org/ajo/jobs/33364"
+ },
+ {
+  "t": "Assistant Professor in Vision Engineering",
+  "i": "Brandeis University, Engineering",
+  "c": "US",
+  "cat": [
+   "fac:h"
+  ],
+  "f": [
+   "eng"
+  ],
+  "roll": 1,
+  "u": "https://academicjobsonline.org/ajo/jobs/33376"
+ },
+ {
+  "t": "Florence Levy Kay Postdoctoral Fellowship, 2027-2029: Computer Music and Engineering (MUS/ENGR)",
+  "i": "Brandeis University, Music and Engineering",
+  "c": "US",
+  "cat": [
+   "pd:h",
+   "fel:m"
+  ],
+  "f": [
+   "eng"
+  ],
+  "gen": 1,
+  "roll": 1,
+  "u": "https://academicjobsonline.org/ajo/jobs/33084"
+ },
+ {
+  "t": "Recruitment to the post of A.O. & AAO-I on Deputation basis Advt.14/2026",
+  "i": "Saha Institute of Nuclear Physics",
+  "c": "IN",
+  "cat": [
+   "oth:l"
+  ],
+  "gen": 1,
+  "u": "https://www.saha.ac.in/web/portal/applications/vacancy/file/Advt.%20A.O.%20&%20AAO-I%20Deputation%20Advt.14.2026.pdf"
+ },
+ {
+  "t": "Recruitment to Scientific,Technical, Administrative, Auxiliary Categories (Advt.:11/2026)",
+  "i": "Saha Institute of Nuclear Physics",
+  "c": "IN",
+  "cat": [
+   "oth:m"
+  ],
+  "u": "https://www.saha.ac.in/web/portal/applications/vacancy/file/Advt.11.2026.pdf"
+ },
+ {
+  "t": "Postdoctoral Position in Theoretical Cosmology and Gravitational-Wave Physics",
+  "i": "Chinese Academy of Sciences, Institute of Theoretical Physics",
+  "c": "CN",
+  "cat": [
+   "pd:h"
+  ],
+  "f": [
+   "astro-ph",
+   "cond-mat",
+   "gr-qc",
+   "hep-th",
+   "physics"
+  ],
+  "d": "2027-01-10",
+  "u": "https://inspirehep.net/jobs/3231606"
+ },
+ {
+  "t": "Postdoctoral Position in Theoretical Physics",
+  "i": "Chinese Academy of Sciences, Institute of High Energy Physics",
+  "c": "CN",
+  "cat": [
+   "pd:h"
+  ],
+  "f": [
+   "gr-qc",
+   "hep-ph",
+   "hep-th",
+   "physics",
+   "quant-ph"
+  ],
+  "gen": 1,
+  "d": "2027-04-01",
+  "u": "https://inspirehep.net/jobs/3231022"
+ },
+ {
+  "t": "Faculty Positions Available in 2027",
+  "i": "Chinese Academy of Sciences, Institute of Theoretical Physics",
+  "c": "CN",
+  "cat": [
+   "fac:h"
+  ],
+  "f": [
+   "physics"
+  ],
+  "gen": 1,
+  "d": "2026-12-31",
+  "u": "https://inspirehep.net/jobs/3227300"
+ },
+ {
+  "t": "Postdoctoral Positions Available in 2027",
+  "i": "Chinese Academy of Sciences, Institute of Theoretical Physics",
+  "c": "CN",
+  "cat": [
+   "pd:h"
+  ],
+  "f": [
+   "astro-ph",
+   "cond-mat",
+   "cs",
+   "econ",
+   "gr-qc",
+   "hep-ex",
+   "hep-lat",
+   "hep-ph",
+   "hep-th",
+   "math",
+   "math-ph",
+   "nlin",
+   "nucl-ex",
+   "nucl-th",
+   "physics",
+   "quant-ph",
+   "stat"
+  ],
+  "gen": 1,
+  "d": "2027-02-10",
+  "u": "https://inspirehep.net/jobs/3227083"
+ },
+ {
+  "t": "Postdoctoral Position in Experimental Particle Physics",
+  "i": "Chinese Academy of Sciences, Institute of Theoretical Physics",
+  "c": "CN",
+  "cat": [
+   "pd:h"
+  ],
+  "f": [
+   "hep-ex",
+   "physics"
+  ],
+  "gen": 1,
+  "d": "2027-03-31",
+  "u": "https://inspirehep.net/jobs/3223142"
+ },
+ {
+  "t": "Postdoctoral Position in Theoretical Particle Physics and Astroparticle Physics Group",
+  "i": "Chinese Academy of Sciences, Institute of Theoretical Physics",
+  "c": "CN",
+  "cat": [
+   "pd:h"
+  ],
+  "f": [
+   "astro-ph",
+   "hep-ph",
+   "physics"
+  ],
+  "d": "2027-01-31",
+  "u": "https://inspirehep.net/jobs/3223141"
+ },
+ {
+  "t": "Postdoctoral Position in Atmospheric Neutrinos and Mass Ordering at JUNO",
+  "i": "Chinese Academy of Sciences, Institute of High Energy Physics",
+  "c": "CN",
+  "cat": [
+   "pd:h"
+  ],
+  "f": [
+   "hep-ex",
+   "nucl-ex",
+   "physics"
+  ],
+  "d": "2027-02-28",
+  "u": "https://inspirehep.net/jobs/3219285"
+ },
+ {
+  "t": "Postdoc position on effective field theory, scattering amplitude, precision calculation and collider physics",
+  "i": "Chinese Academy of Sciences, Institute of Theoretical Physics",
+  "c": "CN",
+  "cat": [
+   "pd:h"
+  ],
+  "f": [
+   "cond-mat",
+   "hep-ex",
+   "hep-ph",
+   "hep-th",
+   "physics"
+  ],
+  "d": "2026-12-31",
+  "u": "https://inspirehep.net/jobs/3216099"
+ },
+ {
+  "t": "Postdoctoral Position in Dark Matter Physics and Computational Astrophysics",
+  "i": "Chinese Academy of Sciences, Purple Mountain Observatory",
+  "c": "CN",
+  "cat": [
+   "pd:h"
+  ],
+  "f": [
+   "astro-ph",
+   "physics"
+  ],
+  "d": "2026-12-25",
+  "u": "https://inspirehep.net/jobs/3171411"
+ },
+ {
+  "t": "Postdoctoral Positions in Neutrino Physics",
+  "i": "Institute of High Energy Physics of the Chinese Academy of Sciences, Neutrino Group",
+  "c": "CN",
+  "cat": [
+   "pd:h"
+  ],
+  "f": [
+   "physics"
+  ],
+  "d": "2027-06-01",
+  "u": "https://academicjobsonline.org/ajo/jobs/29978"
+ },
+ {
+  "t": "Postdoc Position in QCD",
+  "i": "University of California",
+  "c": "US",
+  "cat": [
+   "pd:h"
+  ],
+  "f": [
+   "hep-ex",
+   "hep-ph",
+   "nucl",
+   "physics"
+  ],
+  "d": "2026-12-15",
+  "u": "https://inspirehep.net/jobs/3231654"
+ },
+ {
+  "t": "Postdoctoral Fellowship in Particle Cosmology",
+  "i": "University of Pennsylvania",
+  "c": "US",
+  "cat": [
+   "pd:h",
+   "fel:m"
+  ],
+  "f": [
+   "astro-ph",
+   "hep-ph",
+   "hep-th",
+   "physics"
+  ],
+  "d": "2026-12-10",
+  "u": "https://inspirehep.net/jobs/3232706"
+ },
+ {
+  "t": "Tenure-Track Assistant, Associate or Professor",
+  "i": "Pennsylvania State University, Computer Science and Engineering",
+  "c": "US",
+  "cat": [
+   "fac:h"
+  ],
+  "f": [
+   "eng"
+  ],
+  "roll": 1,
+  "u": "https://academicjobsonline.org/ajo/jobs/33419"
+ },
+ {
+  "t": "Tenured/Tenure line Positions in Interdisciplinary Research \"and\" Quantum (ICDS Co-hire)",
+  "i": "Pennsylvania State University, Computer Science and Engineering",
+  "c": "US",
+  "cat": [
+   "fac:h"
+  ],
+  "f": [
+   "cs"
+  ],
+  "roll": 1,
+  "u": "https://academicjobsonline.org/ajo/jobs/33137"
+ },
+ {
+  "t": "Assistant Professor of Physics (Tenure/Tenure-Track)",
+  "i": "Pennsylvania State University, Physics Department",
+  "c": "US",
+  "cat": [
+   "fac:h"
+  ],
+  "f": [
+   "physics"
+  ],
+  "roll": 1,
+  "u": "https://academicjobsonline.org/ajo/jobs/32889"
+ },
+ {
+  "t": "Associate/Professor of Physics (Tenure/Tenure-Track)",
+  "i": "Pennsylvania State University, Physics Department",
+  "c": "US",
+  "cat": [
+   "fac:h"
+  ],
+  "f": [
+   "physics"
+  ],
+  "roll": 1,
+  "u": "https://academicjobsonline.org/ajo/jobs/32892"
+ },
+ {
+  "t": "Postdoctoral Fellow - Center for Theory of Emergent Quantum Matter",
+  "i": "Pennsylvania State University, Physics Department",
+  "c": "US",
+  "cat": [
+   "pd:h"
+  ],
+  "f": [
+   "physics"
+  ],
+  "d": "2027-04-06",
+  "u": "https://academicjobsonline.org/ajo/jobs/32970"
+ },
+ {
+  "t": "Postdoctoral Scholar - Particle Astrophysics - Wissel Lab",
+  "i": "Pennsylvania State University, Physics Department",
+  "c": "US",
+  "cat": [
+   "pd:h"
+  ],
+  "f": [
+   "physics"
+  ],
+  "gen": 1,
+  "d": "2027-02-01",
+  "u": "https://academicjobsonline.org/ajo/jobs/31726"
+ }
+]
