@@ -72,9 +72,11 @@ const { writeSupervisors } = await import('./supervisors.mjs');
 const supCfg = (await (await import('../crawler/lib/config.mjs')).loadYaml('config/supervisors.yaml')) ?? {};
 const sup = await writeSupervisors({
   dataDir: supervisorsDir, outDir: path.join(out, 'supervisors'), docs: idx.docs, built,
-  config: { exclude: supCfg.exclude ?? [], regions: cfg.regions, aliases: cfgAll.institutions?.aliases ?? {}, openalex: supCfg.openalex?.ship === true },
+  config: { exclude: supCfg.exclude ?? [], overrides: supCfg.overrides ?? [], regions: cfg.regions, aliases: cfgAll.institutions?.aliases ?? {}, openalex: supCfg.openalex?.ship === true },
 });
 console.error(`supervisors: ${sup.concepts.length ? sup.concepts.map((c) => `${c.id} ${c.n}`).join(', ') : 'no data yet'}`);
+// An override whose INSPIRE record changed: an annotation on the Actions run, so it is seen and can be removed.
+for (const w of sup.warnings) console.error(`${process.env.GITHUB_ACTIONS ? '::warning title=Supervisor override::' : 'warning: '}${w}`);
 
 const appSize = (await readFile(path.join(out, 'app.js'))).length;
 const { gzipSync } = await import('node:zlib');

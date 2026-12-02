@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Browser smoke test of dist/ (or a live URL): loads the page, runs the acceptance queries and
 // saves screenshots. Usage: node tools/smoke.mjs [--url https://codebpr.com/academic-jobs/] [--shots DIR]
+import { loadYaml } from '../crawler/lib/config.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -244,6 +245,13 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
     const nums = ps.map((p) => Number(/^(\d+) of (\d+) recent papers on this topic · (mainly|partly)/.exec(p.counts)?.[1] ?? NaN));
     check(`supervisors (${cid}): every entry says "N of M recent papers on this topic" and mainly/partly`, ps.length > 0 && nums.every((n) => n >= 2), ps[0]?.counts);
     check('… ordered by topic papers (most first)', nums.every((n, i) => i === 0 || nums[i - 1] >= n), nums.slice(0, 12).join(' '));
+    // Per-concept overrides (config/supervisors.yaml): the person never appears in that concept's list.
+    const { overrides = [] } = (await loadYaml('config/supervisors.yaml')) ?? {};
+    for (const o of overrides) {
+      if (!withPeople.some((c) => c.id === o.concept)) continue;
+      const list = await (await fetch(`${base}supervisors/${o.concept}.json`)).json();
+      check(`override: inspire:${o.inspire} is not listed under ${o.concept}`, !list.people.some((p) => String(p.inspire) === String(o.inspire)));
+    }
     check('… every entry has a "Request removal" link to the issue form', ps.every((p) => /issues\/new\?template=supervisor-removal\.yml/.test(p.removal)));
     const shares = ps.map((p) => /(\d+) of (\d+) recent papers on this topic · (mainly|partly)/.exec(p.counts)).filter(Boolean);
     check('… "mainly" exactly when at least a third of their recent papers are on the topic', shares.every((m) => (Number(m[1]) / Number(m[2]) >= 1 / 3 - 1e-9) === (m[3] === 'mainly')));

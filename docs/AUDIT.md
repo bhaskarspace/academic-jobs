@@ -316,3 +316,14 @@ Not job sources: people who publish on a topic now. Read weekly by `.github/work
 | INSPIRE-HEP literature | `inspirehep.net/api/literature`, `q=de >= … and de < … and ac 1->10` per month (10,000-result paging cap: a bigger window is halved), `fields=` titles, abstracts, arXiv categories, earliest date, author record refs | `/api/literature` and `/api/authors` allowed (`Disallow` covers accounts, submissions, holdingpen, workflows, tools). Metadata CC0. 15 requests per 5 s allowed; we keep 1 per 2 s | title + abstract matched locally with the site's concept matcher, then dropped (only paper id, date, author ids and matched concepts are stored) | **Include** |
 | INSPIRE-HEP authors | `inspirehep.net/api/authors?q=control_number:(… OR …)`, 50 per request, `fields=` name, positions, urls, ids | As above. **Author records hold email addresses**: never requested (`fields=` leaves them out), and any "@" in an output file fails the run | current position (rank SENIOR/JUNIOR/STAFF kept), institution, homepage, ORCID | **Include** |
 | OpenAlex works and authors | `api.openalex.org/works?filter=…primary_topic.subfield.id:3104\|2610,authors_count:<11…` by cursor; `/authors?filter=openalex:…`, 100 per call | robots.txt allows all. Data CC0. Free API key (repo secret `OPENALEX_API_KEY`, $1/day): about $0.0001 per plain call, $0.001 with a search filter. The key is never logged or written | title + abstract (inverted index), subfield, authorships; author's last known institution (type, country), works per year. No career stage: "estimated faculty", always labelled | **Include** for condensed matter and mathematical physics, per concept only when its precision check passes |
+
+### Supervisor overrides (`config/supervisors.yaml` `overrides:`)
+
+Our own corrections where INSPIRE's data is wrong for one person and one concept. They are not removal requests (those
+go in `exclude:`, which hides a person everywhere). An override is not shown on the page. The daily build logs a
+warning (an annotation on the crawl run) when the record's topic-paper count differs from `papers` or the person drops
+out of the weekly data. That is the moment to check INSPIRE and remove the override.
+
+| Added | INSPIRE author | Concept | Why | Topic papers when added |
+|---|---|---|---|---|
+| 2026-12-02 | 1067459 (Shantanu Basu, astrophysics, University of Western Ontario) | localization | The record mixes in another author's cond-mat papers (non-Hermitian and quasiperiodic chains, primary cond-mat), which the primary-category rule cannot catch | 9 of 30 |

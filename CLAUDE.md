@@ -77,7 +77,8 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   first full read by dispatch with `full`; on a branch it writes `supervisors-test/<branch>` and takes `concepts` for
   a subset read) keeps its data on the orphan `supervisors-data` branch (one force-pushed commit; never main).
   `crawl.yml` reads that branch and `tools/supervisors.mjs` joins it with the open positions into
-  `dist/supervisors/`. `config/supervisors.yaml`: `exclude:` (removal requests), per-concept `categories:`
+  `dist/supervisors/`. `config/supervisors.yaml`: `exclude:` (removal requests only), `overrides:` (our per-concept corrections where an
+  INSPIRE record is wrong; never shown; the build warns when the record changes; listed in `docs/AUDIT.md`), per-concept `categories:`
   overrides, the OpenAlex precision gate, `openalex.ship` (off until Phase 16). Never an email address (any "@" in the output fails
   `check-emails --supervisors`), never citations in the order, never an API call from the browser. The OpenAlex key
   lives only in the workflow's environment; `openalex.mjs` redacts it from every log line and error.
