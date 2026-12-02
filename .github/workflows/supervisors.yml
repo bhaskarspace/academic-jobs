@@ -36,7 +36,7 @@ env:
 jobs:
   read:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 350   # GitHub's limit is 360; a full read is about 3 h (measured 2026-12-02, see PLAN.md)
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -57,8 +57,11 @@ jobs:
             echo "No $DATA_BRANCH yet: starting empty."
           fi
 
+      # A full read cut short keeps what it read: the months already read are pushed below, and the next dispatch
+      # with `full` resumes from them (months read in the last 7 days are not read again).
       - name: Read INSPIRE and OpenAlex
-        timeout-minutes: 120
+        id: read
+        timeout-minutes: 320
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           FULL: ${{ inputs.full }}
@@ -70,22 +73,26 @@ jobs:
           node crawler/supervisors/run.mjs $ARGS
 
       - name: No email addresses, no key
+        id: check
+        if: always() && steps.read.outcome != 'skipped'
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: node tools/check-emails.mjs --supervisors .supervisors
 
       - name: Report
+        if: always() && steps.read.outcome != 'skipped'
         run: |
           {
             echo '### Find a supervisor'
+            [ "${{ steps.read.outcome }}" = success ] || echo "**The read did not finish (${{ steps.read.outcome }}); the months read so far are kept. Dispatch again with \`full\` to resume.**"
             echo '```json'
-            cat .supervisors/out/report.json
+            cat .supervisors/out/report.json 2>/dev/null || echo '{}'
             echo
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the output (branch runs)
-        if: github.ref_name != 'main'
+        if: github.ref_name != 'main' && steps.read.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
           name: supervisors-test-${{ github.run_id }}
@@ -93,6 +100,7 @@ jobs:
           retention-days: 7
 
       - name: Push data branch (single orphan commit, force-pushed)
+        if: always() && steps.check.outcome == 'success'
         env:
           TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
