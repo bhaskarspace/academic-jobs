@@ -2,6 +2,7 @@
 // `supervisors-data` branch, checked out by crawl.yml) and the jobs index it has just built, and writes
 // dist/supervisors/<concept>.json and dist/supervisors/index.json:
 //   - the exclude list (config/supervisors.yaml) applied again, so a removal is live at the next daily build;
+//   - per-concept overrides (our corrections where INSPIRE's record is wrong), checked against the weekly data;
 //   - OpenAlex rows (estimated faculty) only when config/supervisors.yaml `openalex.ship` is on (off until Phase 16)
 //     and the concept's precision check passed (`openalexShipped`);
 //   - region keys (config/regions.yaml) from the institution's country;
@@ -36,9 +37,10 @@ export function makeInstitutionMatch(aliases = {}) {
 }
 
 /** The shipped list for one concept. Pure: tested with fixtures. */
-export function shipConcept(raw, { docs, built, exclude = [], regions = {}, aliases = {}, openalex = true }) {
+export function shipConcept(raw, { docs, built, exclude = [], overrides = [], regions = {}, aliases = {}, openalex = true }) {
   const regionOf = makeRegionMapper(regions);
   const ex = new Set(exclude.map(String));
+  const hidden = new Set(overrides.filter((o) => o.concept === raw.id).map((o) => String(o.inspire)));
   const im = makeInstitutionMatch(aliases);
   const day = built.slice(0, 10);
   const open = docs.filter((d) => d.i && !isExpired(d, day)).map((d) => ({ d, s: im.sig(d.i) }));
@@ -46,6 +48,7 @@ export function shipConcept(raw, { docs, built, exclude = [], regions = {}, alia
   for (const p of raw.people ?? []) {
     if (ex.has(p.key) || (p.inspire && ex.has(`inspire:${p.inspire}`)) || (p.openalex && ex.has(`openalex:${p.openalex}`))) continue;
     if (p.src === 'openalex' && !(openalex && raw.openalexShipped)) continue;
+    if (p.inspire && hidden.has(String(p.inspire))) continue;
     const s = im.sig(p.inst);
     const jobs = p.inst ? open.filter((o) => im.same(s, o.s)).map((o) => o.d) : [];
     // Physics and maths posts first (the people listed are physicists), then the soonest deadline.
@@ -62,18 +65,44 @@ export function shipConcept(raw, { docs, built, exclude = [], regions = {}, alia
   return { id: raw.id, label: raw.label, built: raw.built, since: raw.since, openalexShipped: Boolean(openalex && raw.openalexShipped), people };
 }
 
+/**
+ * Overrides whose INSPIRE record has changed since they were added: the person is no longer in the concept's weekly
+ * data (fewer than 2 topic papers now, or no kept position: INSPIRE may have fixed the record), or their topic-paper
+ * count differs from the one recorded. Also an override naming a concept with no data. Returns messages; pure.
+ */
+export function staleOverrides(overrides = [], raws = {}) {
+  const out = [];
+  for (const o of overrides) {
+    const who = `inspire:${o.inspire} (${o.concept})`;
+    const raw = raws[o.concept];
+    if (!raw) { out.push(`override ${who}: no weekly data for concept "${o.concept}"`); continue; }
+    const p = (raw.people ?? []).find((x) => String(x.inspire) === String(o.inspire));
+    if (!p) out.push(`override ${who}: no longer in the weekly data (INSPIRE may have fixed the record): check it and remove the override`);
+    else if (o.papers != null && p.n !== o.papers) out.push(`override ${who}: the record changed (${o.papers} topic papers when added, ${p.n} now): check whether it is still needed`);
+  }
+  return out;
+}
+
 /** Read every out/<concept>.json from the data directory and write the shipped files. Missing data: an empty index. */
 export async function writeSupervisors({ dataDir, outDir, docs, built, config }) {
   await mkdir(outDir, { recursive: true });
   const files = (await readdir(path.join(dataDir, 'out')).catch(() => [])).filter((f) => f.endsWith('.json') && f !== 'report.json');
   const index = { built: null, concepts: [] };
+  const raws = {};
   for (const f of files.sort()) {
     const raw = JSON.parse(await readFile(path.join(dataDir, 'out', f), 'utf8'));
+    raws[raw.id] = raw;
     const shipped = shipConcept(raw, { docs, built, ...config });
     await writeFile(path.join(outDir, f), JSON.stringify(shipped));
     index.built = index.built && index.built > raw.built ? index.built : raw.built;
     index.concepts.push({ id: shipped.id, label: shipped.label, n: shipped.people.length });
   }
   await writeFile(path.join(outDir, 'index.json'), JSON.stringify(index));
-  return index;
+  // Before the first weekly read there is nothing to compare with. A subset read (branch test) checks its concepts only;
+  // after a full read, an override naming a concept with no data is a mistake and is reported.
+  const report = JSON.parse(await readFile(path.join(dataDir, 'out', 'report.json'), 'utf8').catch(() => '{}'));
+  const subset = /^subset/.test(report.mode ?? '');
+  const overrides = (config.overrides ?? []).filter((o) => !subset || raws[o.concept]);
+  const warnings = files.length ? staleOverrides(overrides, raws) : [];
+  return { ...index, warnings };
 }

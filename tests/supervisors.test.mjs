@@ -12,7 +12,7 @@ import { buildVariants } from '../search/tokenize.js';
 import * as A from '../crawler/supervisors/aggregate.mjs';
 import { paperOf as inspirePaper, authorOf, months } from '../crawler/supervisors/inspire.mjs';
 import { paperOf as oaPaper, abstractText, redact, OpenAlex, worksFilter } from '../crawler/supervisors/openalex.mjs';
-import { shipConcept, makeInstitutionMatch } from '../tools/supervisors.mjs';
+import { shipConcept, makeInstitutionMatch, staleOverrides } from '../tools/supervisors.mjs';
 import { supervisorLeaks } from '../tools/check-emails.mjs';
 
 const fx = async (f) => JSON.parse(await readFile(new URL(`./fixtures/supervisors/${f}`, import.meta.url), 'utf8'));
@@ -197,4 +197,19 @@ test('a position typed in without an institution record: the ICN, else only the 
   const n = asked.length;
   await institutionsByName(http, ['Princeton U.'], cache);
   assert.equal(asked.length, n, 'cached');
+});
+
+test('per-concept overrides: hidden from that concept only; logged once the INSPIRE record changes', () => {
+  const person = { key: 'inspire:1067459', src: 'inspire', inspire: '1067459', name: 'S. B.', inst: 'X', n: 9, total: 30, share: 'partly' };
+  const other = { key: 'inspire:2', src: 'inspire', inspire: '2', name: 'Other', inst: 'Y', n: 3, total: 9, share: 'mainly' };
+  const overrides = [{ inspire: 1067459, concept: 'localization', reason: 'mixed record', papers: 9 }];
+  const ship = (id) => shipConcept({ id, label: id, built: 'x', people: [person, other] }, { docs: [], built: '2026-12-02T00:00:00Z', overrides });
+  assert.deepEqual(ship('localization').people.map((p) => p.name), ['Other']);
+  assert.deepEqual(ship('chaos').people.map((p) => p.name), ['S. B.', 'Other'], 'other concepts keep him');
+  assert.ok(!JSON.stringify(ship('localization')).includes('mixed record'), 'the reason is never shipped');
+  const raws = (people) => ({ localization: { id: 'localization', people } });
+  assert.deepEqual(staleOverrides(overrides, raws([person, other])), [], 'unchanged: quiet');
+  assert.match(staleOverrides(overrides, raws([{ ...person, n: 7 }]))[0], /9 topic papers when added, 7 now/);
+  assert.match(staleOverrides(overrides, raws([other]))[0], /no longer in the weekly data/);
+  assert.match(staleOverrides([{ ...overrides[0], concept: 'localisaton' }], raws([person]))[0], /no weekly data for concept/);
 });

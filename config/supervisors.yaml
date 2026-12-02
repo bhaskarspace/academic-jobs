@@ -4,6 +4,18 @@
 # read and again at every daily build, so a removal is live within 12 hours of being merged.
 exclude: []
 
+# overrides: our own corrections, never removal requests (those go in exclude:). Each hides one INSPIRE author from
+# one concept's list only, and is not shown on the page. Use it when INSPIRE's data is wrong for that person, e.g. a
+# record that has another author's papers mixed in. `papers` is the number of topic papers the record had for the
+# concept when the override was added: the daily build logs a warning when that number changes or the person drops
+# out of the weekly data, so the override can be removed once INSPIRE fixes the record. Listed in docs/AUDIT.md.
+overrides:
+  - inspire: 1067459   # Shantanu Basu (astrophysics, University of Western Ontario)
+    concept: localization
+    reason: INSPIRE record mixes in another author's cond-mat papers
+    papers: 9
+    added: 2026-12-02
+
 # Per-concept arXiv categories for the supervisor lists only (the job search keeps concepts/physics.yaml's fields).
 # A paper counts for a concept when its primary category starts with one of these (cross-lists never count).
 concepts:
