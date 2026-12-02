@@ -44,13 +44,29 @@ export function makeInstitutionMatch(aliases = {}, umbrellas = []) {
 }
 
 /**
- * Same institute, by INSPIRE institution record id (the stale-profile check): the same record, or two records whose
- * names the matcher calls one institute in the same country ("Freie U., Berlin (main)" and "Freie U., Berlin";
- * "Geneva U., Dept. Theor. Phys." and "U. Geneva (main)"). `insts`: id -> {name, country}.
+ * Same institute, by INSPIRE institution record id (the stale-profile check). `insts`: id -> {name, country, parent}.
+ * Each record is followed up its curated parent links to the top ("Cornell U., Phys. Dept." -> "Cornell U."); two
+ * records with the same top are one institute. When the top is an umbrella body (config/supervisors.yaml umbrellas:
+ * the Chinese Academy of Sciences), the level below it is compared instead, so two CAS institutes stay apart. Records
+ * without a link fall back to the name matcher (unit parts dropped) in the same country.
+ * Returns true, false, or null when a record's name is unknown (no judgement).
  */
 export function makeSameInstitute(insts, im) {
   const sigs = new Map();
   const sig = (id) => sigs.get(id) ?? sigs.set(id, im.sig(insts.get(id)?.name ?? '')).get(id);
-  return (x, y) => x === y || (Boolean(insts.get(x)?.name && insts.get(y)?.name)
-    && insts.get(x).country === insts.get(y).country && im.same(sig(x), sig(y)));
+  const umbrella = (id) => Boolean(insts.get(id)?.name) && sig(id).length === 0;
+  const top = (id) => {
+    const chain = [id];
+    for (let x = insts.get(id)?.parent; x && insts.has(x) && !chain.includes(x) && chain.length < 6; x = insts.get(x).parent) chain.push(x);
+    const root = chain.at(-1);
+    return umbrella(root) && chain.length >= 2 ? chain.at(-2) : root;
+  };
+  return (x, y) => {
+    if (x === y) return true;
+    if (!insts.get(x)?.name || !insts.get(y)?.name) return null;
+    const [tx, ty] = [top(x), top(y)];
+    if (tx === ty) return true;
+    if (insts.get(tx)?.country !== insts.get(ty)?.country) return false;
+    return im.same(sig(tx), sig(ty));
+  };
 }

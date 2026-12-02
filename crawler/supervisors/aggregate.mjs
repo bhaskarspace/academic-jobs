@@ -179,8 +179,9 @@ export function latestAffiliations(papers, who) {
 export function paperAffiliation(pos, latest = [], same = (a, b) => a === b) {
   if (!pos?.inst || latest.length < 2) return null;
   const [a, b] = latest;
-  if ([...a.ids, ...b.ids].some((x) => same(x, pos.inst))) return null;
-  return a.ids.find((x) => b.ids.some((y) => same(x, y))) ?? null;
+  // `same` may answer null (a record's name unknown): no judgement, no move.
+  if ([...a.ids, ...b.ids].some((x) => same(x, pos.inst) !== false)) return null;
+  return a.ids.find((x) => b.ids.some((y) => same(x, y) === true)) ?? null;
 }
 
 /**

@@ -414,7 +414,20 @@ test('follow-up 3: a stale profile: both latest papers name another institute, w
   assert.equal(b.total, 9);
   assert.deepEqual(b.latest.map((x) => x.ids), [['1080831'], ['902809']]);
   assert.equal(authors['1062363'].positions[0].inst, '907520');
-  assert.ok(same('1080831', '902809') && !same('1080831', '907520'));
+  assert.equal(same('1080831', '902809'), true, 'Fachbereich Physik -> its parent, Freie Universitat Berlin');
+  assert.equal(same('1080831', '907520'), false);
+  // One institute through INSPIRE's parent links: Harvard's particle physics laboratory and its physics department
+  // (Jordan Cotler moved to "Harvard" on the first try, by name); Cornell's physics department and Cornell.
+  assert.equal(insts.get('902835').parent, '921401');
+  assert.equal(same('902835', '908519'), true);
+  assert.equal(same('907520', '911819'), true);
+  // A record whose name is unknown: no judgement, so nobody is moved on it.
+  assert.equal(same('907520', '999999999'), null);
+  assert.equal(A.paperAffiliation({ inst: '999999999' }, b.latest, same), null);
+  // Two institutes under an umbrella body stay apart (the level below the umbrella is compared).
+  const cas = new Map([['1', { name: 'Chinese Academy of Sciences', country: 'CN' }], ['2', { name: 'Institute of High Energy Physics', country: 'CN', parent: '1' }], ['3', { name: 'Institute of Theoretical Physics', country: 'CN', parent: '1' }], ['4', { name: 'Theory Division', country: 'CN', parent: '2' }]]);
+  const sameCas = makeSameInstitute(cas, makeInstitutionMatch({}, ['Chinese Academy of Sciences']));
+  assert.deepEqual([sameCas('2', '3'), sameCas('2', '4')], [false, true]);
   const p = A.placePerson(authors['1062363'], { latest: b.latest, total: b.total, instOf, same });
   assert.equal(p.moved, '1080831');
   assert.equal(p.norank, true);

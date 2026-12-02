@@ -157,25 +157,25 @@ const flipName = (v) => (v && v.includes(',') ? v.split(',').map((x) => x.trim()
 
 const INST_TTL_DAYS = 90;
 /**
- * Institution records: full name, country and INSPIRE's institution_type (Phase 16: "rank not recorded" is listed at a
- * University or Research Center only). 100 per request, cached for 90 days under their own key (the jobs adapter's
+ * Institution records: full name, country, INSPIRE's institution_type (Phase 16: "rank not recorded" is listed at a
+ * University or Research Center only) and the parent record. 100 per request, cached for 90 days under their own key (the jobs adapter's
  * cache entries carry no type).
  */
 export async function institutions(http, ids, cache, log, now = new Date()) {
   const out = new Map();
   const missing = [];
   for (const id of ids) {
-    const c = await cache.get(`inspire-inst:v2:${id}`);
+    const c = await cache.get(`inspire-inst:v3:${id}`);
     if (c && Date.parse(now) - Date.parse(c.at) < INST_TTL_DAYS * 864e5) out.set(id, c); else missing.push(id);
   }
   for (let i = 0; i < missing.length; i += 100) {
     const chunk = missing.slice(i, i + 100);
     try {
-      const { data } = await http.json(`${API}/institutions?size=100&fields=control_number,institution_hierarchy,institution_type,addresses.country_code&q=${encodeURIComponent(`control_number:(${chunk.join(' OR ')})`)}`, { conditional: false });
+      const { data } = await http.json(`${API}/institutions?size=100&fields=control_number,institution_hierarchy,institution_type,addresses.country_code,related_records&q=${encodeURIComponent(`control_number:(${chunk.join(' OR ')})`)}`, { conditional: false });
       for (const h of data.hits?.hits ?? []) {
         const rec = institutionOf(h.metadata, now);
         out.set(String(h.metadata.control_number), rec);
-        await cache.set(`inspire-inst:v2:${h.metadata.control_number}`, rec);
+        await cache.set(`inspire-inst:v3:${h.metadata.control_number}`, rec);
       }
     } catch (e) {
       log?.(`institution records unavailable (${e.message})`);
@@ -189,6 +189,8 @@ export const institutionOf = (m, now = new Date()) => ({
   name: institutionName(m),
   country: m.addresses?.[0]?.country_code ?? null,
   type: m.institution_type?.[0] ?? null,
+  // INSPIRE's curated parent link ("Cornell U., Phys. Dept." -> "Cornell U."): one institute, for stale profiles.
+  parent: recid((m.related_records ?? []).find((r) => r.relation === 'parent')?.record?.$ref) ?? null,
   at: now.toISOString(),
 });
 

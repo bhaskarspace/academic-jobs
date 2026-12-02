@@ -143,6 +143,12 @@ const instCache = await readJson('institutions.json', {});
 const cache = { get: async (k) => instCache[k] ?? null, set: async (k, v) => { instCache[k] = v; } };
 const instIds = [...new Set([...listable.map((a) => posOf(a)?.inst), ...[...latestAff.values()].flatMap((l) => l.flatMap((x) => x.ids))].filter(Boolean))];
 const insts = await I.institutions(http, instIds, cache, log);
+// Their parents, up the curated links (a few levels at most), for "same institute".
+for (let level = 0; level < 4; level++) {
+  const up = [...new Set([...insts.values()].map((x) => x.parent).filter((x) => x && !insts.has(x)))];
+  if (!up.length) break;
+  for (const [k, v] of await I.institutions(http, up, cache, log)) insts.set(k, v);
+}
 // Positions typed in without a record link, or whose record has no country: by name.
 const unlinked = [...new Set(listable.map(posOf).filter((p) => p && (!p.inst || !insts.get(p.inst)?.country)).map((p) => p.institution).filter(Boolean))];
 const byName = await I.institutionsByName(http, unlinked, cache, log);

@@ -1287,10 +1287,6 @@
    "hits": [
     {
      "created": "2011-12-12T00:00:00+00:00",
-     "id": "1080831",
-     "links": {
-      "json": "https://inspirehep.net/api/institutions/1080831?format=json"
-     },
      "metadata": {
       "addresses": [
        {
@@ -1309,14 +1305,14 @@
        }
       ]
      },
-     "updated": "2021-06-26T01:59:44.420730+00:00"
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/1080831?format=json"
+     },
+     "updated": "2021-06-26T01:59:44.420730+00:00",
+     "id": "1080831"
     },
     {
      "created": "2005-11-10T00:00:00+00:00",
-     "id": "910394",
-     "links": {
-      "json": "https://inspirehep.net/api/institutions/910394?format=json"
-     },
      "metadata": {
       "addresses": [
        {
@@ -1326,6 +1322,15 @@
       ],
       "institution_type": [
        "University"
+      ],
+      "related_records": [
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/913279"
+        },
+        "relation": "parent"
+       }
       ],
       "legacy_ICN": "Geneva U., Dept. Theor. Phys.",
       "control_number": 910394,
@@ -1338,14 +1343,14 @@
        }
       ]
      },
-     "updated": "2025-05-27T06:48:51.082918+00:00"
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/910394?format=json"
+     },
+     "updated": "2025-05-27T06:48:51.082918+00:00",
+     "id": "910394"
     },
     {
      "created": "1998-07-01T00:00:00+00:00",
-     "id": "907520",
-     "links": {
-      "json": "https://inspirehep.net/api/institutions/907520?format=json"
-     },
      "metadata": {
       "addresses": [
        {
@@ -1355,6 +1360,15 @@
       ],
       "institution_type": [
        "University"
+      ],
+      "related_records": [
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/911819"
+        },
+        "relation": "parent"
+       }
       ],
       "legacy_ICN": "Cornell U., Phys. Dept.",
       "control_number": 907520,
@@ -1367,14 +1381,14 @@
        }
       ]
      },
-     "updated": "2025-01-03T22:42:25.273877+00:00"
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/907520?format=json"
+     },
+     "updated": "2025-01-03T22:42:25.273877+00:00",
+     "id": "907520"
     },
     {
      "created": "2013-09-06T00:00:00+00:00",
-     "id": "1252948",
-     "links": {
-      "json": "https://inspirehep.net/api/institutions/1252948?format=json"
-     },
      "metadata": {
       "addresses": [
        {
@@ -1393,14 +1407,14 @@
        }
       ]
      },
-     "updated": "2021-06-25T14:42:32.936434+00:00"
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/1252948?format=json"
+     },
+     "updated": "2021-06-25T14:42:32.936434+00:00",
+     "id": "1252948"
     },
     {
      "created": "2011-06-10T00:00:00+00:00",
-     "id": "913279",
-     "links": {
-      "json": "https://inspirehep.net/api/institutions/913279?format=json"
-     },
      "metadata": {
       "addresses": [
        {
@@ -1419,14 +1433,14 @@
        }
       ]
      },
-     "updated": "2021-06-26T01:18:41.119891+00:00"
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/913279?format=json"
+     },
+     "updated": "2021-06-26T01:18:41.119891+00:00",
+     "id": "913279"
     },
     {
-     "created": "2002-01-02T00:00:00+00:00",
-     "id": "908519",
-     "links": {
-      "json": "https://inspirehep.net/api/institutions/908519?format=json"
-     },
+     "created": "2009-10-27T00:00:00+00:00",
      "metadata": {
       "addresses": [
        {
@@ -1436,6 +1450,148 @@
       ],
       "institution_type": [
        "University"
+      ],
+      "related_records": [
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/906317"
+        },
+        "relation_freetext": "obsolete"
+       },
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/903966"
+        },
+        "relation_freetext": "obsolete"
+       }
+      ],
+      "legacy_ICN": "Cornell U.",
+      "control_number": 911819,
+      "institution_hierarchy": [
+       {
+        "name": "Cornell University"
+       }
+      ]
+     },
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/911819?format=json"
+     },
+     "updated": "2023-11-07T15:08:23.684086+00:00",
+     "id": "911819"
+    },
+    {
+     "created": "2011-07-30T00:00:00+00:00",
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "US",
+        "country": "United States"
+       }
+      ],
+      "institution_type": [
+       "University"
+      ],
+      "related_records": [
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/911922"
+        },
+        "relation_freetext": "obsolete"
+       },
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/910083"
+        },
+        "relation_freetext": "obsolete"
+       },
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/906217"
+        },
+        "relation_freetext": "obsolete"
+       },
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/905578"
+        },
+        "relation_freetext": "obsolete"
+       },
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/903497"
+        },
+        "relation_freetext": "obsolete"
+       },
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/902835"
+        },
+        "relation_freetext": "obsolete"
+       },
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/908482"
+        },
+        "relation_freetext": "obsolete"
+       },
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/908519"
+        },
+        "relation_freetext": "obsolete"
+       },
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/904809"
+        },
+        "relation_freetext": "obsolete"
+       }
+      ],
+      "legacy_ICN": "Harvard U. (main)",
+      "control_number": 921401,
+      "institution_hierarchy": [
+       {
+        "name": "Harvard University"
+       }
+      ]
+     },
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/921401?format=json"
+     },
+     "updated": "2021-06-26T06:31:23.161448+00:00",
+     "id": "921401"
+    },
+    {
+     "created": "2002-01-02T00:00:00+00:00",
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "US",
+        "country": "United States"
+       }
+      ],
+      "institution_type": [
+       "University"
+      ],
+      "related_records": [
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/921401"
+        },
+        "relation": "parent"
+       }
       ],
       "legacy_ICN": "Harvard U., Phys. Dept.",
       "control_number": 908519,
@@ -1448,14 +1604,14 @@
        }
       ]
      },
-     "updated": "2021-06-25T15:56:35.534386+00:00"
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/908519?format=json"
+     },
+     "updated": "2021-06-25T15:56:35.534386+00:00",
+     "id": "908519"
     },
     {
      "created": "1989-08-10T00:00:00+00:00",
-     "id": "902813",
-     "links": {
-      "json": "https://inspirehep.net/api/institutions/902813?format=json"
-     },
      "metadata": {
       "addresses": [
        {
@@ -1465,6 +1621,15 @@
       ],
       "institution_type": [
        "University"
+      ],
+      "related_records": [
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/913279"
+        },
+        "relation": "parent"
+       }
       ],
       "legacy_ICN": "Geneva U.",
       "control_number": 902813,
@@ -1478,14 +1643,14 @@
        }
       ]
      },
-     "updated": "2025-05-27T06:46:40.830165+00:00"
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/902813?format=json"
+     },
+     "updated": "2025-05-27T06:46:40.830165+00:00",
+     "id": "902813"
     },
     {
      "created": "1989-08-08T00:00:00+00:00",
-     "id": "902809",
-     "links": {
-      "json": "https://inspirehep.net/api/institutions/902809?format=json"
-     },
      "metadata": {
       "addresses": [
        {
@@ -1495,6 +1660,15 @@
       ],
       "institution_type": [
        "University"
+      ],
+      "related_records": [
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/1080831"
+        },
+        "relation": "parent"
+       }
       ],
       "legacy_ICN": "Freie U., Berlin",
       "control_number": 902809,
@@ -1507,14 +1681,53 @@
        }
       ]
      },
-     "updated": "2023-09-07T10:52:37.083983+00:00"
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/902809?format=json"
+     },
+     "updated": "2023-09-07T10:52:37.083983+00:00",
+     "id": "902809"
+    },
+    {
+     "created": "1989-07-18T00:00:00+00:00",
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "US",
+        "country": "United States"
+       }
+      ],
+      "institution_type": [
+       "University"
+      ],
+      "related_records": [
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/921401"
+        },
+        "relation": "parent"
+       }
+      ],
+      "legacy_ICN": "Harvard U.",
+      "control_number": 902835,
+      "institution_hierarchy": [
+       {
+        "acronym": "LPPC",
+        "name": "Laboratory for Particle Physics and Cosmology"
+       },
+       {
+        "name": "Harvard University"
+       }
+      ]
+     },
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/902835?format=json"
+     },
+     "updated": "2023-10-18T12:09:42.682189+00:00",
+     "id": "902835"
     },
     {
      "created": "2010-07-09T00:00:00+00:00",
-     "id": "912239",
-     "links": {
-      "json": "https://inspirehep.net/api/institutions/912239?format=json"
-     },
      "metadata": {
       "addresses": [
        {
@@ -1525,14 +1738,14 @@
       "legacy_ICN": "Unlisted, DE",
       "control_number": 912239
      },
-     "updated": "2021-06-25T15:57:19.033002+00:00"
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/912239?format=json"
+     },
+     "updated": "2021-06-25T15:57:19.033002+00:00",
+     "id": "912239"
     },
     {
      "created": "1989-07-16T00:00:00+00:00",
-     "id": "902725",
-     "links": {
-      "json": "https://inspirehep.net/api/institutions/902725?format=json"
-     },
      "metadata": {
       "addresses": [
        {
@@ -1556,14 +1769,18 @@
        }
       ]
      },
-     "updated": "2021-06-26T01:16:14.198016+00:00"
+     "links": {
+      "json": "https://inspirehep.net/api/institutions/902725?format=json"
+     },
+     "updated": "2021-06-26T01:16:14.198016+00:00",
+     "id": "902725"
     }
    ],
-   "total": 10
+   "total": 13
   },
   "links": {
-   "self": "https://inspirehep.net/api/institutions/?q=control_number%3A%28902725%20OR%201252948%20OR%20907520%20OR%201080831%20OR%20910394%20OR%20902813%20OR%20913279%20OR%20908519%20OR%20912239%20OR%20902809%29&size=100&page=1&fields=control_number,legacy_ICN,institution_hierarchy,institution_type,addresses.country_code",
-   "json": "https://inspirehep.net/api/institutions/?q=control_number%3A%28902725%20OR%201252948%20OR%20907520%20OR%201080831%20OR%20910394%20OR%20902813%20OR%20913279%20OR%20908519%20OR%20912239%20OR%20902809%29&size=100&page=1&fields=control_number,legacy_ICN,institution_hierarchy,institution_type,addresses.country_code&format=json"
+   "self": "https://inspirehep.net/api/institutions/?q=control_number%3A%281080831%20OR%20910394%20OR%20907520%20OR%201252948%20OR%20913279%20OR%20908519%20OR%20902813%20OR%20902809%20OR%20912239%20OR%20902725%20OR%20911819%20OR%20921401%20OR%20902835%29&size=100&page=1&fields=control_number,legacy_ICN,institution_hierarchy,institution_type,addresses.country_code,related_records",
+   "json": "https://inspirehep.net/api/institutions/?q=control_number%3A%281080831%20OR%20910394%20OR%20907520%20OR%201252948%20OR%20913279%20OR%20908519%20OR%20902813%20OR%20902809%20OR%20912239%20OR%20902725%20OR%20911819%20OR%20921401%20OR%20902835%29&size=100&page=1&fields=control_number,legacy_ICN,institution_hierarchy,institution_type,addresses.country_code,related_records&format=json"
   }
  }
 }
