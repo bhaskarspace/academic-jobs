@@ -47,7 +47,9 @@ const variants = buildVariants(conceptsYaml.variants ?? []);
 const matcher = A.makeConceptMatcher(conceptsYaml.concepts, variants, SUBSET ? ONLY : null, cfg.concepts ?? {});
 for (const id of ONLY) if (!matcher.compiled[id]) throw new Error(`unknown concept ${id}`);
 // A month read with another concept file is matched differently: it is read again.
-const conceptsHash = createHash('sha1').update(JSON.stringify(conceptsYaml.concepts) + JSON.stringify(conceptsYaml.variants ?? [])).digest('hex').slice(0, 12);
+// MATCH_VERSION: bump when the matching rule changes, so the cached monthly windows are matched again.
+const MATCH_VERSION = 2; // 2: primary arXiv category only
+const conceptsHash = createHash('sha1').update(MATCH_VERSION + JSON.stringify(conceptsYaml.concepts) + JSON.stringify(conceptsYaml.variants ?? []) + JSON.stringify(cfg.concepts ?? {})).digest('hex').slice(0, 12);
 const excluded = new Set((cfg.exclude ?? []).map(String));
 
 const http = new Http({ log });

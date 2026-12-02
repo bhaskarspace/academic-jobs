@@ -33,9 +33,14 @@ test('INSPIRE papers: reduced to id, date, categories, author ids; many-body loc
 });
 
 test('category gate: the "physics" group is not an arXiv category (no superconducting cavities under superconductivity)', () => {
-  const paper = (cats) => ({ text: 'Superconducting radio-frequency cavities with high quality factor.', cats });
+  const paper = (cats) => ({ text: 'Superconducting radio-frequency cavities with high quality factor.', cats, primary: cats[0] });
   assert.deepEqual(matcher.match(paper(['physics.acc-ph'])).filter((x) => x === 'superconductivity'), []);
   assert.deepEqual(matcher.match(paper(['cond-mat.supr-con'])).filter((x) => x === 'superconductivity'), ['superconductivity']);
+  // Primary category only: a cross-list to cond-mat does not make an astro-ph paper a localization paper.
+  const loc = (cats) => matcher.match({ text: 'Anderson localization of waves in a disordered medium.', cats, primary: cats[0] }).includes('localization');
+  assert.equal(loc(['astro-ph.GA', 'cond-mat.dis-nn']), false);
+  assert.equal(loc(['cond-mat.dis-nn', 'astro-ph.GA']), true);
+  assert.equal(inspirePaper({ metadata: { control_number: 1, arxiv_eprints: [{ categories: ['gr-qc', 'astro-ph.CO'] }] } }).primary, 'gr-qc');
   assert.ok(A.categoriesPass(['hep-th'], ['hep-th']) && !A.categoriesPass(['hep-ph'], ['hep-th']) && A.categoriesPass(['cond-mat.str-el'], ['cond-mat']));
 });
 
@@ -136,6 +141,8 @@ test('daily join: exclude list, OpenAlex only where shipped, regions, open posit
   assert.deepEqual(out.people.map((p) => p.rn), [['europe'], ['asia', 'india']]);
   const shipped = shipConcept({ ...raw, openalexShipped: true }, { docs, built: '2026-12-01T00:43:00Z', regions, aliases });
   assert.ok(shipped.people.some((p) => p.est && p.name === 'D'));
+  const off = shipConcept({ ...raw, openalexShipped: true }, { docs, built: '2026-12-01T00:43:00Z', regions, aliases, openalex: false });
+  assert.ok(!off.people.some((p) => p.src === 'openalex') && !off.openalexShipped, 'openalex.ship: false wins over a passed check');
   const im = makeInstitutionMatch(aliases);
   assert.equal(im.same(im.sig('Max Planck Institute for Physics'), im.sig('Max Planck Institute for Plasma Physics, Garching')), false, 'another institute of the same society');
   assert.equal(im.same(im.sig('University of Oxford'), im.sig('Oxford Brookes University')), false);

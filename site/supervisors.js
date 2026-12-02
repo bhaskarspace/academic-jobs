@@ -97,6 +97,7 @@ function render() {
   renderRegions(base);
   const list = base.filter(inRegion);
   const est = list.filter((p) => p.est).length;
+  $('about-est').hidden = !data.people.some((p) => p.est);
   $('summary').textContent = `${list.length} ${list.length === 1 ? 'person' : 'people'} publishing on ${data.label}${state.openOnly ? ' at institutions with open positions now' : ''}${est ? ` (${est} estimated)` : ''}.`;
   $('people').replaceChildren(...list.slice(0, state.shown).map(person));
   const left = list.length - state.shown;

@@ -19,8 +19,9 @@ export const windowStart = (now = new Date()) => {
 
 /**
  * arXiv category gate for a concept: its `fields` without the site's "physics" group (which would admit
- * physics.acc-ph, and superconducting cavities with it). A paper passes when one of its categories starts with
- * one of them ("cond-mat" admits "cond-mat.supr-con").
+ * physics.acc-ph, and superconducting cavities with it). A paper passes when its primary category starts with one
+ * of them ("cond-mat" admits "cond-mat.supr-con"); a cross-list does not count (decided 2026-12-02: an astro-ph
+ * paper cross-listed to cond-mat is not a localization paper).
  */
 export const conceptCategories = (concept) => (concept.fields ?? []).filter((f) => f !== 'physics');
 export const categoriesPass = (cats, prefixes) => !prefixes.length || (cats ?? []).some((c) => prefixes.some((p) => c === p || c.startsWith(`${p}.`)));
@@ -44,7 +45,8 @@ export function makeConceptMatcher(conceptsYaml, variants = {}, only = null, ove
       const toks = tokenize(paper.text ?? '', { variants });
       const have = new Set(toks.map((t) => t.term));
       for (const h of phrases(toks)) have.add(h.term);
-      return ids.filter((id) => categoriesPass(paper.cats, gates[id]) && compiled[id].query.some((q) => have.has(q.key)));
+      const primary = paper.primary ? [paper.primary] : [];
+      return ids.filter((id) => categoriesPass(primary, gates[id]) && compiled[id].query.some((q) => have.has(q.key)));
     },
   };
 }

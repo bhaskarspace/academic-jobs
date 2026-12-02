@@ -72,7 +72,7 @@ const { writeSupervisors } = await import('./supervisors.mjs');
 const supCfg = (await (await import('../crawler/lib/config.mjs')).loadYaml('config/supervisors.yaml')) ?? {};
 const sup = await writeSupervisors({
   dataDir: supervisorsDir, outDir: path.join(out, 'supervisors'), docs: idx.docs, built,
-  config: { exclude: supCfg.exclude ?? [], regions: cfg.regions, aliases: cfgAll.institutions?.aliases ?? {} },
+  config: { exclude: supCfg.exclude ?? [], regions: cfg.regions, aliases: cfgAll.institutions?.aliases ?? {}, openalex: supCfg.openalex?.ship === true },
 });
 console.error(`supervisors: ${sup.concepts.length ? sup.concepts.map((c) => `${c.id} ${c.n}`).join(', ') : 'no data yet'}`);
 

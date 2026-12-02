@@ -96,6 +96,7 @@ export function paperOf(w) {
     id: `openalex:${shortId(w.id)}`,
     date: w.publication_date ?? '',
     cats: SUBFIELDS[sub] ? [SUBFIELDS[sub]] : [],
+    primary: SUBFIELDS[sub] ?? null, // the work's primary topic's subfield
     authors: [...new Set((w.authorships ?? []).map((a) => shortId(a.author?.id)).filter(Boolean))],
     text: [w.title, abstractText(w.abstract_inverted_index)].filter(Boolean).join('. '),
   };

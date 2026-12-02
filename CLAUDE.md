@@ -72,13 +72,13 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   "Data from <time>" while its copy is older than `data/version.json` (the latest build). Page files: network first.
 - `crawler/supervisors/` (Phase 15, "Find a supervisor"): `run.mjs` is the weekly read (INSPIRE literature in monthly
   windows + author records; OpenAlex condensed-matter and mathematical-physics works + authors), `aggregate.mjs` the
-  pure part (concept matching with the site's matcher, counts, "mainly" from one third, ≥ 2 topic papers, current
+  pure part (concept matching with the site's matcher, on the paper's primary arXiv category only, counts, "mainly" from one third, ≥ 2 topic papers, current
   SENIOR/JUNIOR/STAFF, OpenAlex "estimated faculty"). `.github/workflows/supervisors.yml` (weekly, Sunday 01:17 UTC;
   first full read by dispatch with `full`; on a branch it writes `supervisors-test/<branch>` and takes `concepts` for
   a subset read) keeps its data on the orphan `supervisors-data` branch (one force-pushed commit; never main).
   `crawl.yml` reads that branch and `tools/supervisors.mjs` joins it with the open positions into
   `dist/supervisors/`. `config/supervisors.yaml`: `exclude:` (removal requests), per-concept `categories:`
-  overrides, the OpenAlex precision gate. Never an email address (any "@" in the output fails
+  overrides, the OpenAlex precision gate, `openalex.ship` (off until Phase 16). Never an email address (any "@" in the output fails
   `check-emails --supervisors`), never citations in the order, never an API call from the browser. The OpenAlex key
   lives only in the workflow's environment; `openalex.mjs` redacts it from every log line and error.
 - `tools/eval/` and `eval/` (Phase 12): the labelled evaluation (see `eval/README.md`). The frozen corpus, vectors and

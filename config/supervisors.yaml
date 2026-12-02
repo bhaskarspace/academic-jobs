@@ -5,7 +5,7 @@
 exclude: []
 
 # Per-concept arXiv categories for the supervisor lists only (the job search keeps concepts/physics.yaml's fields).
-# A paper counts for a concept when one of its categories starts with one of these.
+# A paper counts for a concept when its primary category starts with one of these (cross-lists never count).
 concepts:
   localization:
     # In hep-th and math-ph, "localization" is mostly supersymmetric localization (a computation technique), not
@@ -15,6 +15,10 @@ concepts:
 # OpenAlex rows (estimated faculty) ship for a concept only when, among the people both sources know, at least
 # minPrecision of OpenAlex's "estimated faculty" hold a current SENIOR/JUNIOR/STAFF position in INSPIRE, measured on
 # at least minMatched people.
+# ship: false keeps every OpenAlex row off the site whatever the check says (decided 2026-12-02: INSPIRE people only
+# until Phase 16, which tightens "estimated faculty" and measures it on hand-checked samples). The weekly read still
+# collects OpenAlex data, for that measurement.
 openalex:
+  ship: false
   minPrecision: 0.8
   minMatched: 10

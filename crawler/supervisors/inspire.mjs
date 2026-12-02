@@ -19,6 +19,8 @@ export function paperOf(hit) {
     id: `inspire:${m.control_number}`,
     date: m.earliest_date ?? '',
     cats: [...new Set((m.arxiv_eprints ?? []).flatMap((e) => e.categories ?? []))],
+    // INSPIRE lists the arXiv primary category first (checked against arXiv, 2026-12-02).
+    primary: m.arxiv_eprints?.[0]?.categories?.[0] ?? null,
     authors: [...new Set((m.authors ?? []).map((a) => recid(a.record?.$ref)).filter(Boolean))],
     text: [m.titles?.[0]?.title, m.abstracts?.[0]?.value].filter(Boolean).join('. '),
   };

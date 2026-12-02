@@ -2,7 +2,8 @@
 // `supervisors-data` branch, checked out by crawl.yml) and the jobs index it has just built, and writes
 // dist/supervisors/<concept>.json and dist/supervisors/index.json:
 //   - the exclude list (config/supervisors.yaml) applied again, so a removal is live at the next daily build;
-//   - OpenAlex rows (estimated faculty) only for concepts whose precision check passed (`openalexShipped`);
+//   - OpenAlex rows (estimated faculty) only when config/supervisors.yaml `openalex.ship` is on (off until Phase 16)
+//     and the concept's precision check passed (`openalexShipped`);
 //   - region keys (config/regions.yaml) from the institution's country;
 //   - the open positions at each person's institution, from the jobs index (up to 3, and how many in all).
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
@@ -35,7 +36,7 @@ export function makeInstitutionMatch(aliases = {}) {
 }
 
 /** The shipped list for one concept. Pure: tested with fixtures. */
-export function shipConcept(raw, { docs, built, exclude = [], regions = {}, aliases = {} }) {
+export function shipConcept(raw, { docs, built, exclude = [], regions = {}, aliases = {}, openalex = true }) {
   const regionOf = makeRegionMapper(regions);
   const ex = new Set(exclude.map(String));
   const im = makeInstitutionMatch(aliases);
@@ -44,7 +45,7 @@ export function shipConcept(raw, { docs, built, exclude = [], regions = {}, alia
   const people = [];
   for (const p of raw.people ?? []) {
     if (ex.has(p.key) || (p.inspire && ex.has(`inspire:${p.inspire}`)) || (p.openalex && ex.has(`openalex:${p.openalex}`))) continue;
-    if (p.src === 'openalex' && !raw.openalexShipped) continue;
+    if (p.src === 'openalex' && !(openalex && raw.openalexShipped)) continue;
     const s = im.sig(p.inst);
     const jobs = p.inst ? open.filter((o) => im.same(s, o.s)).map((o) => o.d) : [];
     // Physics and maths posts first (the people listed are physicists), then the soonest deadline.
@@ -58,7 +59,7 @@ export function shipConcept(raw, { docs, built, exclude = [], regions = {}, alia
       nJobs: jobs.length || undefined,
     });
   }
-  return { id: raw.id, label: raw.label, built: raw.built, since: raw.since, openalexShipped: Boolean(raw.openalexShipped), people };
+  return { id: raw.id, label: raw.label, built: raw.built, since: raw.since, openalexShipped: Boolean(openalex && raw.openalexShipped), people };
 }
 
 /** Read every out/<concept>.json from the data directory and write the shipped files. Missing data: an empty index. */
