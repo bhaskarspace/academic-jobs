@@ -553,6 +553,11 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
          already keeps) → region (`config/regions.yaml`).
     - **Requests and rate limits.** INSPIRE allows 15 requests per 5 s; the project rule is one per host every 2 s,
       which this keeps (decided 2026-12-01). First run: about 1,220 sweep requests plus about 800 author batches ≈ 2,000 requests ≈ 70 min.
+      **Measured on the first full read (2026-12-02):** INSPIRE answered in about 5 s per 250-paper page, not 2 s, so
+      the sweep alone took 99 min (303,315 papers) and the run hit its 120-minute step limit before the author records.
+      Now: the job allows 350 min (GitHub's limit is 360); OpenAlex is read alongside INSPIRE; a cut-short read still
+      pushes the months it read, and a full read reuses months read in the last 7 days, so dispatching again resumes.
+      First full read ≈ 3 h.
       Weekly after that: re-read the last 3 months (new papers and late metadata, about 75 requests) and a quarter of
       the author records on a rolling cycle (about 200), ≈ 10 min. Responses use conditional requests where INSPIRE
       sends an ETag. Watchdog 90 min; a run that stops part-way keeps the previous week's files.

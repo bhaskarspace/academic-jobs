@@ -55,6 +55,24 @@ const excluded = new Set((cfg.exclude ?? []).map(String));
 const http = new Http({ log });
 const report = { built: now.toISOString(), mode: SUBSET ? `subset: ${ONLY.join(', ')}` : FULL ? 'full' : 'incremental', since, concepts: {} };
 
+const RESUME_DAYS = 7;
+
+// ---- OpenAlex works: started now, read alongside INSPIRE (a different host, its own 2 s gap) ----
+const oaConcepts = matcher.ids.filter((id) => matcher.gates[id].some((f) => ['cond-mat', 'math-ph'].includes(f)));
+const oaOn = OPENALEX && oaConcepts.length > 0 && Boolean(process.env.OPENALEX_API_KEY);
+if (OPENALEX && oaConcepts.length && !process.env.OPENALEX_API_KEY) log('OPENALEX_API_KEY not set: OpenAlex skipped');
+const oa = oaOn ? new OpenAlex({ http, log }) : null;
+let oaPapersPromise = null;
+if (oaOn) {
+  const read = async (filter) => { const out = []; for await (const w of oa.works(filter)) out.push(oaPaper(w)); return out; };
+  const match = (p) => ({ id: p.id, date: p.date.slice(0, 10), authors: p.authors, concepts: matcher.match(p).filter((c) => oaConcepts.includes(c)) });
+  // Settled into {ok, value | error} so a failure surfaces where it is awaited, not as an unhandled rejection.
+  oaPapersPromise = (SUBSET
+    ? read(worksFilter({ since, words: oaConcepts.flatMap((c) => matcher.compiled[c].query.map((q) => q.surface)) })).then((ps) => ps.map(match))
+    : monthly('openalex/papers', async ([from, to]) => (await read(worksFilter({ since: from, until: new Date(Date.parse(to) - 864e5).toISOString().slice(0, 10) }))).map(match))
+  ).then((value) => ({ ok: true, value }), (error) => ({ ok: false, error }));
+}
+
 // ---- INSPIRE papers ----
 async function monthly(dir, read) {
   const papers = [];
@@ -65,7 +83,10 @@ async function monthly(dir, read) {
   for (const w of windows) {
     const f = `${dir}/${w[0].slice(0, 7)}.json`;
     const have = await readJson(f, null);
-    if (have && !FULL && have.conceptsHash === conceptsHash && w[0] < recentFrom) { papers.push(...have.papers); continue; }
+    // Weekly: every month but the last few comes from the cache. Full: a month read in the last week is kept, so a
+    // full read cut short (the step's timeout) resumes where it stopped when dispatched again.
+    const fresh = have && have.conceptsHash === conceptsHash && (FULL ? (Date.parse(today) - Date.parse(have.read)) / 864e5 <= RESUME_DAYS : w[0] < recentFrom);
+    if (fresh) { papers.push(...have.papers); continue; }
     const got = await read(w);
     reread++;
     await writeJson(f, { conceptsHash, read: today, window: w, papers: got });
@@ -129,16 +150,11 @@ for (const id of matcher.ids) {
 }
 report.inspire = { papers: inspirePapers.length, requests: http.stats.requests, authorRecords: Object.keys(authors).length };
 
-// ---- OpenAlex (condensed matter, mathematical physics) ----
-const oaConcepts = matcher.ids.filter((id) => matcher.gates[id].some((f) => ['cond-mat', 'math-ph'].includes(f)));
-if (OPENALEX && oaConcepts.length && !process.env.OPENALEX_API_KEY) log('OPENALEX_API_KEY not set: OpenAlex skipped');
-if (OPENALEX && oaConcepts.length && process.env.OPENALEX_API_KEY) {
-  const oa = new OpenAlex({ http, log });
-  const read = async (filter) => { const out = []; for await (const w of oa.works(filter)) out.push(oaPaper(w)); return out; };
-  const match = (p) => ({ id: p.id, date: p.date.slice(0, 10), authors: p.authors, concepts: matcher.match(p).filter((c) => oaConcepts.includes(c)) });
-  const oaPapers = SUBSET
-    ? (await read(worksFilter({ since, words: oaConcepts.flatMap((c) => matcher.compiled[c].query.map((q) => q.surface)) }))).map(match)
-    : await monthly('openalex/papers', async ([from, to]) => (await read(worksFilter({ since: from, until: new Date(Date.parse(to) - 864e5).toISOString().slice(0, 10) }))).map(match));
+// ---- OpenAlex (condensed matter, mathematical physics): authors, once its works (read above) are in ----
+if (oaOn) {
+  const settled = await oaPapersPromise;
+  if (!settled.ok) throw settled.error;
+  const oaPapers = settled.value;
   const oaAuthors = await readJson('openalex/authors.json', {});
   const oaTopic = Object.fromEntries(oaConcepts.map((id) => [id, A.countTopic(oaPapers, id)]));
   const oaCand = new Set();
