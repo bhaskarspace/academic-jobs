@@ -213,3 +213,17 @@ test('per-concept overrides: hidden from that concept only; logged once the INSP
   assert.match(staleOverrides(overrides, raws([other]))[0], /no longer in the weekly data/);
   assert.match(staleOverrides([{ ...overrides[0], concept: 'localisaton' }], raws([person]))[0], /no weekly data for concept/);
 });
+
+test('scrubAt: nothing with an "@" is written to the data branch, as a value or a key', () => {
+  const { value, dropped } = A.scrubAt({
+    '123': { name: 'A', positions: [{ rank: 'SENIOR', institution: 'Hong Kong U.someone@example.org', inst: null }] },
+    'inspire-inst-name:X U.someone@example.org': { name: 'X', country: null },
+    A9: { name: 'email: someone@example.org', orcid: null },
+    list: ['ok', 'a@b.c'],
+  });
+  assert.equal(dropped, 4);
+  assert.ok(!JSON.stringify(value).includes('@'));
+  assert.deepEqual(value['123'].positions[0], { rank: 'SENIOR', inst: null });
+  assert.deepEqual(value.A9, { orcid: null });
+  assert.deepEqual(value.list, ['ok']);
+});

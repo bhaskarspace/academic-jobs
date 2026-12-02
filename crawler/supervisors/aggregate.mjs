@@ -132,6 +132,30 @@ export function scrubPerson(p) {
   return out;
 }
 
+/**
+ * Every file the weekly read writes goes through this (crawler/supervisors/run.mjs writeJson): any string with an "@",
+ * as a value or as a key, is dropped, with the object entry or array item holding it. Source data is not clean (an
+ * INSPIRE position's institution "… U.someone@host", an OpenAlex author named "email: …@…"), and the data branch is
+ * public. Returns the cleaned value and how many were dropped; check-emails --supervisors stays the hard gate.
+ */
+export function scrubAt(value) {
+  let dropped = 0;
+  const has = (s) => typeof s === 'string' && s.includes('@');
+  const walk = (v) => {
+    if (Array.isArray(v)) return v.filter((x) => (has(x) ? (dropped++, false) : true)).map(walk);
+    if (v && typeof v === 'object') {
+      const out = {};
+      for (const [k, x] of Object.entries(v)) {
+        if (has(k) || has(x)) { dropped++; continue; }
+        out[k] = walk(x);
+      }
+      return out;
+    }
+    return v;
+  };
+  return { value: walk(value), dropped };
+}
+
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]+/g, ' ').trim();
 /** "Shenker, Stephen H." / "Stephen H. Shenker" -> "shenker s": surname and first initial, for name matching. */
 export function nameKey(name) {
