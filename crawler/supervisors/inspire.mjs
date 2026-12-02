@@ -6,8 +6,10 @@ import { MAX_AUTHORS } from './aggregate.mjs';
 
 const API = 'https://inspirehep.net/api';
 const PAPER_FIELDS = 'control_number,titles.title,abstracts.value,arxiv_eprints.categories,earliest_date,authors.record';
-const AUTHOR_FIELDS = 'control_number,name.value,name.preferred_name,positions.rank,positions.current,positions.institution,positions.record,urls.value,ids';
+const AUTHOR_FIELDS = 'control_number,name.value,name.preferred_name,positions.rank,positions.current,positions.institution,positions.record,urls.value,ids,arxiv_categories';
 const PAGE = 250;
+// Bump when authorOf keeps more of the record: cached records of an older version are read again.
+export const AUTHOR_VERSION = 2; // 2: past ranks and arXiv categories (Phase 16)
 const CAP = 10_000; // INSPIRE pages stop at 10,000 results: a window bigger than that is split
 
 const recid = (ref) => /\/(\d+)$/.exec(ref ?? '')?.[1] ?? null;
@@ -113,9 +115,14 @@ export function authorOf(m, now = new Date()) {
   return {
     name: m.name?.preferred_name ?? flipName(m.name?.value),
     positions: (m.positions ?? []).filter((p) => p.current).map((p) => ({ rank: p.rank ?? null, current: true, institution: p.institution ?? null, inst: recid(p.record?.$ref) })),
+    // Ranks of past positions (Phase 16: an earlier POSTDOC lets a current position with no rank be listed).
+    past: [...new Set((m.positions ?? []).filter((p) => !p.current && p.rank).map((p) => p.rank))],
+    // The arXiv categories on the profile (Phase 16: at least one must be in the concept's fields).
+    cats: [...new Set(m.arxiv_categories ?? [])],
     urls: (m.urls ?? []).map((u) => u.value).filter((u) => typeof u === 'string' && !u.includes('@')),
     orcid,
     at: now.toISOString().slice(0, 10),
+    v: AUTHOR_VERSION,
   };
 }
 const flipName = (v) => (v && v.includes(',') ? v.split(',').map((x) => x.trim()).reverse().join(' ') : v ?? null);

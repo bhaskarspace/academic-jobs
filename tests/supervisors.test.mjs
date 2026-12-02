@@ -12,7 +12,7 @@ import { buildVariants } from '../search/tokenize.js';
 import * as A from '../crawler/supervisors/aggregate.mjs';
 import { paperOf as inspirePaper, authorOf, months } from '../crawler/supervisors/inspire.mjs';
 import { paperOf as oaPaper, abstractText, redact, OpenAlex, worksFilter } from '../crawler/supervisors/openalex.mjs';
-import { shipConcept, makeInstitutionMatch, staleOverrides } from '../tools/supervisors.mjs';
+import { shipConcept, makeInstitutionMatch, staleOverrides, topicJob, topicFields } from '../tools/supervisors.mjs';
 import { supervisorLeaks } from '../tools/check-emails.mjs';
 
 const fx = async (f) => JSON.parse(await readFile(new URL(`./fixtures/supervisors/${f}`, import.meta.url), 'utf8'));
@@ -140,12 +140,12 @@ test('daily join: exclude list, OpenAlex only where shipped, regions, open posit
     ],
   };
   const docs = [
-    { t: 'Postdoc in theoretical physics', u: 'https://x/1', i: 'U. Oxford (main)', d: '2027-01-10' },
-    { t: 'Old Oxford post', u: 'https://x/2', i: 'University of Oxford', d: '2026-01-10' },
-    { t: 'Reader', u: 'https://x/3', i: 'Tata Institute of Fundamental Research, Mumbai', roll: 1 },
-    { t: 'Elsewhere', u: 'https://x/4', i: 'Max Planck Institute for Physics', d: '2027-02-01' },
+    { t: 'Postdoc in theoretical physics', u: 'https://x/1', i: 'U. Oxford (main)', d: '2027-01-10', cat: ['pd:h'], f: ['hep-th', 'physics'] },
+    { t: 'Old Oxford post', u: 'https://x/2', i: 'University of Oxford', d: '2026-01-10', cat: ['pd:h'], f: ['hep-th'] },
+    { t: 'Reader', u: 'https://x/3', i: 'Tata Institute of Fundamental Research, Mumbai', roll: 1, cat: ['fac:h'], f: ['physics'] },
+    { t: 'Elsewhere', u: 'https://x/4', i: 'Max Planck Institute for Physics', d: '2027-02-01', cat: ['pd:h'], f: ['hep-th'] },
   ];
-  const out = shipConcept(raw, { docs, built: '2026-12-01T00:43:00Z', exclude: ['inspire:3'], regions, aliases });
+  const out = shipConcept(raw, { docs, built: '2026-12-01T00:43:00Z', exclude: ['inspire:3'], regions, aliases, topics: topicFields(c.concepts) });
   assert.deepEqual(out.people.map((p) => p.name), ['A', 'B'], 'C excluded; D (OpenAlex) not shipped for this concept');
   assert.deepEqual(out.people[0].jobs.map((j) => j.u), ['https://x/1'], 'Oxford: the open post only, via the alias table');
   assert.deepEqual(out.people[1].jobs.map((j) => j.u), ['https://x/3']);
@@ -226,4 +226,122 @@ test('scrubAt: nothing with an "@" is written to the data branch, as a value or 
   assert.deepEqual(value['123'].positions[0], { rank: 'SENIOR', inst: null });
   assert.deepEqual(value.A9, { orcid: null });
   assert.deepEqual(value.list, ['ok']);
+});
+
+// ---- Phase 16: supervisor list accuracy. Real INSPIRE author records (CC0) and real postings from the jobs index. ----
+const p16 = async () => Object.fromEntries((await fx('inspire-authors-phase16.json')).hits.hits.map((h) => [String(h.metadata.control_number), authorOf(h.metadata, NOW)]));
+
+test('Phase 16 rule 1: the profile subject check drops astro-ph-only records from physics topics (Wang, Tang, Basu)', async () => {
+  const r = await p16();
+  const gate = (id) => matcher.gates[id];
+  assert.deepEqual(r['1046256'].cats, ['astro-ph'], 'Jing-Xiu Wang');
+  assert.equal(A.profilePass(r['1046256'].cats, gate('chaos')), false, 'Wang is not listed under quantum chaos');
+  assert.equal(A.profilePass(r['1257693'].cats, gate('localization')), false, 'Tang is not listed under localization');
+  assert.equal(A.profilePass(r['1067459'].cats, gate('localization')), false, 'Basu: the override is no longer needed');
+  assert.equal(A.profilePass(r['1078082'].cats, gate('localization')), true, 'Mahapatra lists cond-mat');
+  assert.equal(A.profilePass(r['1078082'].cats, gate('holography')), true, 'and hep-th');
+  // A record listing no categories passes; a subcategory matches its archive either way round.
+  assert.ok(A.profilePass([], gate('chaos')) && A.profilePass(undefined, gate('chaos')));
+  assert.ok(A.profilePass(['cond-mat'], ['cond-mat.dis-nn']) && A.profilePass(['cond-mat.dis-nn'], ['cond-mat']));
+  assert.ok(!A.profilePass(['math'], ['math-ph']), '"math" is not "math-ph"');
+  // The override file no longer names Basu.
+  const sup = await loadYaml('config/supervisors.yaml');
+  assert.ok(!(sup.overrides ?? []).some((o) => String(o.inspire) === '1067459'));
+});
+
+test('Phase 16 rule 2: a current PHD, MASTER or UNDERGRADUATE position rules a person out, even beside a current JUNIOR one (Tang)', async () => {
+  const r = await p16();
+  assert.deepEqual(r['1257693'].positions.map((p) => p.rank).sort(), ['JUNIOR', 'PHD']);
+  assert.equal(A.currentStudent(r['1257693']), true);
+  assert.equal(A.keptPosition(r['1257693']), null);
+  assert.equal(A.listedPosition(r['1257693']), null);
+  for (const rank of ['PHD', 'MASTER', 'UNDERGRADUATE']) {
+    const rec = { positions: [{ rank: 'SENIOR', current: true }, { rank, current: true }] };
+    assert.equal(A.listedPosition(rec), null, rank);
+    assert.ok(A.knownNotFaculty(rec), `${rank}: OpenAlex does not list them either`);
+  }
+  // A past student position does not count (authorOf keeps only its rank, as past).
+  assert.equal(A.listedPosition(r['1046256'])?.pos.rank, 'SENIOR', 'Wang\'s PhD and undergraduate positions are past');
+});
+
+test('Phase 16 rule 3: a current position with no rank is listed as "rank not recorded" after an earlier POSTDOC (Mahapatra)', async () => {
+  const r = await p16();
+  const m = r['1078082'];
+  assert.deepEqual(m.positions.map((p) => [p.rank, p.institution]), [[null, 'Rourkela, NIT']]);
+  assert.deepEqual(m.past.sort(), ['PHD', 'POSTDOC']);
+  assert.equal(A.keptPosition(m), null, 'no kept rank');
+  const l = A.listedPosition(m);
+  assert.equal(l.norank, true);
+  assert.equal(l.pos.institution, 'Rourkela, NIT');
+  // Not listed: no earlier postdoc; a current postdoc or student position; Basu's unranked past positions don't matter
+  // (he has a current SENIOR one).
+  assert.equal(A.listedPosition({ positions: [{ rank: null, current: true }], past: ['PHD'] }), null);
+  assert.equal(A.listedPosition({ positions: [{ rank: null, current: true }, { rank: 'POSTDOC', current: true }], past: ['POSTDOC'] }), null);
+  assert.equal(A.listedPosition({ positions: [{ rank: null, current: true }, { rank: 'PHD', current: true }], past: ['POSTDOC'] }), null);
+  assert.deepEqual(A.listedPosition(r['1067459']), { pos: r['1067459'].positions[0], norank: false });
+  // The page marks it.
+  const js = await readFile(new URL('../site/supervisors.js', import.meta.url), 'utf8');
+  assert.match(js, /p\.norank \?[^\n]*'rank not recorded'/);
+});
+
+test('Phase 16 rule 4: more than 150 recent papers (<= 10 authors) is a likely merged record, for review only', async () => {
+  const authors = await p16();
+  // Wang had 402 recent papers in the first full read (2026-12-02); Mahapatra and Basu, ordinary counts.
+  const totals = new Map([['1046256', 402], ['1078082', 40], ['1067459', 151], ['1257693', 300]]);
+  const topics = { chaos: new Map([['1046256', { n: 14 }], ['1078082', { n: 2 }]]), localization: new Map([['1067459', { n: 9 }], ['1257693', { n: 7 }]]) };
+  const list = A.reviewList({ authors, totals, topics, gates: matcher.gates });
+  assert.deepEqual(list.map((x) => [x.inspire, x.total, x.concepts, x.removedByProfile]), [
+    ['1046256', 402, ['chaos'], ['chaos']], // Wang: in the review file; the list drops him through rule 1 only
+    ['1067459', 151, ['localization'], ['localization']],
+  ], 'Tang (300) is a current student: never listed, so not for review; 150 or fewer: not for review');
+  // Report only: a merged-looking record whose profile passes stays listed (the review file removes nobody).
+  const big = { ...authors['1078082'] };
+  const l2 = A.reviewList({ authors: { 1078082: big }, totals: new Map([['1078082', 200]]), topics: { localization: new Map([['1078082', { n: 3 }]]) }, gates: matcher.gates });
+  assert.deepEqual(l2[0].removedByProfile, []);
+  const src = await readFile(new URL('../crawler/supervisors/run.mjs', import.meta.url), 'utf8');
+  assert.match(src, /writeJson\('out\/review\.json'/);
+  assert.doesNotMatch(src, /review[^\n]*\.filter\([^\n]*people/, 'the review list never filters the people lists');
+});
+
+test('Phase 16 rule 5: open positions only at the person\'s own institute, PhD/postdoc/faculty/fellowship, in the topic\'s fields', async () => {
+  const docs = await fx('jobs-phase16.json');
+  const sup = await loadYaml('config/supervisors.yaml');
+  const topics = topicFields(c.concepts, sup.concepts);
+  const aliases = (await loadYaml('config/institutions.yaml')).aliases;
+  const ship = (id, people) => shipConcept({ id, label: id, built: 'x', people }, { docs, built: '2026-12-02T00:00:00Z', aliases, umbrellas: sup.umbrellas, topics }).people;
+  const titles = (p) => (p.jobs ?? []).map((j) => j.t);
+  const P = (name, inst, country) => ({ key: `inspire:${name}`, src: 'inspire', name, inst, country, n: 2, total: 4, share: 'mainly' });
+  // Brandeis (Swingle, quantum chaos): no History chair, no leave fellowship, no engineering or computer science posts.
+  const [swingle] = ship('chaos', [P('Swingle', 'Brandeis University, Department of Physics', 'US')]);
+  assert.deepEqual(titles(swingle), []);
+  // SINP (Kundu): administrative and technical posts are not shown.
+  const [kundu] = ship('holography', [P('Kundu', 'Saha Institute of Nuclear Physics', 'IN')]);
+  assert.deepEqual(titles(kundu), []);
+  // CAS: an IHEP person sees IHEP posts only, never ITP's or Purple Mountain's (the umbrella body).
+  const [ihep] = ship('chaos', [P('Zheng', 'Chinese Academy of Sciences, Institute of High Energy Physics', 'CN')]);
+  assert.ok(ihep.nJobs > 0);
+  assert.ok(titles(ihep).includes('Postdoctoral Position in Theoretical Physics'));
+  const all = docs.filter((d) => topicJob(d, topics.chaos)).filter((d) => !/High Energy/.test(d.i));
+  assert.ok(all.length > 0 && !titles(ihep).some((t) => all.some((d) => d.t === t)), 'no ITP or Purple Mountain post');
+  assert.ok(!titles(ihep).includes('Postdoctoral Position in Atmospheric Neutrinos and Cosmic Rays'), 'hep-ex/nucl-ex only: not a quantum chaos field');
+  const [itp] = ship('chaos', [P('Li', 'Chinese Academy of Sciences, Institute of Theoretical Physics', 'CN')]);
+  assert.ok(titles(itp).length && (itp.jobs ?? []).every((j) => docs.find((d) => d.u === j.u).i.includes('Theoretical Physics')));
+  // Same institute name in another country: IHEP Protvino is not IHEP Beijing.
+  const [protvino] = ship('chaos', [P('Denisov', 'Institute of High Energy Physics', 'RU')]);
+  assert.deepEqual(titles(protvino), []);
+  // "University of California" with no campus is an umbrella: nothing.
+  const [uc] = ship('chaos', [P('Altman', 'University of California, Department of Physics', 'US')]);
+  assert.deepEqual(titles(uc), []);
+  // Penn State is not the University of Pennsylvania; its physics-only posts count (subfield not recorded).
+  const [rigol] = ship('chaos', [P('Rigol', 'Pennsylvania State University, Department of Physics', 'US')]);
+  assert.ok(!titles(rigol).includes('Postdoctoral Fellowship in Particle Cosmology'));
+  assert.ok(titles(rigol).some((t) => /Emergent Quantum Matter|Professor of Physics/.test(t)));
+  assert.ok(!titles(rigol).some((t) => /Tenure-Track Assistant, Associate or Professor$|Interdisciplinary/.test(t)), 'no CSE posts');
+  // The filter on its own.
+  assert.equal(topicJob({ cat: ['oth:m'], f: ['physics'] }, topics.chaos), false, 'other: never');
+  assert.equal(topicJob({ cat: ['fac:h'] }, topics.chaos), false, 'no fields: never');
+  assert.equal(topicJob({ cat: ['pd:h'], f: ['physics'] }, topics.chaos), true, 'physics only: subfield not recorded');
+  assert.equal(topicJob({ cat: ['pd:h'], f: ['hep-ex', 'physics'] }, topics.localization), false);
+  assert.equal(topicJob({ cat: ['pd:h'], f: ['cond-mat.dis-nn'] }, topics.localization), true);
+  assert.equal(topicJob({ cat: ['fel:m'], f: ['quant-ph', 'physics'] }, topics.localization), true);
 });

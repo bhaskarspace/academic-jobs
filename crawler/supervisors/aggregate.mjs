@@ -92,16 +92,68 @@ export const share = (n, total) => (total > 0 && n / total >= MAINLY - 1e-9 ? 'm
 /** Sort: topic papers, then the latest topic paper (newest first), then name. Citations never enter. */
 export const byTopicThenRecency = (a, b) => b.n - a.n || (b.latest ?? '').localeCompare(a.latest ?? '') || (a.name ?? '').localeCompare(b.name ?? '');
 
-/** INSPIRE author record -> the current kept position (SENIOR, JUNIOR, STAFF), or null. */
+// Phase 16 (supervisor list accuracy). A current student position rules a person out even beside a current JUNIOR one
+// (INSPIRE records keep old PhD positions marked current); a current POSTDOC rules out the "rank not recorded" rule.
+export const STUDENT_RANKS = new Set(['PHD', 'MASTER', 'UNDERGRADUATE']);
+export const REVIEW_TOTAL = 150; // more recent papers (<= 10 authors) than this: a likely merged record, for review
+
+const current = (rec) => (rec?.positions ?? []).filter((p) => p.current);
+export const currentStudent = (rec) => current(rec).some((p) => STUDENT_RANKS.has(p.rank));
+
+/** INSPIRE author record -> the current SENIOR/JUNIOR/STAFF position, or null (also null for a current student). */
 export function keptPosition(rec) {
-  const cur = (rec?.positions ?? []).filter((p) => p.current && KEEP_RANKS.has(p.rank));
-  return cur[0] ?? null;
+  if (currentStudent(rec)) return null;
+  return current(rec).find((p) => KEEP_RANKS.has(p.rank)) ?? null;
 }
+
+/**
+ * The position a person is listed with: a kept one, or else (Phase 16) a current position with no rank when the
+ * record has an earlier POSTDOC position and no current student or postdoc position: listed as "rank not recorded"
+ * (`norank: true`). Many Indian faculty records look like that (Subhash Mahapatra, NIT Rourkela).
+ */
+export function listedPosition(rec) {
+  const kept = keptPosition(rec);
+  if (kept) return { pos: kept, norank: false };
+  const cur = current(rec);
+  if (cur.some((p) => STUDENT_RANKS.has(p.rank) || p.rank === 'POSTDOC')) return null;
+  const bare = cur.find((p) => !p.rank);
+  return bare && (rec.past ?? []).includes('POSTDOC') ? { pos: bare, norank: true } : null;
+}
+
 /** Has the record a current position that rules faculty out (a postdoc, a student)? */
 export const knownNotFaculty = (rec) => {
-  const cur = (rec?.positions ?? []).filter((p) => p.current && p.rank);
-  return cur.length > 0 && !cur.some((p) => KEEP_RANKS.has(p.rank));
+  const cur = current(rec).filter((p) => p.rank);
+  return currentStudent(rec) || (cur.length > 0 && !cur.some((p) => KEEP_RANKS.has(p.rank)));
 };
+
+/**
+ * Profile subject check (Phase 16): when the author record lists arXiv categories, at least one must be in the
+ * concept's fields. A record whose papers are another author's (Jing-Xiu Wang, astro-ph only, under quantum chaos) is
+ * caught here. A record listing no categories passes. Prefixes either way: "cond-mat" admits "cond-mat.dis-nn".
+ */
+export const profilePass = (cats, gate) => !cats?.length || !gate?.length
+  || cats.some((c) => gate.some((p) => c === p || c.startsWith(`${p}.`) || p.startsWith(`${c}.`)));
+
+/**
+ * Review file (Phase 16, rule 4): anyone who would be listed (a listed position) with more than REVIEW_TOTAL recent
+ * papers (<= 10 authors): a likely merged record. Report only: nobody is removed for it; `removedByProfile` names the
+ * concepts the profile subject check already removed them from.
+ * @param authors  id -> reduced INSPIRE record; totals: id -> recent papers; topics: concept -> Map(id -> {n});
+ *                 gates: concept -> arXiv fields
+ */
+export function reviewList({ authors, totals, topics, gates }) {
+  const ids = new Set(Object.values(topics).flatMap((m) => [...m.keys()]));
+  const out = [];
+  for (const a of ids) {
+    const rec = authors[a];
+    const total = totals.get(a) ?? 0;
+    if (!rec?.name || total <= REVIEW_TOTAL || !listedPosition(rec)) continue;
+    const concepts = Object.keys(topics).filter((id) => (topics[id].get(a)?.n ?? 0) >= MIN_TOPIC);
+    if (!concepts.length) continue;
+    out.push({ inspire: a, name: rec.name, total, cats: rec.cats ?? [], concepts, removedByProfile: concepts.filter((id) => !profilePass(rec.cats, gates[id])) });
+  }
+  return out.sort((x, y) => y.total - x.total || x.inspire.localeCompare(y.inspire));
+}
 
 /**
  * OpenAlex has no career stage. "Estimated faculty": a last known institution of type education or facility, a first

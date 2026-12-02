@@ -1,0 +1,303 @@
+{
+ "hits": {
+  "hits": [
+   {
+    "created": "2007-02-26T00:00:00+00:00",
+    "metadata": {
+     "positions": [
+      {
+       "institution": "Beijing Observ.",
+       "current": true,
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903923"
+       },
+       "rank": "SENIOR",
+       "start_date": "1992"
+      },
+      {
+       "end_date": "1992",
+       "institution": "Beijing Observ.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903923"
+       },
+       "rank": "JUNIOR",
+       "start_date": "1981"
+      },
+      {
+       "end_date": "1984",
+       "institution": "Caltech",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/902711"
+       },
+       "rank": "VISITOR",
+       "start_date": "1983"
+      },
+      {
+       "end_date": "1987",
+       "institution": "Beijing Observ.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903923"
+       },
+       "rank": "PHD"
+      },
+      {
+       "end_date": "1969",
+       "institution": "Peking U.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903603"
+       },
+       "rank": "UNDERGRADUATE"
+      }
+     ],
+     "arxiv_categories": [
+      "astro-ph"
+     ],
+     "urls": [
+      {
+       "value": "http://ourstar.bao.ac.cn/wangjx/"
+      }
+     ],
+     "name": {
+      "value": "Wang, Jing-Xiu",
+      "preferred_name": "Jing-Xiu Wang"
+     },
+     "control_number": 1046256,
+     "ids": [
+      {
+       "schema": "INSPIRE BAI",
+       "value": "Jing.Xiu.Wang.1"
+      },
+      {
+       "schema": "INSPIRE ID",
+       "value": "INSPIRE-00636365"
+      },
+      {
+       "schema": "SPIRES",
+       "value": "HEPNAMES-713384"
+      }
+     ]
+    },
+    "updated": "2023-09-14T05:52:51.714054+00:00",
+    "links": {
+     "json": "https://inspirehep.net/api/authors/1046256?format=json"
+    },
+    "id": "1046256"
+   },
+   {
+    "created": "2010-06-18T00:00:00+00:00",
+    "metadata": {
+     "positions": [
+      {
+       "institution": "Western Ontario U.",
+       "current": true,
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903346"
+       },
+       "rank": "SENIOR",
+       "start_date": "1999"
+      },
+      {
+       "institution": "Canadian Inst. Theor. Astrophys.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/905206"
+       }
+      },
+      {
+       "institution": "Michigan State U.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903006"
+       }
+      },
+      {
+       "end_date": "1993",
+       "institution": "Illinois U., Urbana",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/902867"
+       },
+       "rank": "PHD"
+      }
+     ],
+     "arxiv_categories": [
+      "astro-ph"
+     ],
+     "urls": [
+      {
+       "value": "http://www.astro.uwo.ca/~basu/index.html"
+      }
+     ],
+     "name": {
+      "value": "Basu, Shantanu",
+      "preferred_name": "Shantanu Basu"
+     },
+     "control_number": 1067459,
+     "ids": [
+      {
+       "schema": "INSPIRE BAI",
+       "value": "Shantanu.Basu.1"
+      },
+      {
+       "schema": "INSPIRE ID",
+       "value": "INSPIRE-00195009"
+      },
+      {
+       "schema": "SPIRES",
+       "value": "HEPNAMES-967947"
+      }
+     ]
+    },
+    "updated": "2023-09-14T05:55:08.340633+00:00",
+    "links": {
+     "json": "https://inspirehep.net/api/authors/1067459?format=json"
+    },
+    "id": "1067459"
+   },
+   {
+    "created": "2013-10-09T00:00:00+00:00",
+    "metadata": {
+     "positions": [
+      {
+       "institution": "Beijing, Inst. High Energy Phys.",
+       "current": true,
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903123"
+       },
+       "rank": "JUNIOR",
+       "start_date": "2011"
+      },
+      {
+       "end_date": "2010",
+       "institution": "Beijing, Inst. High Energy Phys.",
+       "current": true,
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903123"
+       },
+       "rank": "PHD",
+       "start_date": "2005"
+      }
+     ],
+     "arxiv_categories": [
+      "astro-ph"
+     ],
+     "name": {
+      "value": "Tang, Zhi Cheng",
+      "preferred_name": "Zhicheng Tang"
+     },
+     "control_number": 1257693,
+     "ids": [
+      {
+       "schema": "ORCID",
+       "value": "0000-0003-1670-9199"
+      },
+      {
+       "schema": "INSPIRE ID",
+       "value": "INSPIRE-00462310"
+      },
+      {
+       "schema": "INSPIRE BAI",
+       "value": "Zhi.Cheng.Tang.1"
+      }
+     ]
+    },
+    "updated": "2023-09-14T06:49:05.870074+00:00",
+    "links": {
+     "json": "https://inspirehep.net/api/authors/1257693?format=json"
+    },
+    "id": "1257693"
+   },
+   {
+    "created": "2011-10-12T00:00:00+00:00",
+    "metadata": {
+     "positions": [
+      {
+       "institution": "Rourkela, NIT",
+       "current": true,
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/1252948"
+       },
+       "start_date": "2018"
+      },
+      {
+       "end_date": "2018",
+       "institution": "Leuven U.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/902962"
+       },
+       "rank": "POSTDOC",
+       "start_date": "2016"
+      },
+      {
+       "end_date": "2016",
+       "institution": "IMSc, Chennai",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/902994"
+       },
+       "rank": "POSTDOC",
+       "start_date": "2015"
+      },
+      {
+       "end_date": "2015",
+       "institution": "Indian Inst. Tech., Kanpur",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/902870"
+       },
+       "rank": "PHD",
+       "start_date": "2010"
+      }
+     ],
+     "arxiv_categories": [
+      "cond-mat",
+      "hep-th"
+     ],
+     "name": {
+      "value": "Mahapatra, Subhash Chandra",
+      "preferred_name": "Subhash Chandra Mahapatra"
+     },
+     "control_number": 1078082,
+     "ids": [
+      {
+       "schema": "ORCID",
+       "value": "0000-0002-0113-0822"
+      },
+      {
+       "schema": "INSPIRE BAI",
+       "value": "Subhash.Mahapatra.1"
+      },
+      {
+       "schema": "INSPIRE ID",
+       "value": "INSPIRE-00347382"
+      },
+      {
+       "schema": "SPIRES",
+       "value": "HEPNAMES-1082795"
+      }
+     ]
+    },
+    "updated": "2023-09-14T06:16:38.409130+00:00",
+    "links": {
+     "json": "https://inspirehep.net/api/authors/1078082?format=json"
+    },
+    "id": "1078082"
+   }
+  ],
+  "total": 4
+ },
+ "links": {
+  "self": "https://inspirehep.net/api/authors/?q=control_number%3A%281046256%20OR%201257693%20OR%201078082%20OR%201067459%29&size=10&page=1&fields=control_number,name.value,name.preferred_name,positions,arxiv_categories,urls.value,ids",
+  "json": "https://inspirehep.net/api/authors/?q=control_number%3A%281046256%20OR%201257693%20OR%201078082%20OR%201067459%29&size=10&page=1&fields=control_number,name.value,name.preferred_name,positions,arxiv_categories,urls.value,ids&format=json"
+ }
+}

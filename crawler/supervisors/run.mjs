@@ -114,46 +114,64 @@ const authors = await readJson('inspire/authors.json', {});
 const topicBy = Object.fromEntries(matcher.ids.map((id) => [id, A.countTopic(inspirePapers, id)]));
 const candidates = new Set();
 for (const m of Object.values(topicBy)) for (const [a, e] of m) if (e.n >= A.MIN_TOPIC) candidates.add(a);
-const stale = [...candidates].filter((a) => !authors[a] || (Date.parse(today) - Date.parse(authors[a].at)) / 864e5 > AUTHOR_TTL_DAYS);
+const stale = [...candidates].filter((a) => !authors[a] || authors[a].v !== I.AUTHOR_VERSION || (Date.parse(today) - Date.parse(authors[a].at)) / 864e5 > AUTHOR_TTL_DAYS);
 for (const [id, rec] of await I.authorRecords(http, stale, { now, log })) authors[id] = rec;
-for (const a of stale) authors[a] ??= { name: null, positions: [], urls: [], orcid: null, at: today, missing: true };
+for (const a of stale) if (!authors[a] || authors[a].v !== I.AUTHOR_VERSION) authors[a] = { name: null, positions: [], urls: [], orcid: null, at: today, missing: true, v: I.AUTHOR_VERSION };
 if (!SUBSET) await writeJson('inspire/authors.json', authors);
 
 const instCache = await readJson('institutions.json', {});
 const cache = { get: async (k) => instCache[k] ?? null, set: async (k, v) => { instCache[k] = v; } };
-const instIds = [...new Set([...candidates].map((a) => A.keptPosition(authors[a])?.inst).filter(Boolean))];
+const posOf = (a) => A.listedPosition(authors[a])?.pos ?? null;
+const instIds = [...new Set([...candidates].map((a) => posOf(a)?.inst).filter(Boolean))];
 const insts = await I.institutions(http, instIds, cache, log);
 // Positions typed in without a record link, or whose record has no country: by name.
-const unlinked = [...new Set([...candidates].map((a) => A.keptPosition(authors[a])).filter((p) => p && (!p.inst || !insts.get(p.inst)?.country)).map((p) => p.institution).filter(Boolean))];
+const unlinked = [...new Set([...candidates].map(posOf).filter((p) => p && (!p.inst || !insts.get(p.inst)?.country)).map((p) => p.institution).filter(Boolean))];
 const byName = await I.institutionsByName(http, unlinked, cache, log);
 await writeJson('institutions.json', instCache);
 
 // Subset read: the share's denominator from one count query per listed person.
 const subsetTotals = new Map();
 if (SUBSET) {
-  for (const a of candidates) if (A.keptPosition(authors[a]) && !excluded.has(`inspire:${a}`)) subsetTotals.set(a, await I.recentCount(http, a, since));
+  for (const a of candidates) if (posOf(a) && !excluded.has(`inspire:${a}`)) subsetTotals.set(a, await I.recentCount(http, a, since));
   log(`inspire: ${subsetTotals.size} recent-paper counts`);
 }
 
 const people = Object.fromEntries(matcher.ids.map((id) => [id, []]));
 const orcidToInspire = new Map();
 for (const [a, rec] of Object.entries(authors)) if (rec.orcid) orcidToInspire.set(rec.orcid, a);
+// Phase 16 counts, per concept: dropped by the profile subject check, dropped as a current student (a kept rank
+// beside it), listed as "rank not recorded".
+const accuracy = Object.fromEntries(matcher.ids.map((id) => [id, { profile: 0, student: 0, norank: 0 }]));
 for (const id of matcher.ids) {
   for (const [a, e] of topicBy[id]) {
     if (e.n < A.MIN_TOPIC || excluded.has(`inspire:${a}`)) continue;
     const rec = authors[a];
-    const pos = A.keptPosition(rec);
-    if (!pos || !rec?.name) continue;
+    if (!rec?.name) continue;
+    if (A.currentStudent(rec) && (rec.positions ?? []).some((p) => p.current && A.KEEP_RANKS.has(p.rank))) accuracy[id].student++;
+    const listed = A.listedPosition(rec);
+    if (!listed) continue;
+    if (!A.profilePass(rec.cats, matcher.gates[id])) {
+      accuracy[id].profile++;
+      continue;
+    }
+    const { pos, norank } = listed;
+    if (norank) accuracy[id].norank++;
     const inst = (pos.inst && insts.get(pos.inst)?.country ? insts.get(pos.inst) : null) ?? byName.get(pos.institution) ?? insts.get(pos.inst);
     const total = Math.max(e.n, SUBSET ? subsetTotals.get(a) ?? 0 : inspireTotals.get(a) ?? 0);
     people[id].push(A.scrubPerson({
-      key: `inspire:${a}`, src: 'inspire', name: rec.name, rank: pos.rank,
+      key: `inspire:${a}`, src: 'inspire', name: rec.name, rank: pos.rank, norank: norank || null,
       inst: inst?.name ?? pos.institution, country: inst?.country ?? null,
       n: e.n, total, share: A.share(e.n, total), latest: e.latest.slice(0, 10),
       inspire: a, home: A.safeUrl(rec.urls?.[0]), orcid: rec.orcid ?? null,
     }));
   }
 }
+// Review file (Phase 16): anyone listable with more recent papers (<= 10 authors) than REVIEW_TOTAL, a likely merged
+// record. Report only: nobody is removed for it (the profile subject check above may already have removed them).
+const totalsMap = new Map([...candidates].map((a) => [a, (SUBSET ? subsetTotals.get(a) : inspireTotals.get(a)) ?? 0]));
+const review = A.reviewList({ authors, totals: totalsMap, topics: topicBy, gates: matcher.gates });
+report.accuracy = accuracy;
+report.review = review.length;
 report.inspire = { papers: inspirePapers.length, requests: http.stats.requests, authorRecords: Object.keys(authors).length };
 
 // ---- OpenAlex (condensed matter, mathematical physics): authors, once its works (read above) are in ----
@@ -216,5 +234,6 @@ for (const id of matcher.ids) {
   };
   await writeJson(`out/${id}.json`, { id, label: c.label, built: now.toISOString(), since, openalexShipped: ship, people: list });
 }
+await writeJson('out/review.json', { built: now.toISOString(), threshold: A.REVIEW_TOTAL, people: review });
 await writeJson('out/report.json', report);
 log(`done: ${JSON.stringify(report)}`);
