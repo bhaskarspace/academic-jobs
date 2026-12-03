@@ -493,3 +493,26 @@ test('profile check: a theorist whose profile lists only an old theory field is 
   const list = A.reviewList({ authors: { 1873641: r['1873641'] }, totals: new Map([['1873641', 263]]), topics: { superconductivity: new Map([['1873641', { n: 3 }]]), chaos: new Map([['1873641', { n: 3 }]]) }, fields: f });
   assert.deepEqual(list[0]?.removedByProfile, ['superconductivity']);
 });
+
+test('subset read: a concept with 10,000 or more papers is read in date windows, halved until each fits', async () => {
+  const { readConcepts } = await import('../crawler/supervisors/inspire.mjs');
+  const asked = [];
+  const http = { json: async (u) => {
+    const q = decodeURIComponent(new URL(u).searchParams.get('q'));
+    const [, from, to] = /de >= (\S+) and de < (\S+)/.exec(q);
+    const days = (Date.parse(to) - Date.parse(from)) / 864e5;
+    asked.push([from, to, new URL(u).searchParams.get('size')]);
+    // 12,000 papers over the window, spread evenly: a window over ~1/1.2 of it is too big.
+    const total = Math.round(12000 * days / (5 * 365));
+    if (new URL(u).searchParams.get('size') === '1') return { data: { hits: { total, hits: [] } } };
+    return { data: { hits: { total, hits: [{ metadata: { control_number: asked.length, earliest_date: from, authors: [], titles: [{ title: 'quantum information' }] } }] }, links: {} } };
+  } };
+  const out = await readConcepts(http, ['quantum-information'], { since: '2021-12-03', matcher, log: () => {} });
+  const reads = asked.filter((a) => a[2] !== '1');
+  assert.ok(reads.length >= 2, 'split into windows');
+  assert.equal(out.length, reads.length);
+  // The windows cover the whole range without gaps.
+  const w = reads.map(([f, t]) => [f, t]).sort();
+  assert.equal(w[0][0], '2021-12-03');
+  for (let i = 1; i < w.length; i++) assert.equal(w[i][0], w[i - 1][1]);
+});
