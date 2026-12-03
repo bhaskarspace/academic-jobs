@@ -277,7 +277,9 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
     await sp.goto(`${base}supervisors.html?c=${cid}&rg=india`);
     await sp.waitForFunction(() => !/^Loading/.test(document.getElementById('summary').textContent));
     const ind = await people();
-    check('… region India: only people in India', ind.every((p) => /India$/.test(p.where)), `${ind.length} people; ${ind.filter((p) => !/India$/.test(p.where)).slice(0, 2).map((p) => p.where).join(' | ')}`);
+    // The country ends the place line, before any " · from recent papers" note (Phase 16: a stale profile).
+    const inIndia = (w) => /India$/.test(w.replace(/ · from recent papers$/, ''));
+    check('… region India: only people in India', ind.every((p) => inIndia(p.where)), `${ind.length} people; ${ind.filter((p) => !inIndia(p.where)).slice(0, 2).map((p) => p.where).join(' | ')}`);
     await sp.goto(`${base}supervisors.html?rg=`); // leave "All regions" stored
     await page.goto(`${base}?q=quantum+chaos&rg=`);
     await page.waitForFunction(() => !/Loading/.test(document.getElementById('summary').textContent));
