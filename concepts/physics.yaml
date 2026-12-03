@@ -102,7 +102,7 @@ concepts:
     # and lattice theorists' quantum-computing papers were listing them under superconductivity (2026-12-03).
     except: [superconducting qubit, superconducting quantum processor, superconducting quantum computer,
       superconducting quantum device, superconducting quantum circuit, superconducting quantum hardware,
-      superconducting quantum chip]
+      superconducting quantum chip, superconducting processor, superconducting transmon]
 
   quantum-information:
     label: quantum information

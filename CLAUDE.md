@@ -24,7 +24,8 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
 - `crawler/lib/dedupe.mjs` merges cross-source duplicates that share no URL (institution + deadline
   + description shingles). A rolling call has no deadline: the other copy's deadline must fall by its "listed until"
   date; with no such date there is no date check and the higher similarity bar applies. Run `node crawler/run.mjs --all --dry --verbose-dedupe` to see every merge.
-- `concepts/physics.yaml`: the concept/synonym file. Bhaskar curates it, so keep its comments and
+- `concepts/physics.yaml`: the concept/synonym file. A concept's `except:` phrases (supervisor lists only) stop a query
+  hit inside them counting (superconductivity: "superconducting qubit" and other quantum hardware). Bhaskar curates it, so keep its comments and
   its ordering.
 - `crawler/run.mjs` is the CLI.
   - `crawler/adapters/` has one adapter per *kind* of source: inspire, ajo (which also serves
@@ -76,7 +77,7 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   SENIOR/JUNIOR/STAFF and no current student position, or an unranked current position after a postdoc ("rank not recorded": a University or
   Research Center, ≥ 5 recent papers); the institution on both latest papers when it differs from the profile's ("from recent papers", rank then
   not recorded; `crawler/supervisors/institutes.mjs`); the profile's arXiv categories, when listed, must include one of the topic's fields
-  or a neighbouring theory field (hep-th, gr-qc, math-ph, nucl-th, quant-ph; over 150 recent papers the topic's own fields only; skipped for
+  or a neighbouring theory field (hep-th, gr-qc, math-ph, nucl-th, quant-ph; physics.* counts under "physics"; over 150 recent papers the topic's own fields only, without ins-det/acc-ph; skipped for
   ≤ 150 recent papers, a third or more on the topic); more than 150 recent papers goes to `out/review.json`, report only; OpenAlex "estimated faculty"). "Open positions here": PhD/postdoc/faculty/fellowship
   posts in the topic's fields at the person's own institute (`umbrellas:` never match). `.github/workflows/supervisors.yml` (weekly, Sunday 01:17 UTC;
   first full read by dispatch with `full`; on a branch it writes `supervisors-test/<branch>` and takes `concepts` for

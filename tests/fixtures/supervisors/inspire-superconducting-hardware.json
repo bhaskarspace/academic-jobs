@@ -1,0 +1,485 @@
+{
+ "hits": {
+  "hits": [
+   {
+    "created": "2023-12-20T03:40:57.219015+00:00",
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/2738513?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/2738513?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/2738513?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/2738513?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/2738513?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/2738513?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2738513"
+    },
+    "updated": "2026-02-09T13:39:15.370194+00:00",
+    "id": "2738513",
+    "metadata": {
+     "abstracts": [
+      {
+       "value": "We present the quantum simulation of the frustrated quantum spin-<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math> antiferromagnetic Heisenberg spin chain with competing nearest-neighbor <math><mrow><mo>(</mo><msub><mi>J</mi><mn>1</mn></msub><mo>)</mo></mrow></math> and next-nearest-neighbor <math><mrow><mo>(</mo><msub><mi>J</mi><mn>2</mn></msub><mo>)</mo></mrow></math> exchange interactions in the real superconducting quantum computer with qubits ranging up to 100. In particular, we implement the Hamiltonian with the next-nearest neighbor exchange interaction in conjunction with the nearest-neighbor interaction on IBM's superconducting quantum computer and carry out the time evolution of the spin chain by employing the first-order Trotterization. Furthermore, our implementation of the second-order Trotterization for the isotropic Heisenberg spin chain, involving only nearest-neighbor exchange interaction, enables precise measurement of the expectation values of staggered magnetization observable across a range of up to 100 qubits. Notably, in both cases, our approach results in a constant circuit depth in each Trotter step, independent of the number of qubits. Our demonstration of the accurate measurement of expectation values for the large-scale quantum system using superconducting quantum computers designates the quantum utility of these devices for investigating various properties of many-body quantum systems. This will be a stepping stone to achieving the quantum advantage over classical ones in simulating quantum systems before the fault tolerance quantum era."
+      }
+     ],
+     "control_number": 2738513,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.str-el",
+        "hep-lat"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Enhancing quantum utility: Simulating large-scale quantum spin chains on superconducting quantum computers"
+      },
+      {
+       "title": "Enhancing quantum utility: simulating large-scale quantum spin chains on superconducting quantum computers"
+      }
+     ],
+     "earliest_date": "2023-12-19"
+    }
+   },
+   {
+    "created": "2025-11-27T18:09:25.530085+00:00",
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/3087175?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/3087175?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/3087175?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/3087175?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/3087175?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/3087175?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3087175"
+    },
+    "updated": "2026-02-06T09:21:35.151446+00:00",
+    "id": "3087175",
+    "metadata": {
+     "abstracts": [
+      {
+       "value": "Quantum computers are expected to be vital for exploring complex dynamics in many-body quantum systems. Thus, validating established results on current quantum computers is essential for evaluating their future utility. Hence, we investigate the entanglement entropy of the Sachdev–Ye–Kitaev (SYK) model, a paradigmatic model of quantum chaos, many-body physics, and holographic duality, in current IBM’s superconducting quantum computers. We implement optimized swap-based many-body interference protocol and randomized measurement protocol tailored for IBM quantum computers’ limited qubit connectivity. Additionally, we employ quantum multi-programming that parallelizes circuit execution to improve the results obtained by the randomized measurement protocol. Finally, by incorporating the quantum error mitigation techniques into our implementation of the entropy measurement protocols on IBM quantum hardware, we show that the current noisy quantum computer can yield results aligned with theoretical expectations, therefore affirming its capability to explore chaotic quantum dynamics in complex quantum systems. •Measuring real-time dynamics of entanglement entropy in SYK Model.•Implementing optimized SWAP-based many-body interference protocol.•Using quantum multi-programming to improve the randomized measurement protocol."
+      }
+     ],
+     "control_number": 3087175,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.str-el",
+        "hep-lat",
+        "hep-ph",
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Probing entanglement dynamics in the SYK model using quantum computers"
+      },
+      {
+       "title": "First Measurement of Entanglement Dynamics in the SYK Model using Quantum Computers"
+      },
+      {
+       "title": "First Computation of Entanglement Dynamics in the SYK Model on Quantum Computers"
+      },
+      {
+       "title": "Probing Entanglement Dynamics in the SYK Model using Quantum Computers"
+      }
+     ],
+     "earliest_date": "2025-03-24"
+    }
+   },
+   {
+    "created": "2024-12-20T04:13:47.719185+00:00",
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/2861295?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/2861295?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/2861295?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/2861295?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/2861295?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/2861295?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2861295"
+    },
+    "updated": "2025-11-17T12:07:22.889817+00:00",
+    "id": "2861295",
+    "metadata": {
+     "abstracts": [
+      {
+       "value": "Quantum computers are emerging technologies expected to become important tools for exploring various aspects of fundamental physics in the future. Therefore, we pose the question of whether quantum computers can help us to study the Page curve and the black hole information dynamics, which has been a key focus in fundamental physics. In this regard, we rigorously examine the qubit transport model, a toy qubit model of black hole evaporation on IBM’s superconducting quantum computers, to shed light on this question. Specifically, we implement the quantum simulation of the scrambling dynamics in black holes using an efficient random unitary circuit. Furthermore, we employ the swap-based many-body interference protocol and the randomized measurement protocol to measure the entanglement entropy of Hawking radiation qubits in this model. Finally, by incorporating quantum error mitigation techniques into our challenging implementation of entanglement entropy measurement protocols on the IBM quantum hardware, we accurately determine the Rényi entropy in the qubit transport model, thus showcasing the utility of quantum computers for future investigations of complex quantum systems."
+      }
+     ],
+     "control_number": 2861295,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "hep-lat",
+        "hep-ph",
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Capturing the Page curve and entanglement dynamics of black holes in quantum computers"
+      },
+      {
+       "title": "Capturing the Page Curve and Entanglement Dynamics of Black Holes in Quantum Computers"
+      }
+     ],
+     "earliest_date": "2024-12-19"
+    }
+   },
+   {
+    "id": "3066770",
+    "metadata": {
+     "abstracts": [
+      {
+       "value": "Symmetry is fundamental to physical laws across different scales—from spacetime structure in general relativity to particle interactions in quantum field theory. Local symmetries, described by gauge theories, are central to phenomena such as superconductivity, topological phases, and the Standard Model of particle physics. Emerging simulation techniques using tensor network states or quantum computers offer exciting possibilities of exploring the physics of these gauge theories, but require careful implementation of gauge symmetry and charge-neutrality constraints. This is especially challenging for non-Abelian gauge theories such as quantum chromodynamics (QCD), which governs the strong interaction between quarks and gluons. In a recent article (Than et al., ), we introduced “charge-singlet measurements” for quantum simulations, consisting of a projection-based technique from group representation theory that allowed us to probe for the first time the phase diagram of (<math><mrow><mn>1</mn><mo>+</mo><mn>1</mn></mrow></math>)-dimensional QCD on a quantum computer. In this article, we show more broadly how to apply charge-singlet measurements as a flexible tool for both classical and quantum simulations of discrete and continuous gauge theories. Our approach extends the use of charge-singlet measurements beyond state preparation in the charge neutral (charge-singlet) sector to include noise mitigation in symmetry-preserving time-evolution circuits. We further demonstrate how this method enables the computation of thermodynamic observables—such as entropy—within the charge-singlet subspace, providing a tool for exploring the connection between quantum thermodynamics and gauge symmetry."
+      }
+     ],
+     "control_number": 3066770,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "hep-lat",
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Charge-singlet measurement toolbox"
+      },
+      {
+       "title": "The charge-singlet measurement toolbox"
+      }
+     ],
+     "earliest_date": "2025-10-09"
+    },
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/3066770?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/3066770?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/3066770?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/3066770?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/3066770?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/3066770?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A3066770"
+    },
+    "created": "2025-10-13T04:47:26.626617+00:00",
+    "updated": "2026-10-01T07:35:56.292457+00:00"
+   },
+   {
+    "id": "2107137",
+    "metadata": {
+     "abstracts": [
+      {
+       "value": "Quantum chromodynamics (QCD)—the theory of quarks and gluons—has been studied for decades, but it is yet to be fully understood. A recent example is the prediction and experimental discovery of tetraquarks, which opened a new research field. Crucially, numerous unsolved questions regarding the standard model can exclusively be addressed by nonperturbative calculations. Quantum computers can solve problems for which well-established QCD methods are inapplicable, such as real-time evolution. We take a key step in exploring this possibility by designing a real-time evolution of tetraquark and pentaquark physics in one-dimensional SU(3) gauge theory. We also perform an experiment on a superconducting quantum computer demonstrating an elementary cell consisting of two staggered sites containing quarks and antiquarks with all three colors. This experiment represents an exciting step in quantum computation involving quarks with the gauge group of QCD."
+      }
+     ],
+     "control_number": 2107137,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "hep-lat",
+        "hep-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Simulating one-dimensional quantum chromodynamics on a quantum computer: Real-time evolutions of tetra- and pentaquarks"
+      },
+      {
+       "title": "Simulating one-dimensional quantum chromodynamics on a quantum computer: Real-time evolutions of tetra- and pentaquarks"
+      },
+      {
+       "title": "Real-time evolution of SU(3) hadrons on a quantum computer"
+      }
+     ],
+     "earliest_date": "2022-07-07"
+    },
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/2107137?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/2107137?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/2107137?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/2107137?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/2107137?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/2107137?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2107137"
+    },
+    "created": "2022-07-08T02:43:51.280473+00:00",
+    "updated": "2025-10-04T09:59:42.648616+00:00"
+   },
+   {
+    "id": "2761635",
+    "metadata": {
+     "abstracts": [
+      {
+       "value": "We derive Lorentz-invariant four-fermion interactions, including Nambu-Jona-Lasinio type and superconducting type, which are widely studied in high-energy physics, from the honeycomb lattice Hamiltonian with Hubbard interaction. We investigate the phase transitions induced by these two interactions and consider the effects of the chemical potential and magnetic flux (Haldane mass term) on these phase transitions. We find that the charge density wave and superconductivity generated by the attractive interactions are mainly controlled by the chemical potential, while the magnetic flux delimits the domain of phase transition. Our analysis underscores the influence of the initial topological state on the phase transitions, a facet largely overlooked in prior studies. We present experimental protocols using cold atoms to verify our theoretical results."
+      }
+     ],
+     "control_number": 2761635,
+     "titles": [
+      {
+       "title": "Emergence of charge density wave and superconducting phase transitions through Lorentz-invariant interactions in the Haldane-Hubbard model"
+      },
+      {
+       "title": "Lorentz-Invariant Interactions in Honeycomb Lattice with Hubbard Interaction"
+      },
+      {
+       "title": "Emergence of charge density wave and superconducting phase transitions through Lorentz-invariant interactions in the Haldane-Hubbard model"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.str-el"
+       ]
+      }
+     ],
+     "earliest_date": "2023-08-21"
+    },
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/2761635?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/2761635?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/2761635?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/2761635?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/2761635?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/2761635?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2761635"
+    },
+    "created": "2024-02-26T15:46:27.323929+00:00",
+    "updated": "2025-07-17T11:16:38.847991+00:00"
+   },
+   {
+    "id": "2049243",
+    "metadata": {
+     "abstracts": [
+      {
+       "value": "We study a non-Hermitian chiral topological superconductor system on two dimensional square lattice, from which we obtained a rich topological phase diagram and established an exact relationship between topological charge flow of exceptional points in generalized Brillouin zone and change of topological properties. Its rich topological phase diagram is the result of competition between anisotropy and non-Hermitian effect. This system belongs to class D according to AZ classification of non-Hermitian systems. Each topological phase can be characterized by a 2D Z number, which indicates the number of chiral edge modes, and two 1D Z $_{2}$ numbers, which indicate the existence of zero modes at edge dislocations."
+      }
+     ],
+     "control_number": 2049243,
+     "titles": [
+      {
+       "title": "Topological transition and Majorana zero modes in 2D non-Hermitian chiral superconductor with anisotropy"
+      }
+     ],
+     "earliest_date": "2022-03-03"
+    },
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/2049243?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/2049243?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/2049243?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/2049243?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/2049243?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/2049243?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2049243"
+    },
+    "created": "2022-03-10T10:07:31.976902+00:00",
+    "updated": "2026-02-09T12:18:29.221428+00:00"
+   },
+   {
+    "id": "2660686",
+    "metadata": {
+     "abstracts": [
+      {
+       "value": "The quantum electrodynamics of particles constrained to move on a plane is not a fully dimensionally reduced theory because the gauge fields through which they interact live in higher dimensions. By constraining the gauge field to the surface of the bulk, we obtain a fully reduced planar Abelian Chern-Simons Higgs model that can describe the vortex dynamics and second-order superconducting-normal phase transitions in planar Chern-Simons superconductors. Dual analyses performed before and after dimensional reduction yield the same Lagrangian for describing the vortex dynamics, indicating the self-consistency of our reduced theory. Compared to ordinary <math><mo>(</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>)</mo></math>-dimensional electrodynamics, we obtain anomalous fermion statistical vortices, consistent with results considering boundary effects. An additional electric charge constraint and different Chern-Simons parameter constraints are also found, which may help define a self-dual conformal field theory. Our renormalization group analysis shows that the quantized critical exponent depends on the Chern-Simons parameter. Quench disorder can bring more stable fixed points with different dynamical critical exponents. If we dimensionally reduce to a curved surface, our theory can also be extended to curved spacetimes, where geometric flow will be introduced and compete with vortex flow."
+      }
+     ],
+     "control_number": 2660686,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.supr-con"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Critical behavior and duality in dimensionally reduced planar Chern-Simons superconductors"
+      },
+      {
+       "title": "Critical Behavior and Duality in Dimensionally Reduced Planar Chern-Simons Superconductors"
+      }
+     ],
+     "earliest_date": "2023-05-17"
+    },
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/2660686?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/2660686?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/2660686?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/2660686?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/2660686?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/2660686?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2660686"
+    },
+    "created": "2023-05-18T07:08:06.573812+00:00",
+    "updated": "2025-05-28T10:34:55.489421+00:00"
+   },
+   {
+    "id": "2915458",
+    "metadata": {
+     "abstracts": [
+      {
+       "value": "Kagome materials, which are composed of hexagons tiled with a shared triangle, have inspired enormous interest due to their unique structures and rich physical properties; exploring superconducting material systems with new kagome structures is still an important research direction. Here, we predict a type of kagome superconductor, <math><mrow><msub><mrow><mi>M</mi><mi mathvariant=\"normal\">Pd</mi></mrow><mn>5</mn></msub></mrow></math> (M is a group-IIA metal element), and identify that it exhibits coexistence of superconductivity and nontrivial topological properties. We uncover its phonon-mediated superconductivity by the density functional theory for superconductors, predicting the superconducting transition temperatures <math><mo>(</mo><msub><mi>T</mi><mi mathvariant=\"normal\">c</mi></msub><mo>)</mo></math> of 2.64, 2.03, and 1.50 K for <math><mrow><msub><mi>CaPd</mi><mn>5</mn></msub></mrow></math>, <math><mrow><msub><mi>SrPd</mi><mn>5</mn></msub></mrow></math>, and <math><mrow><msub><mi>BaPd</mi><mn>5</mn></msub></mrow></math>, respectively. These <math><msub><mi>T</mi><mi mathvariant=\"normal\">c</mi></msub></math> can be effectively tuned through the application of external pressure and electron doping. The present results also demonstrate that <math><mrow><msub><mrow><mi>M</mi><mi mathvariant=\"normal\">Pd</mi></mrow><mn>5</mn></msub></mrow></math> have topological properties; e.g., <math><mrow><msub><mi>CaPd</mi><mn>5</mn></msub></mrow></math> shows topological nontrivial intersection near the Fermi level <math><mo>(</mo><msub><mi>E</mi><mi mathvariant=\"normal\">F</mi></msub><mo>)</mo></math>. Our results indicate that <math><mrow><msub><mrow><mi>M</mi><mi mathvariant=\"normal\">Pd</mi></mrow><mn>5</mn></msub></mrow></math> materials can be an emerging material platform with rich exotic physics in their kagome structures, and render themselves excellent candidates for superconducting and advanced functional materials that could be utilized in topological quantum computing and information technology."
+      }
+     ],
+     "control_number": 2915458,
+     "titles": [
+      {
+       "title": "<math><mrow><msub><mrow><mi>M</mi><mi mathvariant=\"normal\">Pd</mi></mrow><mn>5</mn></msub></mrow></math> kagome superconductors studied by density functional calculations"
+      },
+      {
+       "title": "MPd5 kagome superconductors studied by density functional calculations"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.supr-con"
+       ]
+      }
+     ],
+     "earliest_date": "2025-02-21"
+    },
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/2915458?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/2915458?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/2915458?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/2915458?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/2915458?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/2915458?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2915458"
+    },
+    "created": "2025-04-25T05:58:23.119037+00:00",
+    "updated": "2025-07-17T16:34:57.458771+00:00"
+   },
+   {
+    "id": "2755567",
+    "metadata": {
+     "abstracts": [
+      {
+       "value": "We investigate a square-lattice architecture of superconducting transmon qubits with interqubit interactions mediated by inductive couplers. Via periodically modulating the couplers, the Abelian gauge potential, termed effective magnetic flux, can be synthesized artificially, making the system an excellent platform for simulating two-dimensional topological physics. First, we focus on the three-leg ladder which only has three rows and investigate the chiral dynamics therein for the single-particle ground state when the effective magnetic flux varies. We find what we call the “staggered vortex-Meissner phase transition,” where the vortex number can typically stagger a few times between one (defined as “vortex phase”) and larger integers (defined as “Meissner phase”) when the effective magnetic flux changes between <math><mrow><mo>−</mo><mi>π</mi></mrow></math> and <math><mi>π</mi></math>. This phenomenon, actually not a phase transition by definition, is quite different from the vortex-Meissner phase transition in the two-leg ladder that, in contrast, possesses only two rows and is usually treated as the quasi-two-dimensional model. Also, we find that the chiral current relies on the effective magnetic flux according to a squeezed sinusoidal function. Both the staggering of the vortex number and squeezing of the chiral current can be controllable by the coupling ratio, which is defined by the coupling-strength ratio between the column direction and row direction. Second, we continue to increase the number of rows beyond three, and the topological band structure to be anticipated at an infinite number of rows begins to occur even for a relatively small number (10 or so for typical parameters) of rows. This heralds a small circuit scale enough to observe the topological band. The behavior of the edge state in the band gap can be interpreted by the topological Chern number, which can be calculated through integrating the Berry curvature with respect to the first Brillouin zone. Last, we present a systematic method on how to measure the topological band structure based on time- and space-domain Fourier transformation of the wave function after properly exciting the qubits, which should be helpful for comprehensively analyzing the topological physics since all the topological properties are mainly contained in the band structure. Our results offer an avenue for simulating two-dimensional topological physics on the state-of-the-art superconducting quantum chips."
+      }
+     ],
+     "control_number": 2755567,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Two-dimensional topological effect in a transmon qubit array with tunable couplings"
+      },
+      {
+       "title": "Two-dimensional topological effect in a transmon qubit array with tunable couplings"
+      }
+     ],
+     "earliest_date": "2024-07-24"
+    },
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/2755567?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/2755567?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/2755567?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/2755567?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/2755567?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/2755567?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2755567"
+    },
+    "created": "2024-02-06T03:51:40.499623+00:00",
+    "updated": "2026-02-09T13:45:38.139302+00:00"
+   },
+   {
+    "id": "2749616",
+    "metadata": {
+     "abstracts": [
+      {
+       "value": "We theoretically study the two-dimensional metal that is coupled to critical magnons and features van Hove singularities on the Fermi surface. When there is only translationally invariant SYK-liked Yukawa interaction, van Hove points suppress the contribution from the part of the Fermi surface away from them, dominating and exhibiting non-Fermi-liquid behavior. When introducing disordered Yukawa coupling, it leads to a crossover from non-Fermi-liquid to marginal-Fermi-liquid, and the marginal-Fermi-liquid region exhibits the $T\\ln (1/T)$ specific heat and temperature-linear resistivity of strange metal. By solving the gap equation, we provide the critical temperature for superconductor induced by van Hove singularities and point out the possible emergence of pair-density-wave superconductor. Our theory may become a new mechanism for understanding non-Fermi-liquid or marginal-Fermi-liquid phenomenons."
+      }
+     ],
+     "control_number": 2749616,
+     "titles": [
+      {
+       "title": "Non-Fermi-Liquid/Marginal-Fermi-Liquid Signatures Induced by Van Hove Singularity"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.str-el",
+        "cond-mat.supr-con"
+       ]
+      }
+     ],
+     "earliest_date": "2024-01-19"
+    },
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/2749616?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/2749616?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/2749616?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/2749616?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/2749616?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/2749616?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2749616"
+    },
+    "created": "2024-01-22T06:56:53.351563+00:00",
+    "updated": "2025-07-21T18:01:01.911658+00:00"
+   },
+   {
+    "id": "2619886",
+    "metadata": {
+     "abstracts": [
+      {
+       "value": "One-dimensional s-wave superconductor with spin-orbit coupling is a platform for the realization of Majorana zero modes. The spin-exchange with the magnetic skyrmion lattice can induce spin-orbit coupling in a s-wave superconductor system and the effects are different from the constant spin–orbit coupling. The strength of the effective spin–orbit coupling as well as the rich topoloigcal phase diagram are directly connected to the radius of the skyrmion lattice R. We obtain the rich topological phase diagram of this system with different skyrmion lattice radii by numerically evaluating the spectrum of the system under the periodic boundary condition, and we also find the Majorana zero modes under the open boundary condition to verify the bulk–edge correspondence."
+      }
+     ],
+     "control_number": 2619886,
+     "titles": [
+      {
+       "title": "Majorana zero modes induced by skyrmion lattice"
+      }
+     ],
+     "earliest_date": "2023"
+    },
+    "links": {
+     "bibtex": "https://inspirehep.net/api/literature/2619886?format=bibtex",
+     "latex-eu": "https://inspirehep.net/api/literature/2619886?format=latex-eu",
+     "latex-us": "https://inspirehep.net/api/literature/2619886?format=latex-us",
+     "json": "https://inspirehep.net/api/literature/2619886?format=json",
+     "json-expanded": "https://inspirehep.net/api/literature/2619886?format=json-expanded",
+     "cv": "https://inspirehep.net/api/literature/2619886?format=cv",
+     "citations": "https://inspirehep.net/api/literature/?q=refersto%3Arecid%3A2619886"
+    },
+    "created": "2023-01-03T08:06:40.512800+00:00",
+    "updated": "2025-07-20T18:04:55.771068+00:00"
+   }
+  ]
+ },
+ "authorOf": {
+  "1191777": [
+   2738513,
+   3087175,
+   2861295
+  ],
+  "1000385": [
+   3066770,
+   2107137
+  ],
+  "1025303": [
+   2761635,
+   2049243,
+   2660686,
+   2915458,
+   2755567,
+   2749616,
+   2619886
+  ]
+ }
+}

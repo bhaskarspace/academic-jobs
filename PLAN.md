@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache #25 (expired postings in the second index file, service worker). Phase 14 (region filter) shipped 2026-12-01 (PR #26). Phase 15 (find a supervisor) shipped 2026-12-02 (PR #31; fix PRs #32 overrides, #33 resumable full read, #34 "@" scrub; first full read run 46879004052, 2 h 25 min). Phase 16 (supervisor list accuracy) in review. Phase 17 (OpenAlex supervisors) planned 2026-12-02 (was Phase 16; renumbered 2026-12-02). Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache #25 (expired postings in the second index file, service worker). Phase 14 (region filter) shipped 2026-12-01 (PR #26). Phase 15 (find a supervisor) shipped 2026-12-02 (PR #31; fix PRs #32 overrides, #33 resumable full read, #34 "@" scrub; first full read run 46879004052, 2 h 25 min). Phase 16 (supervisor list accuracy) shipped 2026-12-02 (PR #38; fix PRs #41, #42 theory-field profiles, and the superconducting-hardware correction). Phase 17 (OpenAlex supervisors) planned 2026-12-02 (was Phase 16; renumbered 2026-12-02). Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -665,6 +665,11 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       Fan (gr-qc) stay. Profiles only in hep-ex, hep-ph, astro-ph, nucl-ex, physics.ins-det or physics.acc-ph still
       fail. Over 150 recent papers only the topic's own fields count (Jing-Xiu Wang, Hong-Hao Zhang, Xin-Yang Wang
       stay out).
+    - **Corrected again 2026-12-03:** physics.ins-det and physics.acc-ph count when a topic lists "physics" (topic papers
+      are already primary cond-mat/quant-ph: SRF cavities, superconducting nanowires, quantum logic), except over 150
+      recent papers. The concept file's new `except:` key (supervisor lists only) stops "superconducting qubit(s)" and
+      "superconducting quantum processor/computer/device/circuit/hardware/chip" counting for superconductivity; those
+      papers still count for quantum information.
     - Acceptance: strict fixture tests for each rule on those real records and postings; a branch run on quantum chaos
       and localization with the list changes in the PR; live smoke checks that Wang, Tang and Basu are not listed and
       that "University of California" without a campus shows no open positions.
@@ -680,6 +685,13 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
     - **If it passes:** OpenAlex people appear in their own collapsed section below the INSPIRE list, "Also working on
       this (career stage estimated from publications)", never mixed into the INSPIRE order. People already in the
       INSPIRE list (same ORCID, or same name and country) are not repeated.
+    - **Approach filter** on the supervisor page (Theory / Experiment / Any), decided 2026-12-03, so a theorist can hide
+      SRF and detector people without the lists excluding them for everyone:
+      - from each person's INSPIRE profile categories: hep-th, gr-qc, math-ph and nucl-th lean theory; hep-ex, nucl-ex,
+        physics.ins-det and physics.acc-ph lean experiment;
+      - where the categories don't decide (cond-mat, quant-ph, or both kinds listed), the jobs side's approach cues
+        (`config/approach.yaml`, `search/approach.mjs`) on the titles of their recent topic papers;
+      - each entry shows "theory", "experiment" or both; Any is the default.
     - **Test list:** Ingo Bloch (MPQ / LMU Munich, cold atoms) must appear under cold atoms. INSPIRE's "Ingo Bloch" is
       a hep-ex physicist at DESY Zeuthen, and the Phase 16 profile check rightly removes that record; the real one is
       found only through OpenAlex.
