@@ -1,0 +1,408 @@
+{
+ "hits": {
+  "hits": [
+   {
+    "id": "1048035",
+    "metadata": {
+     "positions": [
+      {
+       "institution": "Nagoya U. (main)",
+       "current": true,
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/1225433"
+       },
+       "rank": "SENIOR",
+       "start_date": "2012"
+      },
+      {
+       "institution": "Tokyo U., ISSP",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/905071"
+       },
+       "rank": "JUNIOR",
+       "start_date": "1999"
+      },
+      {
+       "end_date": "1996",
+       "institution": "Kyoto U.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/902941"
+       },
+       "rank": "PHD"
+      }
+     ],
+     "arxiv_categories": [
+      "hep-th"
+     ],
+     "urls": [
+      {
+       "value": "http://researchmap.jp/7000003028/?lang=english"
+      }
+     ],
+     "name": {
+      "value": "Sato, Masatoshi",
+      "preferred_name": "Masatoshi Sato"
+     },
+     "control_number": 1048035,
+     "ids": [
+      {
+       "schema": "KAKEN",
+       "value": "KAKEN-30313117"
+      },
+      {
+       "schema": "INSPIRE BAI",
+       "value": "M.Sato.1"
+      },
+      {
+       "schema": "INSPIRE ID",
+       "value": "INSPIRE-00410809"
+      },
+      {
+       "schema": "SPIRES",
+       "value": "HEPNAMES-735752"
+      }
+     ]
+    },
+    "links": {
+     "json": "https://inspirehep.net/api/authors/1048035?format=json"
+    },
+    "created": "2007-07-06T00:00:00+00:00",
+    "updated": "2023-09-14T06:13:48.796548+00:00"
+   },
+   {
+    "id": "1873641",
+    "metadata": {
+     "positions": [
+      {
+       "institution": "Beijing Normal U.",
+       "current": true,
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903922"
+       },
+       "rank": "JUNIOR",
+       "start_date": "2020"
+      }
+     ],
+     "arxiv_categories": [
+      "gr-qc",
+      "hep-th"
+     ],
+     "name": {
+      "value": "Wang, Xin-Yang",
+      "preferred_name": "Xin-Yang Wang"
+     },
+     "control_number": 1873641,
+     "ids": [
+      {
+       "schema": "INSPIRE BAI",
+       "value": "X.Y.Wang.1"
+      },
+      {
+       "schema": "INSPIRE ID",
+       "value": "INSPIRE-00808099"
+      }
+     ]
+    },
+    "links": {
+     "json": "https://inspirehep.net/api/authors/1873641?format=json"
+    },
+    "created": "2021-07-01T10:12:01.933549+00:00",
+    "updated": "2023-09-14T06:46:28.389515+00:00"
+   },
+   {
+    "id": "1336666",
+    "metadata": {
+     "positions": [
+      {
+       "institution": "Zhongshan U.",
+       "current": true,
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903702"
+       },
+       "rank": "SENIOR",
+       "start_date": "2010"
+      },
+      {
+       "end_date": "2010",
+       "institution": "Zhongshan U.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903702"
+       },
+       "rank": "JUNIOR",
+       "start_date": "2007"
+      },
+      {
+       "end_date": "2007",
+       "institution": "Tsinghua U., Beijing",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/904826"
+       },
+       "rank": "PHD",
+       "start_date": "2002"
+      },
+      {
+       "end_date": "2002",
+       "institution": "Tsinghua U., Beijing",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/904826"
+       },
+       "rank": "UNDERGRADUATE",
+       "start_date": "1998"
+      }
+     ],
+     "arxiv_categories": [
+      "hep-ph"
+     ],
+     "urls": [
+      {
+       "value": "http://125.217.162.12/~zhanghonghao/"
+      },
+      {
+       "value": "http://honghaozhang.github.io/"
+      },
+      {
+       "value": "http://spe.sysu.edu.cn/node/368"
+      }
+     ],
+     "name": {
+      "value": "Zhang, Hong-Hao",
+      "preferred_name": "Hong-Hao Zhang"
+     },
+     "control_number": 1336666,
+     "ids": [
+      {
+       "schema": "ORCID",
+       "value": "0000-0003-3080-4555"
+      },
+      {
+       "schema": "INSPIRE BAI",
+       "value": "Hong.Hao.Zhang.1"
+      },
+      {
+       "schema": "INSPIRE ID",
+       "value": "INSPIRE-00448897"
+      },
+      {
+       "schema": "SPIRES",
+       "value": "HEPNAMES-701165"
+      }
+     ]
+    },
+    "links": {
+     "json": "https://inspirehep.net/api/authors/1336666?format=json"
+    },
+    "created": "2015-01-07T00:00:00+00:00",
+    "updated": "2023-09-14T06:51:16.345015+00:00"
+   },
+   {
+    "id": "1274283",
+    "metadata": {
+     "positions": [
+      {
+       "institution": "Beijing, Inst. Phys.",
+       "current": true,
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/904492"
+       },
+       "rank": "SENIOR",
+       "start_date": "2005"
+      },
+      {
+       "end_date": "2005",
+       "institution": "UCLA",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903303"
+       },
+       "rank": "POSTDOC",
+       "start_date": "2004"
+      },
+      {
+       "end_date": "2004",
+       "institution": "JST, PRESTO",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/912354"
+       },
+       "start_date": "2001"
+      },
+      {
+       "end_date": "2001",
+       "institution": "Tokyo U.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903273"
+       },
+       "start_date": "1999"
+      },
+      {
+       "end_date": "1999",
+       "institution": "Xibei U.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/904276"
+       },
+       "start_date": "1996"
+      },
+      {
+       "end_date": "1996",
+       "institution": "Xibei U.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/904276"
+       },
+       "rank": "PHD"
+      },
+      {
+       "end_date": "1990",
+       "institution": "Peking U.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903603"
+       },
+       "rank": "UNDERGRADUATE"
+      }
+     ],
+     "arxiv_categories": [
+      "gr-qc"
+     ],
+     "name": {
+      "value": "Fan, Heng",
+      "preferred_name": "Heng Fan"
+     },
+     "control_number": 1274283,
+     "ids": [
+      {
+       "schema": "INSPIRE BAI",
+       "value": "Heng.Fan.1"
+      },
+      {
+       "schema": "INSPIRE ID",
+       "value": "INSPIRE-00455855"
+      }
+     ]
+    },
+    "links": {
+     "json": "https://inspirehep.net/api/authors/1274283?format=json"
+    },
+    "created": "2013-12-26T00:00:00+00:00",
+    "updated": "2023-09-14T06:53:55.115221+00:00"
+   },
+   {
+    "id": "990796",
+    "metadata": {
+     "positions": [
+      {
+       "institution": "Harvard U.",
+       "current": true,
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/902835"
+       },
+       "rank": "SENIOR",
+       "start_date": "2005"
+      },
+      {
+       "end_date": "2005",
+       "institution": "Yale U.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/903357"
+       },
+       "rank": "SENIOR",
+       "start_date": "1987"
+      },
+      {
+       "end_date": "1987",
+       "institution": "Bell Labs",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/907861"
+       },
+       "start_date": "1985"
+      },
+      {
+       "end_date": "1985",
+       "institution": "Harvard U.",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/902835"
+       },
+       "rank": "PHD"
+      },
+      {
+       "institution": "MIT",
+       "curated_relation": true,
+       "record": {
+        "$ref": "https://inspirehep.net/api/institutions/907455"
+       },
+       "rank": "UNDERGRADUATE"
+      }
+     ],
+     "arxiv_categories": [
+      "hep-th"
+     ],
+     "urls": [
+      {
+       "value": "http://sachdev.physics.harvard.edu"
+      }
+     ],
+     "name": {
+      "value": "Sachdev, Subir",
+      "preferred_name": "Subir Sachdev"
+     },
+     "control_number": 990796,
+     "ids": [
+      {
+       "schema": "WIKIPEDIA",
+       "value": "Subir_Sachdev"
+      },
+      {
+       "schema": "ORCID",
+       "value": "0000-0002-2432-7070"
+      },
+      {
+       "schema": "INSPIRE BAI",
+       "value": "S.Sachdev.1"
+      },
+      {
+       "schema": "ARXIV",
+       "value": "sachdev_s_1"
+      },
+      {
+       "schema": "INSPIRE ID",
+       "value": "INSPIRE-00177602"
+      },
+      {
+       "schema": "LINKEDIN",
+       "value": "subirsachdev"
+      },
+      {
+       "schema": "SPIRES",
+       "value": "HEPNAMES-100048"
+      }
+     ]
+    },
+    "links": {
+     "json": "https://inspirehep.net/api/authors/990796?format=json"
+    },
+    "created": "1996-05-22T00:00:00+00:00",
+    "updated": "2023-09-14T05:52:09.978130+00:00"
+   }
+  ],
+  "total": 5
+ },
+ "links": {
+  "self": "https://inspirehep.net/api/authors/?q=control_number%3A%28990796%20OR%201048035%20OR%201274283%20OR%201336666%20OR%201873641%29&size=10&page=1&fields=control_number,name.value,name.preferred_name,positions,arxiv_categories,urls.value,ids",
+  "json": "https://inspirehep.net/api/authors/?q=control_number%3A%28990796%20OR%201048035%20OR%201274283%20OR%201336666%20OR%201873641%29&size=10&page=1&fields=control_number,name.value,name.preferred_name,positions,arxiv_categories,urls.value,ids&format=json"
+ }
+}

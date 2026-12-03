@@ -76,7 +76,8 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   SENIOR/JUNIOR/STAFF and no current student position, or an unranked current position after a postdoc ("rank not recorded": a University or
   Research Center, ≥ 5 recent papers); the institution on both latest papers when it differs from the profile's ("from recent papers", rank then
   not recorded; `crawler/supervisors/institutes.mjs`); the profile's arXiv categories, when listed, must include one of the topic's fields
-  (skipped for ≤ 150 recent papers, a third or more on the topic); more than 150 recent papers goes to `out/review.json`, report only; OpenAlex "estimated faculty"). "Open positions here": PhD/postdoc/faculty/fellowship
+  or a neighbouring theory field (hep-th, gr-qc, math-ph, nucl-th, quant-ph; over 150 recent papers the topic's own fields only; skipped for
+  ≤ 150 recent papers, a third or more on the topic); more than 150 recent papers goes to `out/review.json`, report only; OpenAlex "estimated faculty"). "Open positions here": PhD/postdoc/faculty/fellowship
   posts in the topic's fields at the person's own institute (`umbrellas:` never match). `.github/workflows/supervisors.yml` (weekly, Sunday 01:17 UTC;
   first full read by dispatch with `full`; on a branch it writes `supervisors-test/<branch>` and takes `concepts` for
   a subset read) keeps its data on the orphan `supervisors-data` branch (one force-pushed commit; never main).

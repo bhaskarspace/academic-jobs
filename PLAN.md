@@ -658,6 +658,13 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
          that institute is shown ("from recent papers") and used for the region and the open positions; the rank then
          counts as not recorded, so the limits in 2 apply. Papers now keep their authors' affiliations
          (`MATCH_VERSION` 4: the next weekly run reads every month again, about 3 h, resumable).
+    - **Corrected 2026-12-03** (after a hand check of the superconductivity and strongly-correlated removals: mostly
+      right, merged records, hep-ex detector work, Rigetti, the hep-ex "Ingo Bloch" at DESY Zeuthen, but it also
+      removed theorists who moved into condensed matter): the profile check also passes with a neighbouring theory
+      field (hep-th, gr-qc, math-ph, nucl-th, quant-ph), so Subir Sachdev (hep-th), Masatoshi Sato (hep-th) and Heng
+      Fan (gr-qc) stay. Profiles only in hep-ex, hep-ph, astro-ph, nucl-ex, physics.ins-det or physics.acc-ph still
+      fail. Over 150 recent papers only the topic's own fields count (Jing-Xiu Wang, Hong-Hao Zhang, Xin-Yang Wang
+      stay out).
     - Acceptance: strict fixture tests for each rule on those real records and postings; a branch run on quantum chaos
       and localization with the list changes in the PR; live smoke checks that Wang, Tang and Basu are not listed and
       that "University of California" without a campus shows no open positions.
@@ -673,6 +680,9 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
     - **If it passes:** OpenAlex people appear in their own collapsed section below the INSPIRE list, "Also working on
       this (career stage estimated from publications)", never mixed into the INSPIRE order. People already in the
       INSPIRE list (same ORCID, or same name and country) are not repeated.
+    - **Test list:** Ingo Bloch (MPQ / LMU Munich, cold atoms) must appear under cold atoms. INSPIRE's "Ingo Bloch" is
+      a hep-ex physicist at DESY Zeuthen, and the Phase 16 profile check rightly removes that record; the real one is
+      found only through OpenAlex.
     - Acceptance: the samples and your marks are in the PR; `openalex.ship` turns on only for concepts that passed; no
       output file contains an "@"; the OpenAlex cost per weekly run stays in the plan.
 

@@ -460,3 +460,36 @@ test('follow-up 3: a stale profile: both latest papers name another institute, w
   assert.match(js, /p\.fromPapers \?[^\n]*from recent papers/);
   void insts;
 });
+
+// ---- Correction to Phase 16 (decided 2026-12-03): neighbouring theory fields pass the profile check, except for
+// records with more than 150 recent papers. Real INSPIRE records (CC0), fetched with fields= (no email addresses). ----
+test('profile check: a theorist whose profile lists only an old theory field is kept; merged records stay out', async () => {
+  const r = Object.fromEntries((await fx('inspire-authors-theory-fields.json')).hits.hits.map((h) => [String(h.metadata.control_number), authorOf(h.metadata, NOW)]));
+  const old = await p16();
+  const f = matcher.fields;
+  assert.deepEqual(f.superconductivity, ['cond-mat', 'quant-ph', 'physics']);
+  // Kept: their profiles name no superconductivity field, but a neighbouring theory one; under a third on the topic.
+  assert.deepEqual(r['990796'].cats, ['hep-th']);
+  assert.equal(A.profileOk(r['990796'], f.superconductivity, 8, 55), true, 'Subir Sachdev, 8 of 55 on superconductivity');
+  assert.equal(A.profileOk(r['990796'], f['strongly-correlated'], 5, 55), true, 'and 5 of 55 on strongly correlated systems');
+  assert.deepEqual(r['1048035'].cats, ['hep-th']);
+  assert.equal(A.profileOk(r['1048035'], f.superconductivity, 3, 40), true, 'Masatoshi Sato (topological superconductivity)');
+  assert.deepEqual(r['1274283'].cats, ['gr-qc']);
+  assert.equal(A.profileOk(r['1274283'], f.superconductivity, 4, 60), true, 'Heng Fan (superconducting quantum computing)');
+  assert.equal(A.profileOk(r['1274283'], f['quantum-information'], 4, 60), true);
+  // Still out: more than 150 recent papers, so only the topic's own fields count (and no "mainly" exception).
+  assert.deepEqual(r['1873641'].cats, ['gr-qc', 'hep-th']);
+  assert.equal(A.profileOk(r['1873641'], f.superconductivity, 3, 263), false, 'Xin-Yang Wang, 263 papers: gr-qc/hep-th is not a superconductivity field');
+  assert.equal(A.profileOk(r['1873641'], f.superconductivity, 100, 263), false, '... even mainly on the topic');
+  assert.deepEqual(r['1336666'].cats, ['hep-ph']);
+  assert.equal(A.profileOk(r['1336666'], f.superconductivity, 2, 321), false, 'Hong-Hao Zhang, hep-ph, 321 papers');
+  assert.equal(A.profileOk(r['1336666'], f.superconductivity, 2, 40), false, 'hep-ph is not a theory neighbour, at any count');
+  assert.equal(A.profileOk(old['1046256'], f.chaos, 14, 402), false, 'Jing-Xiu Wang, astro-ph, 402 papers');
+  assert.equal(A.profileOk(old['1046256'], f.superconductivity, 2, 40), false, 'astro-ph never passes');
+  // Experimental profiles still fail; the theory neighbours are exactly these five.
+  for (const cats of [['hep-ex'], ['hep-ph'], ['astro-ph'], ['nucl-ex'], ['physics.ins-det'], ['hep-ex', 'astro-ph']]) assert.equal(A.profileOk({ cats }, f.superconductivity, 2, 40), false, cats.join('/'));
+  assert.deepEqual(A.THEORY_FIELDS, ['hep-th', 'gr-qc', 'math-ph', 'nucl-th', 'quant-ph']);
+  // The review list uses the same check: Xin-Yang Wang is removed from superconductivity there too.
+  const list = A.reviewList({ authors: { 1873641: r['1873641'] }, totals: new Map([['1873641', 263]]), topics: { superconductivity: new Map([['1873641', { n: 3 }]]), chaos: new Map([['1873641', { n: 3 }]]) }, fields: f });
+  assert.deepEqual(list[0]?.removedByProfile, ['superconductivity']);
+});
