@@ -97,6 +97,12 @@ concepts:
     fields: [cond-mat, quant-ph, physics]
     terms: [BCS, Cooper pairs, Cooper pairing, high-Tc, cuprate, cuprates, unconventional superconductivity,
       Josephson, Josephson junction, pair density wave, nematicity, Eliashberg]
+    # except: a query hit inside one of these phrases doesn't count (the supervisor lists only; the job search ignores
+    # it). "Superconducting" as quantum hardware is a quantum-information paper, not a superconductivity one: nuclear
+    # and lattice theorists' quantum-computing papers were listing them under superconductivity (2026-12-03).
+    except: [superconducting qubit, superconducting quantum processor, superconducting quantum computer,
+      superconducting quantum device, superconducting quantum circuit, superconducting quantum hardware,
+      superconducting quantum chip, superconducting processor, superconducting transmon]
 
   quantum-information:
     label: quantum information

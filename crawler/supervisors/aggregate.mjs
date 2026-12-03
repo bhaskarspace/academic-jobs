@@ -49,11 +49,29 @@ export function makeConceptMatcher(conceptsYaml, variants = {}, only = null, ove
   // The profile subject check (Phase 16) uses the concept file's own fields, "physics" included: an author profile's
   // categories are few and often old, so the stricter paper gate would drop Subir Sachdev (hep-th) from localization.
   const fields = Object.fromEntries(ids.map((id) => [id, compiled[id].fields ?? []]));
+  // concepts/physics.yaml `except:` (supervisor lists only): a query hit inside one of these phrases doesn't count
+  // ("superconducting qubit" is not a superconductivity paper). Compiled like phrases, matched on stems.
+  const excepts = Object.fromEntries(ids.map((id) => [id, (conceptsYaml?.[id]?.except ?? [])
+    .map((x) => tokenize(String(x), { variants }).map((t) => t.term)).filter((t) => t.length > 1)]).filter(([, l]) => l.length));
+  const exceptPhrases = Object.fromEntries(Object.entries(excepts).map(([id, l]) => [id, makePhraseMatcher(l)]));
+  // True when some query hit (a one-word entry by form, or a phrase) lies outside every `except` phrase. Phrase hits
+  // carry character offsets (search/concepts.js), so coverage is by offsets.
+  const hitOutside = (id, toks) => {
+    const ranges = exceptPhrases[id](toks).map((h) => [h.start, h.end]);
+    const inside = (start, end) => ranges.some(([s0, e0]) => start >= s0 && end <= e0);
+    for (const e of entries[id]) {
+      if (e.phrase) {
+        if (phrases(toks).some((h) => h.term === e.key && !inside(h.start, h.end))) return true;
+      } else if (toks.some((t) => !t.joined && t.term === e.key && sameWord(e.form, t.form) && !inside(t.start, t.end))) return true;
+    }
+    return false;
+  };
   return {
     compiled,
     ids,
     gates,
     fields,
+    excepts,
     match(paper) {
       const toks = tokenize(paper.text ?? '', { variants });
       const forms = new Map(); // term -> the surface forms it appears in
@@ -61,7 +79,8 @@ export function makeConceptMatcher(conceptsYaml, variants = {}, only = null, ove
       const phraseHits = new Set(phrases(toks).map((h) => h.term));
       const hit = (e) => (e.phrase ? phraseHits.has(e.key) : [...(forms.get(e.key) ?? [])].some((f) => sameWord(e.form, f)));
       const primary = paper.primary ? [paper.primary] : [];
-      return ids.filter((id) => categoriesPass(primary, gates[id]) && entries[id].some(hit));
+      return ids.filter((id) => categoriesPass(primary, gates[id]) && entries[id].some(hit)
+        && (!excepts[id] || hitOutside(id, toks)));
     },
   };
 }
@@ -135,11 +154,13 @@ export const knownNotFaculty = (rec) => {
  * concept's fields (concepts/physics.yaml, matcher.fields; "physics" admits a profile listing "physics"). A record whose papers are another author's (Jing-Xiu Wang, astro-ph only, under quantum chaos) is
  * caught here. A record listing no categories passes. Prefixes either way: "cond-mat" admits "cond-mat.dis-nn".
  */
-// The site's "physics" group admits physics.* profiles (physics.atom-ph, physics.optics), but not detector or
-// accelerator work (decided 2026-12-03: experimental profiles fail).
-const NOT_PHYSICS_GROUP = new Set(['physics.ins-det', 'physics.acc-ph']);
-export const profilePass = (cats, gate) => !cats?.length || !gate?.length
-  || cats.some((c) => gate.some((p) => c === p || (c.startsWith(`${p}.`) && !(p === 'physics' && NOT_PHYSICS_GROUP.has(c))) || p.startsWith(`${c}.`)));
+// The site's "physics" group admits every physics.* profile, detector and accelerator work included (decided
+// 2026-12-03: their topic papers already have to be primary cond-mat/quant-ph, so these are experimental
+// superconductivity and quantum-device people: SRF cavities, superconducting nanowires, quantum logic). With
+// `strict` (a record with more than 150 recent papers, likely merged), physics.ins-det and physics.acc-ph don't.
+const DETECTOR_ACCELERATOR = new Set(['physics.ins-det', 'physics.acc-ph']);
+export const profilePass = (cats, gate, { strict = false } = {}) => !cats?.length || !gate?.length
+  || cats.some((c) => gate.some((p) => c === p || (c.startsWith(`${p}.`) && !(strict && p === 'physics' && DETECTOR_ACCELERATOR.has(c))) || p.startsWith(`${c}.`)));
 
 /**
  * Theory fields next to every topic (decided 2026-12-03): a theorist who moved into condensed matter keeps a profile
@@ -158,7 +179,7 @@ export const THEORY_FIELDS = ['hep-th', 'gr-qc', 'math-ph', 'nucl-th', 'quant-ph
  *    never applies (Jing-Xiu Wang 402, Hong-Hao Zhang 321, Xin-Yang Wang 263).
  */
 export function profileOk(rec, fields, n, total) {
-  if (total > REVIEW_TOTAL) return profilePass(rec?.cats, fields);
+  if (total > REVIEW_TOTAL) return profilePass(rec?.cats, fields, { strict: true });
   if (share(n, total) === 'mainly') return true;
   return profilePass(rec?.cats, [...new Set([...(fields ?? []), ...THEORY_FIELDS])]);
 }

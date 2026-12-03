@@ -486,8 +486,16 @@ test('profile check: a theorist whose profile lists only an old theory field is 
   assert.equal(A.profileOk(r['1336666'], f.superconductivity, 2, 40), false, 'hep-ph is not a theory neighbour, at any count');
   assert.equal(A.profileOk(old['1046256'], f.chaos, 14, 402), false, 'Jing-Xiu Wang, astro-ph, 402 papers');
   assert.equal(A.profileOk(old['1046256'], f.superconductivity, 2, 40), false, 'astro-ph never passes');
-  // Experimental profiles still fail; the theory neighbours are exactly these five.
-  for (const cats of [['hep-ex'], ['hep-ph'], ['astro-ph'], ['nucl-ex'], ['physics.ins-det'], ['hep-ex', 'astro-ph']]) assert.equal(A.profileOk({ cats }, f.superconductivity, 2, 40), false, cats.join('/'));
+  // Experimental particle, nuclear and astro profiles still fail; the theory neighbours are exactly these five.
+  for (const cats of [['hep-ex'], ['hep-ph'], ['astro-ph'], ['nucl-ex'], ['hep-ex', 'astro-ph']]) assert.equal(A.profileOk({ cats }, f.superconductivity, 2, 40), false, cats.join('/'));
+  // Detector and accelerator profiles count when the topic lists "physics" (decided 2026-12-03: SRF cavities,
+  // superconducting nanowires, quantum logic), but not on a record with more than 150 recent papers.
+  for (const cats of [['physics.ins-det'], ['physics.acc-ph'], ['hep-ex', 'physics.ins-det']]) {
+    assert.equal(A.profileOk({ cats }, f.superconductivity, 2, 40), true, cats.join('/'));
+    assert.equal(A.profileOk({ cats }, f.superconductivity, 2, 151), false, `${cats.join('/')}, 151 papers`);
+  }
+  assert.equal(A.profileOk({ cats: ['physics.acc-ph'] }, f['strongly-correlated'], 2, 40), true);
+  assert.equal(A.profileOk({ cats: ['physics.ins-det'] }, ['cond-mat', 'quant-ph'], 2, 40), false, 'a topic without "physics": no');
   assert.deepEqual(A.THEORY_FIELDS, ['hep-th', 'gr-qc', 'math-ph', 'nucl-th', 'quant-ph']);
   // The review list uses the same check: Xin-Yang Wang is removed from superconductivity there too.
   const list = A.reviewList({ authors: { 1873641: r['1873641'] }, totals: new Map([['1873641', 263]]), topics: { superconductivity: new Map([['1873641', { n: 3 }]]), chaos: new Map([['1873641', { n: 3 }]]) }, fields: f });
@@ -515,4 +523,35 @@ test('subset read: a concept with 10,000 or more papers is read in date windows,
   const w = reads.map(([f, t]) => [f, t]).sort();
   assert.equal(w[0][0], '2021-12-03');
   for (let i = 1; i < w.length; i++) assert.equal(w[i][0], w[i - 1][1]);
+});
+
+// ---- Superconducting hardware (decided 2026-12-03): concepts/physics.yaml `except:` for superconductivity. Real INSPIRE
+// literature records (CC0): every paper since 2021-12 of these authors that mentions superconduct*. ----
+test('superconductivity: "superconducting" as quantum hardware does not count; those papers stay quantum information', async () => {
+  const f = await fx('inspire-superconducting-hardware.json');
+  const byId = new Map(f.hits.hits.map((h) => [h.metadata.control_number, inspirePaper(h)]));
+  const on = (who, id) => f.authorOf[who].map((n) => byId.get(n)).filter((p) => matcher.match(p).includes(id)).map((p) => Number(p.id.replace('inspire:', '')));
+  // Raza Sabbir Sufian (lattice QCD): three quantum-simulation papers run on "superconducting quantum computers".
+  assert.deepEqual(on('1191777', 'superconductivity'), [], 'Sufian: no superconductivity paper');
+  assert.equal(on('1191777', 'quantum-information').length, 3, 'all three still quantum information');
+  // Randy Lewis (lattice): one "superconducting quantum computer" paper drops; the "superconductivity" one stays, so
+  // he is below the two-paper floor.
+  assert.deepEqual(on('1000385', 'superconductivity'), [3066770]);
+  assert.ok(on('1000385', 'quantum-information').includes(2107137));
+  // Wu-Ming Liu is kept: four real superconductivity papers; the transmon qubit array (superconducting quantum chips)
+  // is quantum hardware only.
+  const liu = on('1025303', 'superconductivity');
+  assert.deepEqual(liu.sort(), [2660686, 2749616, 2761635, 2915458]);
+  assert.ok(!liu.includes(2755567));
+  // A hardware phrase next to a real use still counts (the except covers only the hit inside it).
+  const m = (text) => matcher.match({ text, primary: 'cond-mat.supr-con' }).includes('superconductivity');
+  assert.equal(m('Superconducting qubits as probes of unconventional superconductivity'), true);
+  assert.equal(m('Readout of superconducting qubits'), false);
+  assert.equal(m('Benchmarks on a superconducting quantum processor and a superconducting transmon array'), false);
+  assert.equal(m('Pair density wave order in a cuprate superconductor'), true);
+  // The job search ignores the key: compiled concepts carry no except.
+  const { compileConcepts } = await import('../search/concepts.js');
+  const c = (await loadYaml('concepts/physics.yaml')).concepts;
+  assert.equal(compileConcepts(c).superconductivity.except, undefined);
+  assert.ok(c.superconductivity.except.includes('superconducting qubit'));
 });
