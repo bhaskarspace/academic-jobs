@@ -486,8 +486,16 @@ test('profile check: a theorist whose profile lists only an old theory field is 
   assert.equal(A.profileOk(r['1336666'], f.superconductivity, 2, 40), false, 'hep-ph is not a theory neighbour, at any count');
   assert.equal(A.profileOk(old['1046256'], f.chaos, 14, 402), false, 'Jing-Xiu Wang, astro-ph, 402 papers');
   assert.equal(A.profileOk(old['1046256'], f.superconductivity, 2, 40), false, 'astro-ph never passes');
-  // Experimental profiles still fail; the theory neighbours are exactly these five.
-  for (const cats of [['hep-ex'], ['hep-ph'], ['astro-ph'], ['nucl-ex'], ['physics.ins-det'], ['hep-ex', 'astro-ph']]) assert.equal(A.profileOk({ cats }, f.superconductivity, 2, 40), false, cats.join('/'));
+  // Experimental particle, nuclear and astro profiles still fail; the theory neighbours are exactly these five.
+  for (const cats of [['hep-ex'], ['hep-ph'], ['astro-ph'], ['nucl-ex'], ['hep-ex', 'astro-ph']]) assert.equal(A.profileOk({ cats }, f.superconductivity, 2, 40), false, cats.join('/'));
+  // Detector and accelerator profiles count when the topic lists "physics" (decided 2026-12-03: SRF cavities,
+  // superconducting nanowires, quantum logic), but not on a record with more than 150 recent papers.
+  for (const cats of [['physics.ins-det'], ['physics.acc-ph'], ['hep-ex', 'physics.ins-det']]) {
+    assert.equal(A.profileOk({ cats }, f.superconductivity, 2, 40), true, cats.join('/'));
+    assert.equal(A.profileOk({ cats }, f.superconductivity, 2, 151), false, `${cats.join('/')}, 151 papers`);
+  }
+  assert.equal(A.profileOk({ cats: ['physics.acc-ph'] }, f['strongly-correlated'], 2, 40), true);
+  assert.equal(A.profileOk({ cats: ['physics.ins-det'] }, ['cond-mat', 'quant-ph'], 2, 40), false, 'a topic without "physics": no');
   assert.deepEqual(A.THEORY_FIELDS, ['hep-th', 'gr-qc', 'math-ph', 'nucl-th', 'quant-ph']);
   // The review list uses the same check: Xin-Yang Wang is removed from superconductivity there too.
   const list = A.reviewList({ authors: { 1873641: r['1873641'] }, totals: new Map([['1873641', 263]]), topics: { superconductivity: new Map([['1873641', { n: 3 }]]), chaos: new Map([['1873641', { n: 3 }]]) }, fields: f });
