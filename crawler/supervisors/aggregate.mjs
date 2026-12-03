@@ -135,16 +135,33 @@ export const knownNotFaculty = (rec) => {
  * concept's fields (concepts/physics.yaml, matcher.fields; "physics" admits a profile listing "physics"). A record whose papers are another author's (Jing-Xiu Wang, astro-ph only, under quantum chaos) is
  * caught here. A record listing no categories passes. Prefixes either way: "cond-mat" admits "cond-mat.dis-nn".
  */
+// The site's "physics" group admits physics.* profiles (physics.atom-ph, physics.optics), but not detector or
+// accelerator work (decided 2026-12-03: experimental profiles fail).
+const NOT_PHYSICS_GROUP = new Set(['physics.ins-det', 'physics.acc-ph']);
 export const profilePass = (cats, gate) => !cats?.length || !gate?.length
-  || cats.some((c) => gate.some((p) => c === p || c.startsWith(`${p}.`) || p.startsWith(`${c}.`)));
+  || cats.some((c) => gate.some((p) => c === p || (c.startsWith(`${p}.`) && !(p === 'physics' && NOT_PHYSICS_GROUP.has(c))) || p.startsWith(`${c}.`)));
 
 /**
- * The profile subject check is skipped (decided 2026-12-02) for someone whose recent papers are mainly on the topic (a
- * third or more) and who has at most REVIEW_TOTAL of them: their profile's categories are only out of date (Antonio
- * Garcia-Garcia lists nucl-th, with 12 of 25 papers on quantum chaos). A merged record (Wang: 14 of 402) never is.
+ * Theory fields next to every topic (decided 2026-12-03): a theorist who moved into condensed matter keeps a profile
+ * in their old field (Subir Sachdev, hep-th, on superconductivity; Masatoshi Sato, hep-th, topological
+ * superconductivity; Heng Fan, gr-qc, superconducting quantum computing). Profiles only in experimental or
+ * phenomenology fields (hep-ex, hep-ph, astro-ph, nucl-ex, physics.ins-det, ...) still fail.
  */
-export const profileOk = (rec, fields, n, total) =>
-  (total <= REVIEW_TOTAL && share(n, total) === 'mainly') || profilePass(rec?.cats, fields);
+export const THEORY_FIELDS = ['hep-th', 'gr-qc', 'math-ph', 'nucl-th', 'quant-ph'];
+
+/**
+ * The profile subject check for one person and topic:
+ *  - skipped for someone with at most REVIEW_TOTAL recent papers of which a third or more are on the topic (their
+ *    profile is only out of date: Antonio Garcia-Garcia, nucl-th, 12 of 25 on quantum chaos);
+ *  - passes with a topic field or a neighbouring theory field (THEORY_FIELDS);
+ *  - over REVIEW_TOTAL recent papers (a likely merged record), only the topic's own fields count, and the exception
+ *    never applies (Jing-Xiu Wang 402, Hong-Hao Zhang 321, Xin-Yang Wang 263).
+ */
+export function profileOk(rec, fields, n, total) {
+  if (total > REVIEW_TOTAL) return profilePass(rec?.cats, fields);
+  if (share(n, total) === 'mainly') return true;
+  return profilePass(rec?.cats, [...new Set([...(fields ?? []), ...THEORY_FIELDS])]);
+}
 
 /** "Rank not recorded" is listed only at these INSPIRE institution types, and with at least 5 recent papers. */
 export const RESEARCH_TYPES = new Set(['University', 'Research Center']);

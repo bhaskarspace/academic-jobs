@@ -103,9 +103,22 @@ export async function readConcepts(http, concepts, { since, matcher, log }) {
     const words = c.query.map((q) => q.surface);
     const text = words.map((w) => { const p = /[\s/-]/.test(w) ? `"${w}"` : w; return `t ${p} or abstracts.value:${p}`; }).join(' or ');
     const cats = matcher.gates[id].map((f) => `arxiv_eprints.categories:${f}*`).join(' or ');
-    const q = `(${text})${cats ? ` and (${cats})` : ''} and de >= ${since} and ac 1->${MAX_AUTHORS}`;
-    const r = await readQuery(http, q, { log, onPage: (p) => { if (!papers.has(p.id)) papers.set(p.id, compact(p, matcher.match)); } });
-    log?.(`inspire ${id}: ${r.read} papers read`);
+    const base = `(${text})${cats ? ` and (${cats})` : ''} and ac 1->${MAX_AUTHORS}`;
+    const onPage = (p) => { if (!papers.has(p.id)) papers.set(p.id, compact(p, matcher.match)); };
+    // INSPIRE pages stop at 10,000 results (a "next" link past that answers 400): a concept with more papers than
+    // that (quantum information) is read in date windows, halved until each fits, as the full sweep does.
+    const until = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+    const read = async (from, to) => {
+      const q = `${base} and de >= ${from} and de < ${to}`;
+      const { data } = await http.json(`${API}/literature?size=1&fields=control_number&q=${encodeURIComponent(q)}`, { conditional: false });
+      if (data.hits.total >= CAP) {
+        const mid = new Date((Date.parse(from) + Date.parse(to)) / 2).toISOString().slice(0, 10);
+        if (mid <= from || mid >= to) throw new Error(`INSPIRE ${id} ${from}..${to} has ${data.hits.total} papers and can't be split`);
+        return (await read(from, mid)) + (await read(mid, to));
+      }
+      return (await readQuery(http, q, { log, onPage })).read;
+    };
+    log?.(`inspire ${id}: ${await read(since, until)} papers read`);
   }
   return [...papers.values()];
 }
