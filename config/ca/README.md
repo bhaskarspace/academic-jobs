@@ -14,6 +14,7 @@ cross-signs belong here, each downloaded from the issuing CA.
 | sectigo-dv-r36.pem | Sectigo Public Server Authentication CA DV R36 | Sectigo Root R46 | 2036-03-21 | http://crt.sectigo.com/SectigoPublicServerAuthenticationCADVR36.crt (AIA) | www.ipr.res.in |
 | sectigo-ov-r36.pem | Sectigo Public Server Authentication CA OV R36 | Sectigo Root R46 | 2036-03-21 | http://crt.sectigo.com/SectigoPublicServerAuthenticationCAOVR36.crt (AIA); SHA-256 65:42:D1:76…85:30 | iitj.ac.in, erponline.iitj.ac.in (the server sends only the leaf) |
 | globalsign-gcc-r46-ov-tls-2025.pem | GlobalSign GCC R46 OV TLS CA 2025 | GlobalSign Root R46 | 2029-06-23 | http://secure.globalsign.com/cacert/gsgccr46ovtlsca2025.crt (AIA); SHA-256 D1:60:E2:DE…63:F9 | iitbhilai.ac.in (the server sends only the leaf; not the AlphaSSL file above) |
+| digicert-rapidssl-g5-rsa4096-2022.pem | RapidSSL G5 TLS RSA4096 SHA384 2022 CA1 | DigiCert TLS RSA4096 Root G5 | 2032-06-01 | http://cacerts.digicert.com/RapidSSLG5TLSRSA4096SHA3842022CA1.crt (AIA); SHA-256 BB:32:09:85…AA:E6 | iitgoa.ac.in (the server sends only the leaf since its 2026-11-23 renewal) |
 
 To add one: `openssl s_client -connect HOST:443 -servername HOST </dev/null | openssl x509 -noout -issuer -ext authorityInfoAccess`,
 download the "CA Issuers" URL, convert it with `openssl x509 -inform DER -in X.crt -out NAME.pem`, and add a row here.
