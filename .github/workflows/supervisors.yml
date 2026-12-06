@@ -21,6 +21,10 @@ on:
         description: 'Space-separated concept ids for a subset read (branch tests); blank = all'
         type: string
         default: ''
+      openalex:
+        description: 'Read OpenAlex (off: INSPIRE only; the stored OpenAlex data is kept as it is, e.g. once the daily key budget is spent)'
+        type: boolean
+        default: true
 
 concurrency:
   group: supervisors
@@ -66,10 +70,13 @@ jobs:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           FULL: ${{ inputs.full }}
           CONCEPTS: ${{ inputs.concepts }}
+          # Scheduled runs have no inputs (null == false is true in Actions expressions): only a dispatch can turn it off.
+          NO_OPENALEX: ${{ github.event_name == 'workflow_dispatch' && inputs.openalex == false && 'true' || 'false' }}
         run: |
           ARGS="--data .supervisors"
           if [ "$FULL" = "true" ]; then ARGS="$ARGS --full"; fi
           if [ -n "$CONCEPTS" ]; then ARGS="$ARGS --concepts $(echo $CONCEPTS | tr ' ' ',')"; fi
+          if [ "$NO_OPENALEX" = "true" ]; then ARGS="$ARGS --no-openalex"; fi
           node crawler/supervisors/run.mjs $ARGS
 
       - name: No email addresses, no key
