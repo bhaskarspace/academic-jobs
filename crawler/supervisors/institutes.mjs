@@ -40,7 +40,13 @@ export function makeInstitutionMatch(aliases = {}, umbrellas = []) {
     for (const x of a.w) if (b.w.has(x)) n++;
     return n / (a.w.size + b.w.size - n) >= 0.6;
   };
-  return { sig, same: (sa, sb) => sa.some((a) => sb.some((b) => close(a, b))) };
+  // Shown at an umbrella body alone: some part names an umbrella and nothing more specific is left. A name made only
+  // of unit words ("Colorado School of Mines", "Center for Free-Electron Laser Science") is not an umbrella.
+  const umbrellaOnly = (s) => {
+    const all = String(s ?? '').split(';').map((x) => x.trim()).filter(Boolean).map(one);
+    return all.some((x) => umbrella.has(x.key)) && !all.some((x) => x.key && !umbrella.has(x.key));
+  };
+  return { sig, umbrellaOnly, same: (sa, sb) => sa.some((a) => sb.some((b) => close(a, b))) };
 }
 
 /**
@@ -83,10 +89,11 @@ export function makeSameInstitute(insts, im) {
 export function displayInstitution(rec, icn, im) {
   const name = rec?.name ?? null;
   if (name && im.sig(name).length) return name;
-  if (name && rec.city) {
-    const base = name.split(',').map((x) => x.trim()).filter((x) => x && !isUnit(x)).join(', ');
-    if (base && !base.toLowerCase().includes(rec.city.toLowerCase())) return `${base}, ${rec.city}`;
-  }
+  const base = name ? name.split(',').map((x) => x.trim()).filter((x) => x && !isUnit(x)).join(', ') : '';
+  if (base && rec.city && !base.toLowerCase().includes(rec.city.toLowerCase())) return `${base}, ${rec.city}`;
   if (icn && im.sig(icn).length) return icn;
+  // A name that is all unit ("Graduate School of China Academy of Engineering Physics") names a specific place,
+  // never an umbrella alone: shown as it is (Chang-Pu Sun was shown with no institution, 2026-12-06).
+  if (name && !base) return name;
   return null;
 }

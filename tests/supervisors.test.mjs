@@ -628,6 +628,13 @@ test('2026-12-05: the institution comes from the topic papers; never an umbrella
   assert.equal(displayInstitution(ucsb, 'UC, Santa Barbara', im), 'University of California, Santa Barbara');
   assert.equal(displayInstitution({ ...ucsb, city: null }, 'UC, Santa Barbara', im), 'UC, Santa Barbara');
   assert.equal(displayInstitution({ ...ucsb, city: null }, null, im), null);
+  // A record whose whole name reads as a unit names a specific place (INSPIRE 1646177, Chang-Pu Sun's papers): shown
+  // as it is, never blank.
+  const gs = { name: 'Graduate School of China Academy of Engineering Physics', country: 'CN', type: 'University', city: 'Beijing' };
+  assert.equal(im.sig(gs.name).length, 0);
+  assert.deepEqual(['University of California', 'University of California, Department of Physics', 'University of California, Santa Barbara', 'Colorado School of Mines', gs.name].map(im.umbrellaOnly), [true, true, false, false, false]);
+  assert.equal(displayInstitution(gs, null, im), 'Graduate School of China Academy of Engineering Physics');
+  assert.equal(displayInstitution({ ...gs, city: null }, null, im), 'Graduate School of China Academy of Engineering Physics');
   // ... and with no topic papers to go by, the first listed position, UCSB, still shows the campus.
   const noTopic = A.placePerson(authors['1967411'], { topic: null, total: 20, instOf, same });
   assert.equal(shown(noTopic, noTopic.pos), 'University of California, Santa Barbara');

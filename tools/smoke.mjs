@@ -272,8 +272,8 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
       // 2026-12-05: no entry is shown at an umbrella body (Devoret was "University of California"): code behaviour.
       const sup = (await loadYaml('config/supervisors.yaml')) ?? {};
       const im = makeInstitutionMatch((await loadYaml('config/institutions.yaml'))?.aliases ?? {}, sup.umbrellas ?? []);
-      const bare = lists.flat().filter((p) => p.inst && !im.sig(p.inst).length);
-      check('no supervisor is shown at an umbrella body alone (the campus or institute is named)', bare.length === 0, bare.slice(0, 3).map((p) => `${p.name}: ${p.inst}`).join('; ') || `${lists.flat().length} entries`);
+      const bare = lists.flat().filter((p) => !p.inst || im.umbrellaOnly(p.inst));
+      check('no supervisor is shown at an umbrella body alone or with no institution (the campus or institute is named)', bare.length === 0, bare.slice(0, 3).map((p) => `${p.name}: ${p.inst}`).join('; ') || `${lists.flat().length} entries`);
       posted('Michel Devoret (1967411) is not shown at "University of California"', !lists.flat().some((p) => String(p.inspire) === '1967411' && /^University of California(,|$)/.test(p.inst ?? '') && !/Santa Barbara/.test(p.inst)));
     }
     check('… every entry has a "Request removal" link to the issue form', ps.every((p) => /issues\/new\?template=supervisor-removal\.yml/.test(p.removal)));
