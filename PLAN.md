@@ -670,6 +670,27 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       recent papers. The concept file's new `except:` key (supervisor lists only) stops "superconducting qubit(s)" and
       "superconducting quantum processor/computer/device/circuit/hardware/chip" counting for superconductivity; those
       papers still count for quantum information.
+    - **Corrected 2026-12-05** (after the first read with #42 and #43; you checked the superconductivity and strongly
+      correlated top 20s):
+      1. **Never an umbrella body on the page.** INSPIRE names some campus records by their system only ("UC, Santa
+         Barbara": "University of California, Department of Physics"). Parent links still decide "same institute"; the
+         page shows the umbrella with the record's city ("University of California, Santa Barbara"), else the
+         position's ICN. Michel Devoret (1967411, SENIOR at UCSB and Yale) showed as "University of California".
+      2. **The institution comes from the topic papers**, not the two latest papers overall: the most frequent
+         institute on the person's topic papers for that concept (at least 2; else all their topic papers together),
+         records of one institute counted together. A current position there is used as it is (Devoret: Yale). An
+         institute the profile names only in the past is shown "from recent papers", rank not recorded (Masatoshi Sato,
+         1048035: Nagoya in the profile, topic papers at YITP, Kyoto U. his PhD; his latest papers overall are a mixed
+         record's). An institute the profile never names, current or past, keeps the profile's and goes to
+         `out/review.json` (`mixed`) as a possibly mixed record (Jonathan Hays, 1055572: QMUL hep-ex, someone else's
+         superconductivity papers at MIT). You chose this over moving: it also returns Piet Brouwer to Cornell (his
+         profile never names Freie Universität Berlin) until his record is fixed or an override is added. Author records
+         keep past institutions (`AUTHOR_VERSION` 3) and institution records their city (cache `inspire-inst:v4`).
+      3. **No company-only people.** Anyone whose only current positions are at companies (INSPIRE type Company) is not
+         listed, whatever the rank (Silvia Zorzetti, Rigetti). A company post beside an academic or research one is set
+         aside and the person listed with the other.
+      - The smoke test's source checks warn on one bad run of any kind ("Returned nothing", "Suspect drop", as well as
+        a failed fetch): one zero-item run of nit-meghalaya-jobs failed the NIT check on 2026-12-05.
     - Acceptance: strict fixture tests for each rule on those real records and postings; a branch run on quantum chaos
       and localization with the list changes in the PR; live smoke checks that Wang, Tang and Basu are not listed and
       that "University of California" without a campus shows no open positions.

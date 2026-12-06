@@ -144,3 +144,14 @@ test('an emptyOk source with an open issue closes once a run resets its streak (
   assert.deepEqual(planIssues(h({ zeroStreak: 1 }), open), [], 'a zero run that still counts is not a recovery');
   assert.match(planIssues(h({ items: 4 }), open)[0].comment, /returned items again/);
 });
+
+test('smoke: one bad run of a source warns (a failed fetch, nothing returned, a suspect drop); a streak fails', async () => {
+  const { sortStates } = await import('../tools/smoke-states.mjs');
+  const states = { a: 'OK', b: 'Warning', c: 'Returned nothing', d: 'Suspect drop', e: 'Failed', f: 'No items for 3 runs', g: 'Link-out', h: 'Backfilling, 4 waiting' };
+  // 2026-12-05: nit-meghalaya-jobs answered with zero items once ("Returned nothing", previous items kept) and the
+  // strict NIT check failed; the next run read its 12 adverts.
+  assert.deepEqual(sortStates(Object.keys(states).concat('missing'), states), { bad: ['e', 'f', 'missing'], warned: ['b', 'c', 'd'] });
+  // The labels are the status page's own.
+  const js = await readFile(new URL('../site/status.js', import.meta.url), 'utf8');
+  for (const label of ["'Warning'", "'Returned nothing'", "'Suspect drop'", "'Failed'"]) assert.ok(js.includes(label), label);
+});

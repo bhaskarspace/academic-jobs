@@ -9,7 +9,7 @@ const PAPER_FIELDS = 'control_number,titles.title,abstracts.value,arxiv_eprints.
 const AUTHOR_FIELDS = 'control_number,name.value,name.preferred_name,positions.rank,positions.current,positions.institution,positions.record,urls.value,ids,arxiv_categories';
 const PAGE = 250;
 // Bump when authorOf keeps more of the record: cached records of an older version are read again.
-export const AUTHOR_VERSION = 2; // 2: past ranks and arXiv categories (Phase 16)
+export const AUTHOR_VERSION = 3; // 2: past ranks and arXiv categories (Phase 16); 3: past institutions (2026-12-05)
 const CAP = 10_000; // INSPIRE pages stop at 10,000 results: a window bigger than that is split
 
 const recid = (ref) => /\/(\d+)$/.exec(ref ?? '')?.[1] ?? null;
@@ -158,6 +158,9 @@ export function authorOf(m, now = new Date()) {
     positions: (m.positions ?? []).filter((p) => p.current).map((p) => ({ rank: p.rank ?? null, current: true, institution: p.institution ?? null, inst: recid(p.record?.$ref) })),
     // Ranks of past positions (Phase 16: an earlier POSTDOC lets a current position with no rank be listed).
     past: [...new Set((m.positions ?? []).filter((p) => !p.current && p.rank).map((p) => p.rank))],
+    // Institution records of past positions (2026-12-05): a person's topic papers may give an institute their profile
+    // names only in the past (moved back, or a stale profile); one it never names suggests a record mixing people.
+    pastInst: [...new Set((m.positions ?? []).filter((p) => !p.current).map((p) => recid(p.record?.$ref)).filter(Boolean))],
     // The arXiv categories on the profile (Phase 16: at least one must be in the concept's fields).
     cats: [...new Set(m.arxiv_categories ?? [])],
     urls: (m.urls ?? []).map((u) => u.value).filter((u) => typeof u === 'string' && !u.includes('@')),
@@ -178,17 +181,17 @@ export async function institutions(http, ids, cache, log, now = new Date()) {
   const out = new Map();
   const missing = [];
   for (const id of ids) {
-    const c = await cache.get(`inspire-inst:v3:${id}`);
+    const c = await cache.get(`inspire-inst:v4:${id}`);
     if (c && Date.parse(now) - Date.parse(c.at) < INST_TTL_DAYS * 864e5) out.set(id, c); else missing.push(id);
   }
   for (let i = 0; i < missing.length; i += 100) {
     const chunk = missing.slice(i, i + 100);
     try {
-      const { data } = await http.json(`${API}/institutions?size=100&fields=control_number,institution_hierarchy,institution_type,addresses.country_code,related_records&q=${encodeURIComponent(`control_number:(${chunk.join(' OR ')})`)}`, { conditional: false });
+      const { data } = await http.json(`${API}/institutions?size=100&fields=control_number,institution_hierarchy,institution_type,addresses.country_code,addresses.cities,related_records&q=${encodeURIComponent(`control_number:(${chunk.join(' OR ')})`)}`, { conditional: false });
       for (const h of data.hits?.hits ?? []) {
         const rec = institutionOf(h.metadata, now);
         out.set(String(h.metadata.control_number), rec);
-        await cache.set(`inspire-inst:v3:${h.metadata.control_number}`, rec);
+        await cache.set(`inspire-inst:v4:${h.metadata.control_number}`, rec);
       }
     } catch (e) {
       log?.(`institution records unavailable (${e.message})`);
@@ -197,11 +200,14 @@ export async function institutions(http, ids, cache, log, now = new Date()) {
   if (missing.length) log?.(`looked up ${missing.length} institution records`);
   return out;
 }
-/** One INSPIRE institution record -> {name, country, type}. */
+/** One INSPIRE institution record -> {name, country, type, city, parent}. */
 export const institutionOf = (m, now = new Date()) => ({
   name: institutionName(m),
   country: m.addresses?.[0]?.country_code ?? null,
   type: m.institution_type?.[0] ?? null,
+  // The city (2026-12-05): a record named only by an umbrella body ("University of California, Department of Physics")
+  // is shown with it ("University of California, Santa Barbara"); see displayInstitution.
+  city: m.addresses?.[0]?.cities?.[0] ?? null,
   // INSPIRE's curated parent link ("Cornell U., Phys. Dept." -> "Cornell U."): one institute, for stale profiles.
   parent: recid((m.related_records ?? []).find((r) => r.relation === 'parent')?.record?.$ref) ?? null,
   at: now.toISOString(),
@@ -214,17 +220,17 @@ export const institutionOf = (m, now = new Date()) => ({
 export async function institutionsByName(http, names, cache, log) {
   const out = new Map();
   for (const name of names) {
-    const key = `inspire-inst-name:v2:${name}`;
+    const key = `inspire-inst-name:v3:${name}`;
     const hit = await cache.get(key);
     if (hit) { out.set(name, hit); continue; }
     const clean = name.replace(/"/g, '');
-    const find = async (q) => (await http.json(`${API}/institutions?size=1&fields=control_number,institution_hierarchy,institution_type,addresses.country_code&q=${encodeURIComponent(q)}`, { conditional: false })).data.hits?.hits?.[0]?.metadata;
+    const find = async (q) => (await http.json(`${API}/institutions?size=1&fields=control_number,institution_hierarchy,institution_type,addresses.country_code,addresses.cities&q=${encodeURIComponent(q)}`, { conditional: false })).data.hits?.hits?.[0]?.metadata;
     try {
       // The ICN first (exact, full name too); else a free-text search, of which only the country is taken.
       const icn = await find(`legacy_ICN:"${clean}"`);
       const text = icn ? null : await find(clean);
       // The type only from an exact ICN match: a free-text hit may be another institution.
-      const rec = icn ? { name: (icn.institution_hierarchy ?? []).map((x) => x.name).filter(Boolean).reverse().join(', ') || name, country: icn.addresses?.[0]?.country_code ?? null, type: icn.institution_type?.[0] ?? null }
+      const rec = icn ? { name: (icn.institution_hierarchy ?? []).map((x) => x.name).filter(Boolean).reverse().join(', ') || name, country: icn.addresses?.[0]?.country_code ?? null, type: icn.institution_type?.[0] ?? null, city: icn.addresses?.[0]?.cities?.[0] ?? null }
         : { name, country: text?.addresses?.[0]?.country_code ?? null, type: null };
       await cache.set(key, rec);
       out.set(name, rec);

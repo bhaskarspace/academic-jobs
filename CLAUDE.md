@@ -75,8 +75,10 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   windows + author records; OpenAlex condensed-matter and mathematical-physics works + authors), `aggregate.mjs` the
   pure part (concept matching with the site's matcher, on the paper's primary arXiv category only, counts, "mainly" from one third, ≥ 2 topic papers, current
   SENIOR/JUNIOR/STAFF and no current student position, or an unranked current position after a postdoc ("rank not recorded": a University or
-  Research Center, ≥ 5 recent papers); the institution on both latest papers when it differs from the profile's ("from recent papers", rank then
-  not recorded; `crawler/supervisors/institutes.mjs`); the profile's arXiv categories, when listed, must include one of the topic's fields
+  Research Center, ≥ 5 recent papers); the institution from the person's topic papers (the most frequent; a current position there is used, one known only from past
+  positions is shown "from recent papers" with the rank not recorded, one the profile never names keeps the profile's and goes to
+  `out/review.json` as `mixed`); never an umbrella body on the page (`displayInstitution`: the umbrella plus the record's city), never
+  a company-only person (`crawler/supervisors/institutes.mjs`, `aggregate.mjs` `placePerson`); the profile's arXiv categories, when listed, must include one of the topic's fields
   or a neighbouring theory field (hep-th, gr-qc, math-ph, nucl-th, quant-ph; physics.* counts under "physics"; over 150 recent papers the topic's own fields only, without ins-det/acc-ph; skipped for
   ≤ 150 recent papers, a third or more on the topic); more than 150 recent papers goes to `out/review.json`, report only; OpenAlex "estimated faculty"). "Open positions here": PhD/postdoc/faculty/fellowship
   posts in the topic's fields at the person's own institute (`umbrellas:` never match). `.github/workflows/supervisors.yml` (weekly, Sunday 01:17 UTC;

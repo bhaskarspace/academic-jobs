@@ -135,12 +135,7 @@ export function keptPosition(rec) {
  * (`norank: true`). Many Indian faculty records look like that (Subhash Mahapatra, NIT Rourkela).
  */
 export function listedPosition(rec) {
-  const kept = keptPosition(rec);
-  if (kept) return { pos: kept, norank: false };
-  const cur = current(rec);
-  if (cur.some((p) => STUDENT_RANKS.has(p.rank) || p.rank === 'POSTDOC')) return null;
-  const bare = cur.find((p) => !p.rank);
-  return bare && (rec.past ?? []).includes('POSTDOC') ? { pos: bare, norank: true } : null;
+  return listedPositions(rec)[0] ?? null;
 }
 
 /** Has the record a current position that rules faculty out (a postdoc, a student)? */
@@ -189,55 +184,110 @@ export const RESEARCH_TYPES = new Set(['University', 'Research Center']);
 export const MIN_NORANK_PAPERS = 5;
 
 /**
- * For each author in `who`, the affiliations on their two most recent papers that carry one (newest first), from
- * the swept papers' `aff` (author id -> institution record ids). Phase 16: stale profiles.
+ * Each listable author's topic papers with an affiliation, per concept: author -> concept -> [{id, date, ids}] (newest
+ * first), from the papers' `aff` (author id -> institution record ids) and `concepts`. Replaces Phase 16's "two latest
+ * papers overall" (decided 2026-12-05): an INSPIRE record for a common name mixes people, and their latest papers
+ * overall may be someone else's (Masatoshi Sato: quantum diagonalization at RIKEN, a supernova, attention as lattice
+ * gauge theory), so the institution comes from the papers that put the person on the list.
  */
-export function latestAffiliations(papers, who) {
+export function topicAffiliations(papers, who) {
   const out = new Map();
   for (const p of papers) {
-    if (!p.aff) continue;
+    if (!p.aff || !p.concepts?.length) continue;
     for (const [a, ids] of Object.entries(p.aff)) {
       if (!who.has(a) || !ids?.length) continue;
-      const l = out.get(a) ?? out.set(a, []).get(a);
-      l.push({ date: p.date ?? '', ids });
-      l.sort((x, y) => y.date.localeCompare(x.date));
-      if (l.length > 2) l.length = 2;
+      const by = out.get(a) ?? out.set(a, {}).get(a);
+      for (const c of p.concepts) (by[c] ??= []).push({ id: p.id, date: p.date ?? '', ids });
     }
   }
+  for (const by of out.values()) for (const l of Object.values(by)) l.sort((x, y) => y.date.localeCompare(x.date));
   return out;
 }
 
-/**
- * A stale profile (decided 2026-12-02): the institution both of a person's two most recent papers give, when neither
- * paper gives the profile's current one. `same(a, b)` says whether two institution record ids are one institute (same
- * id, or the institute matcher on their names and countries: "Cornell U." and "Cornell U., Phys. Dept." are one).
- * Returns the papers' institution id, or null (no change: fewer than two papers with an affiliation, a paper giving
- * the profile's institution, the two papers disagreeing, or a profile position with no institution record).
- */
-export function paperAffiliation(pos, latest = [], same = (a, b) => a === b) {
-  if (!pos?.inst || latest.length < 2) return null;
-  const [a, b] = latest;
-  // `same` may answer null (a record's name unknown): no judgement, no move.
-  if ([...a.ids, ...b.ids].some((x) => same(x, pos.inst) !== false)) return null;
-  return a.ids.find((x) => b.ids.some((y) => same(x, y) === true)) ?? null;
-}
+/** Topic papers naming one institute before the profile is overruled. */
+export const MIN_TOPIC_AFF = 2;
 
 /**
- * Where and how a person is listed (Phase 16): the listed position, moved to the papers' institution when the profile
- * is stale (the rank is then "not recorded": INSPIRE's rank was for the old institution), and the limits for "rank not
- * recorded": a University or Research Center, and at least MIN_NORANK_PAPERS recent papers.
- * @param instOf  position -> {name, country, type} (from its record id, else its typed-in name)
- * @returns {{pos, inst, rank, norank, moved}} or {skip: 'position' | 'type' | 'papers'}
+ * The most frequent institute on a list of topic papers ({id, date, ids}, newest first): records that are one
+ * institute (`same`, e.g. "Yale U." and "Yale U. (main)") count together, once per paper. Ties go to the institute of
+ * the newer paper. Returns {inst: a record id, n} with n >= MIN_TOPIC_AFF, or null. Duplicate papers count once.
  */
-export function placePerson(rec, { latest, total, instOf, same }) {
-  const base = listedPosition(rec);
-  if (!base) return { skip: 'position' };
-  const moved = paperAffiliation(base.pos, latest, same);
+export function topicInstitute(list = [], same = (a, b) => a === b) {
+  const reps = []; // {inst, n, first}
+  const seen = new Set();
+  list.forEach((p, i) => {
+    if (p.id && seen.has(p.id)) return;
+    if (p.id) seen.add(p.id);
+    const hit = new Set();
+    for (const id of p.ids) {
+      let r = reps.find((x) => same(x.inst, id) === true);
+      if (!r) reps.push(r = { inst: id, n: 0, first: i });
+      hit.add(r);
+    }
+    for (const r of hit) r.n++;
+  });
+  const best = reps.sort((a, b) => b.n - a.n || a.first - b.first)[0];
+  return best && best.n >= MIN_TOPIC_AFF ? { inst: best.inst, n: best.n } : null;
+}
+
+/** For one person and concept: the concept's own topic papers, else all their topic papers together. */
+export function personInstitute(byConcept = {}, concept, same) {
+  return topicInstitute(byConcept[concept] ?? [], same)
+    ?? topicInstitute(Object.values(byConcept).flat().sort((x, y) => y.date.localeCompare(x.date)), same);
+}
+
+/** The positions a person may be listed with, most to least preferred (kept ranks first, then "rank not recorded"). */
+export function listedPositions(rec) {
+  if (currentStudent(rec)) return [];
+  const cur = current(rec);
+  const kept = cur.filter((p) => KEEP_RANKS.has(p.rank)).map((pos) => ({ pos, norank: false }));
+  if (kept.length) return kept;
+  if (cur.some((p) => p.rank === 'POSTDOC') || !(rec.past ?? []).includes('POSTDOC')) return [];
+  return cur.filter((p) => !p.rank).map((pos) => ({ pos, norank: true }));
+}
+
+/** INSPIRE institution type of a company (decided 2026-12-05: a company-only current position is not listed). */
+export const COMPANY = 'Company';
+
+/**
+ * Where and how a person is listed for one concept (Phase 16, corrected 2026-12-05):
+ *  - company: when every current position is at a company (Rigetti), the person is not listed, whatever the rank; a
+ *    company post beside an academic or research one is passed over;
+ *  - the institution: the most frequent one on their topic papers (`topic`, from personInstitute). When it is one of
+ *    the current positions, that position is used (Devoret: Yale and UC Santa Barbara, papers at Yale). When the
+ *    profile names it only in the past, the person has moved back or the profile is stale: it is shown "from recent
+ *    papers" with the rank not recorded (Sato: Nagoya now, papers at YITP, Kyoto U. his PhD institute). When the
+ *    profile never names it (current or past), the record may mix people (Hays: QMUL, someone else's papers at MIT):
+ *    the profile's position is kept and the person goes to the review file (`mixed`);
+ *  - "rank not recorded" only at a University or Research Center, and with at least MIN_NORANK_PAPERS recent papers.
+ * @param topic   {inst, n} or null; instOf: position -> {name, country, type}; same: two record ids -> true/false/null
+ * @returns {{pos, inst, rank, norank, moved, mixed}} or {skip: 'position' | 'company' | 'type' | 'papers'}
+ */
+export function placePerson(rec, { topic = null, total, instOf, same }) {
+  if (!listedPositions(rec).length) return { skip: 'position' };
+  const isCompany = (pos) => instOf(pos)?.type === COMPANY;
+  const cur = current(rec);
+  if (cur.every(isCompany)) return { skip: 'company' };
+  // Company posts passed over: the person is judged on their academic or research ones.
+  const cands = listedPositions({ ...rec, positions: (rec.positions ?? []).filter((p) => !(p.current && isCompany(p))) });
+  if (!cands.length) return { skip: 'company' };
+  let base = cands[0], moved = null, mixed = null;
+  if (topic) {
+    const here = cands.find((c) => c.pos.inst && same(c.pos.inst, topic.inst) === true);
+    if (here) base = here;
+    else {
+      const known = [...cur.map((p) => p.inst), ...(rec.pastInst ?? [])].filter(Boolean);
+      const verdicts = known.map((k) => same(k, topic.inst));
+      if (verdicts.includes(true)) moved = topic.inst;
+      // No judgement when a record's name is unknown (null): nothing moved, nothing flagged.
+      else if (verdicts.length && verdicts.every((v) => v === false)) mixed = topic.inst;
+    }
+  }
   const inst = moved ? instOf({ inst: moved }) : instOf(base.pos);
   const norank = Boolean(moved) || base.norank;
   if (norank && !RESEARCH_TYPES.has(inst?.type)) return { skip: 'type' };
   if (norank && total < MIN_NORANK_PAPERS) return { skip: 'papers' };
-  return { pos: base.pos, inst, rank: norank ? null : base.pos.rank, norank, moved: moved ?? null };
+  return { pos: base.pos, inst, rank: norank ? null : base.pos.rank, norank, moved, mixed };
 }
 
 /**

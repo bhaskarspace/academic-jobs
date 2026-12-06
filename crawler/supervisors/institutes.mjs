@@ -70,3 +70,23 @@ export function makeSameInstitute(insts, im) {
     return im.same(sig(tx), sig(ty));
   };
 }
+
+/**
+ * The name shown for a person's institution (decided 2026-12-05: never an umbrella body). INSPIRE names some campus
+ * records by the system only: "UC, Santa Barbara" has the hierarchy "University of California, Department of Physics".
+ * Following parent links is right for "same institute" checks, but the page must show the most specific institution:
+ * when the record's name is only an umbrella body (or its unit parts), the umbrella's name and the record's city
+ * ("University of California, Santa Barbara"); with no city, the position's own text (INSPIRE's ICN, "UC, Santa
+ * Barbara"). Returns null when nothing specific is known.
+ * @param rec  {name, city} institution record; icn: the position's typed name; im: makeInstitutionMatch(...)
+ */
+export function displayInstitution(rec, icn, im) {
+  const name = rec?.name ?? null;
+  if (name && im.sig(name).length) return name;
+  if (name && rec.city) {
+    const base = name.split(',').map((x) => x.trim()).filter((x) => x && !isUnit(x)).join(', ');
+    if (base && !base.toLowerCase().includes(rec.city.toLowerCase())) return `${base}, ${rec.city}`;
+  }
+  if (icn && im.sig(icn).length) return icn;
+  return null;
+}

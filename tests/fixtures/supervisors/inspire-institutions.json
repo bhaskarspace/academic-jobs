@@ -1,0 +1,6242 @@
+{
+ "authors": [
+  {
+   "metadata": {
+    "positions": [
+     {
+      "institution": "Nagoya U. (main)",
+      "current": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1225433"
+      },
+      "rank": "SENIOR"
+     },
+     {
+      "institution": "Tokyo U., ISSP",
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/905071"
+      },
+      "rank": "JUNIOR"
+     },
+     {
+      "institution": "Kyoto U.",
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/902941"
+      },
+      "rank": "PHD"
+     }
+    ],
+    "arxiv_categories": [
+     "hep-th"
+    ],
+    "urls": [
+     {
+      "value": "http://researchmap.jp/7000003028/?lang=english"
+     }
+    ],
+    "name": {
+     "value": "Sato, Masatoshi",
+     "preferred_name": "Masatoshi Sato"
+    },
+    "control_number": 1048035,
+    "ids": [
+     {
+      "schema": "KAKEN",
+      "value": "KAKEN-30313117"
+     },
+     {
+      "schema": "INSPIRE BAI",
+      "value": "M.Sato.1"
+     },
+     {
+      "schema": "INSPIRE ID",
+      "value": "INSPIRE-00410809"
+     },
+     {
+      "schema": "SPIRES",
+      "value": "HEPNAMES-735752"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "positions": [
+     {
+      "institution": "Queen Mary, U. of London",
+      "current": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/903146"
+      },
+      "rank": "SENIOR"
+     },
+     {
+      "institution": "Imperial Coll., London",
+      "current": false,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/902868"
+      },
+      "rank": "POSTDOC"
+     },
+     {
+      "institution": "Northwestern U.",
+      "current": false,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/903083"
+      },
+      "rank": "POSTDOC"
+     },
+     {
+      "institution": "Imperial Coll., London",
+      "current": false,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/902868"
+      },
+      "rank": "POSTDOC"
+     },
+     {
+      "institution": "Imperial Coll., London",
+      "current": false,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/902868"
+      },
+      "rank": "PHD"
+     }
+    ],
+    "arxiv_categories": [
+     "hep-ex"
+    ],
+    "urls": [
+     {
+      "value": "http://pprc.qmul.ac.uk/directory/j.hays"
+     }
+    ],
+    "name": {
+     "value": "Hays, Jonathan Michael",
+     "preferred_name": "Jonathan Michael Hays"
+    },
+    "control_number": 1055572,
+    "ids": [
+     {
+      "schema": "ORCID",
+      "value": "0000-0003-1554-5401"
+     },
+     {
+      "schema": "INSPIRE BAI",
+      "value": "J.Hays.1"
+     },
+     {
+      "schema": "CERN",
+      "value": "CERN-478556"
+     },
+     {
+      "schema": "ARXIV",
+      "value": "hays_j_1"
+     },
+     {
+      "schema": "INSPIRE ID",
+      "value": "INSPIRE-00005408"
+     },
+     {
+      "schema": "SPIRES",
+      "value": "HEPNAMES-816248"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "positions": [
+     {
+      "institution": "UC, Santa Barbara",
+      "current": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/903307"
+      },
+      "rank": "SENIOR"
+     },
+     {
+      "institution": "Yale U.",
+      "current": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/903357"
+      },
+      "rank": "SENIOR"
+     },
+     {
+      "institution": "U. Paris-Saclay",
+      "current": false,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1404231"
+      },
+      "rank": "PHD"
+     }
+    ],
+    "arxiv_categories": [
+     "quant-ph",
+     "cond-mat"
+    ],
+    "name": {
+     "value": "Devoret, Michel Henri",
+     "preferred_name": "Michel H. Devoret"
+    },
+    "control_number": 1967411,
+    "ids": [
+     {
+      "schema": "INSPIRE BAI",
+      "value": "Michel.H.Devoret.1"
+     },
+     {
+      "schema": "INSPIRE ID",
+      "value": "INSPIRE-00827505"
+     },
+     {
+      "schema": "ORCID",
+      "value": "0000-0002-2883-9575"
+     },
+     {
+      "schema": "WIKIPEDIA",
+      "value": "Michel_Devoret"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "positions": [
+     {
+      "institution": "Rigetti Computing",
+      "current": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/2101692"
+      },
+      "rank": "SENIOR"
+     },
+     {
+      "institution": "Fermilab",
+      "current": false,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/902796"
+      },
+      "rank": "SENIOR"
+     },
+     {
+      "institution": "Pisa U.",
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/903129"
+      },
+      "rank": "PHD"
+     },
+     {
+      "institution": "CERN",
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/902725"
+      }
+     },
+     {
+      "institution": "Pisa U.",
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/903129"
+      },
+      "rank": "MASTER"
+     },
+     {
+      "institution": "Naples U.",
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/903043"
+      },
+      "rank": "UNDERGRADUATE"
+     }
+    ],
+    "arxiv_categories": [
+     "physics.acc-ph"
+    ],
+    "control_number": 1246650,
+    "name": {
+     "value": "Zorzetti, Silvia",
+     "preferred_name": "Silvia Zorzetti"
+    },
+    "ids": [
+     {
+      "schema": "CERN",
+      "value": "CERN-744754"
+     },
+     {
+      "schema": "INSPIRE BAI",
+      "value": "Silvia.Zorzetti.1"
+     },
+     {
+      "schema": "INSPIRE ID",
+      "value": "INSPIRE-00427158"
+     },
+     {
+      "schema": "LINKEDIN",
+      "value": "szorzetti"
+     },
+     {
+      "schema": "TWITTER",
+      "value": "silviazorzetti"
+     },
+     {
+      "schema": "ORCID",
+      "value": "0000-0002-3208-3387"
+     }
+    ]
+   }
+  }
+ ],
+ "papers": {
+  "1048035": [
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1059999"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1478240"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2113417"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2628851"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2703338"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1185693"
+         },
+         "value": "RIKEN AICS, Kobe"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1945088"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1274401"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2065931"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1903152"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Sample-based quantum diagonalization (SQD) accuracy remains limited for strongly correlated systems like iron-sulfur clusters. This accuracy heavily depends on the mean-field reference state, which determines the sampling ansatz and configuration-recovery target. We extend the qcsc-prefect workflow to support a broken-symmetry unrestricted Hartree-Fock (BS-UHF) starting point, derived from atom-localized antiferromagnetic initial guesses. For the $[Fe_4S_4(SCH_3)_4]^{2-}$ cubane (54 electrons, 36 orbitals, 72 data qubits; 88 total qubits), this lowers the mean-field reference by $\\approx 534$ "
+      }
+     ],
+     "control_number": 3222588,
+     "titles": [
+      {
+       "title": "Broken-Symmetry Reference States for Sample-Based Quantum Diagonalization with Near-DMRG Accuracy"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "physics.chem-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2026-11-03"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2427461"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1885249"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1633550"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1063225"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "The progenitors of intermediate-luminosity red transients (ILRTs) spanning the luminosity gap between novae and supernovae are under debate, and electron-capture supernovae (ECSNe) have been proposed as a strong candidate. ECSNe from super asymptotic giant branch (super-AGB) stars have been theoretically predicted to be much brighter than ILRTs, but attenuation by dusty winds of their super-AGB progenitors may ease this tension. Here we construct a semi-analytical framework for calculating the light curves of ECSNe with dust attenuation and re-emission, by combining recent ECSN light curve pre"
+      }
+     ],
+     "control_number": 3219590,
+     "titles": [
+      {
+       "title": "Effects of Dust in Electron-Capture Supernovae: Difficulty in Explaining Intermediate Luminosity Red Transients"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "astro-ph.HE",
+        "astro-ph.SR"
+       ]
+      }
+     ],
+     "earliest_date": "2026-10-27"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2375362"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1817606"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/904399"
+         },
+         "value": "San Francisco U."
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Relations compose through the entity they share - Alice is Bob's mother and Bob is Carol's father, so Alice is Carol's grandmother - and the order matters, since a father's mother is not a mother's father; verifying a composed relation means closing the loop. We show that if each entity's coordinate frame may be rotated independently (per-entity frame freedom), three things follow. In the pure-gauge sector, relations that share no cycle cannot interact at all. The only gauge-invariant score of a triangle is a class function of its holonomy $H = T_{ij} T_{jk} T_{ki}$ - a Wilson loop. And the on"
+      }
+     ],
+     "control_number": 3219639,
+     "titles": [
+      {
+       "title": "Attention as Lattice Gauge Theory: Relations Interact Only Through Wilson Loops"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cs.LG",
+        "cs.AI",
+        "physics.comp-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2026-10-27"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/904661"
+         },
+         "value": "Taiwan, Natl. Taiwan U."
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "In this work, we analyze the late-time two-point correlation function in Jackiw--Teitelboim gravity, focusing on the genus-two ($g=2$) contribution associated with two baby universes. Extending the analysis of the single-baby-universe ($g=1$) case, we formulate an amplitude describing the emission and absorption of two baby universes during the evolution of the Hartle--Hawking state. This formulation reduces the problem to a moduli-space integral involving the Weil--Petersson volume $V_{0,3}$. To evaluate this integral, we decompose $V_{0,3}$ into contributions from Kontsevich graphs and exten"
+      }
+     ],
+     "control_number": 3195463,
+     "titles": [
+      {
+       "title": "Genus-Two Contributions to Late-Time Correlators in JT Gravity"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "earliest_date": "2026-08-23"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903222"
+         },
+         "value": "Stanford U., Phys. Dept."
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2699507"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Laser powder bed fusion (LPBF) is a promising additive manufacturing technique that suffers from quality assurance concerns. Predicting melt pools from process parameters is crucial for assessing quality prior to manufacturing but remains a difficult problem because of the complex physical processes underlying LPBF. Quantum computers present a new computing paradigm, providing a new approach to information processing using quantum entanglement and superposition. This paper presents a practical demonstration of a hybrid quantum-classical model that leverages quantum computing to improve process"
+      }
+     ],
+     "control_number": 3172062,
+     "titles": [
+      {
+       "title": "A Hybrid Quantum-Classical Approach for Melt Pool Prediction in Laser Powder Bed Fusion"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cs.LG"
+       ]
+      }
+     ],
+     "earliest_date": "2026-06-17"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1026638"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1016145"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2470231"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2029395"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1633550"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1031394"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1887428"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Core-collapse supernovae are explosions of massive stars. While most massive stars end as iron-core-collapse supernovae, less massive stars are expected to explode as electron-capture supernovae (ECSNe), defining the low-mass boundary of core-collapse supernovae. ECSNe were proposed ∼40 yr ago, and first-principles simulations predict their successful explosions with low energies of ∼10$^{50}$ erg. Nevertheless, only one convincing candidate, SN 2018zd, has been proposed other than SN 1054, the progenitor of the Crab Nebula. We search for ECSN candidates among Type II SNe from the literature a"
+      }
+     ],
+     "control_number": 3168507,
+     "titles": [
+      {
+       "title": "Electron-capture Supernova Candidates from Light Curves: Implications for Their Progenitors and Explosion Properties"
+      },
+      {
+       "title": "Electron-capture Supernova Candidates from Light Curves: Implications for Their Progenitors and Explosion Properties"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "astro-ph.HE",
+        "astro-ph.SR"
+       ]
+      }
+     ],
+     "earliest_date": "2026-06-11"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2803725"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2322850"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903268"
+         },
+         "value": "Tohoku U."
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1923496"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2687569"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Noisy Intermediate-Scale Quantum (NISQ) devices are constrained by short coherence times and imperfect control, limiting the practical performance of near-term quantum algorithms. While Quantum Architecture Search (QAS) automates circuit design using reinforcement learning, most existing approaches optimize architectures under ideal or fixed average-case noise models. As a result, the discovered circuits often exhibit poor robustness when deployed on realistic hardware subject to noise variability. In this paper, we propose a coevolutionary framework for noise-resistant quantum architecture se"
+      }
+     ],
+     "control_number": 3166196,
+     "titles": [
+      {
+       "title": "A Coevolutionary Framework for Noise-Resistant Quantum Architecture Search"
+      }
+     ],
+     "earliest_date": "2026-06"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/3141910"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1896213"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2159476"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1908032"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "In recent years, techniques of intense THz lasers have enabled us to experimentally observe nonlinear spin dynamics in antiferromagnets since the elementary excitations such as magnons reside in the THz to GHz range in antiferromagnets, and THz lasers thus can directly excite them. We numerically and theoretically investigate THz-laser or GHz-wave-driven harmonic generation in typical ordered phases of antiferromagnets: Néel, canted, and weak ferromagnetic phases. The radiation waves (harmonic generations) are created by the incident-wave-driven magnon dynamics. We point out that magnetic orde"
+      }
+     ],
+     "control_number": 3141906,
+     "titles": [
+      {
+       "title": "Magnon harmonic generation in antiferromagnets: Dynamical symmetry enriched by symmetry breaking"
+      },
+      {
+       "title": "Magnon harmonic generation in antiferromagnets: Dynamical symmetry enriched by symmetry breaking"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.str-el",
+        "cond-mat.mes-hall",
+        "cond-mat.stat-mech",
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2026-04-08"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1935212"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1259795"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Formation of a rapidly spinning, strongly magnetized neutron star (NS) may occur in various classes of core-collapse events. If the NS injects an amount of energy comparable to the explosion energy of the accompanying supernova (SN) before the SN ejecta becomes transparent, the nascent NS wind bubble can overtake the outer ejecta and undergo a blowout driven by hydrodynamic instabilities. Based on multidimensional numerical studies, we construct a minimal semi-analytic framework to follow the post-blowout dynamics and radiative evolution, map the blowout conditions by scanning the ejecta and N"
+      }
+     ],
+     "control_number": 3105170,
+     "titles": [
+      {
+       "title": "Blowouts of Nascent Wind Bubbles in Pulsar-driven Supernovae"
+      },
+      {
+       "title": "Blowouts of Nascent Wind Bubbles in Pulsar-Driven Supernovae"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "astro-ph.HE"
+       ]
+      }
+     ],
+     "earliest_date": "2026-01-14"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/3120157"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1923140"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2706525"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1185693"
+         },
+         "value": "RIKEN AICS, Kobe"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "The rise of physical quantum computer availability and accessibility to the public increases the interest of researchers in various domains. In order to operate the quantum computer, users have to construct their quantum circuit based on each machine manufacturer development kit. Most of these development kits are developed for Python in favor of accessibility and a user-friendly environment. However, the quantum application is not just a quantum circuit execution. It needs the preparation phase and also the output interpreter phase. Each phase may require different computing resources to work"
+      }
+     ],
+     "control_number": 3120150,
+     "titles": [
+      {
+       "title": "Python-based Workflow System for Quantum-HPC Hybrid Application on HPC System and Quantum Computer with Shared Network"
+      }
+     ],
+     "earliest_date": "2026"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1005531"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/906037"
+         },
+         "value": "Japan, Natl. Defence Academy"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "The matter operator in the double-scaled Sachdev–Ye–Kitaev model exhibits special properties when its dimension is analytically continued to −12⁠. At this dimension, the operator is in a degenerate representation of the q-deformed oscillator algebra and satisfies a null vector equation. Its peculiar fusion property gives rise to recursion relations among matter correlation functions. We find that these relations allow us to determine the two-point function without having to sum over infinitely many chord diagrams."
+      }
+     ],
+     "control_number": 3088181,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Degenerate Chords in Double-Scaled SYK"
+      },
+      {
+       "title": "Degenerate chords in double-scaled SYK"
+      }
+     ],
+     "earliest_date": "2025-12-01"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2076657"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2593010"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1054598"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/3102709"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1077258"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/987068"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2391234"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1478697"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We have been developing a real-time radiation monitoring system based on a PIN photodiode gamma ray detector (developed by Taisei Corporation, manufactured by Yaguchi Electric Co., Ltd., originally designed by Radiation-Watch Co., Ltd.,PocketGeiger(TM)). This compact and portable system consists of a small sensor unit and a Raspberry Pi, with control software developed using an EPICS-based framework. The software is designed to support a wide range of radiation measurements. To evaluate the system's measurement accuracy and reproducibility, the sensor was calibrated with Co-60 and Cs-137 sourc"
+      }
+     ],
+     "control_number": 3102695,
+     "titles": [
+      {
+       "title": "Radiation monitoring system using a PIN photodiode at the KEK electron/positron injector LINAC"
+      }
+     ],
+     "earliest_date": "2025-11-25"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1009240"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1780613"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1962584"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902916"
+         },
+         "value": "KEK, Tsukuba"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/912351"
+         },
+         "value": "Sokendai, Tsukuba"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "In the electron-driven positron source of the International Linear Collider (ILC), positrons are generated through electromagnetic showers by irradiating a target with a 3 GeV electron beam and then accelerated in a positron capture linac in a solenoid magnetic field. Because of the high current multi-bunch beam requirements of ILC, the beam loading effect is one of the important issues. In order to identify engineering issues, a test bench has been set up at the KEK-STF to build and test prototypes of a target system, a flux concentrator, an accelerating tube and a solenoid coil. Based on thi"
+      }
+     ],
+     "control_number": 3100811,
+     "titles": [
+      {
+       "title": "Beam tracking simulation of the capture LINAC for the ILC e-driven positron source"
+      }
+     ],
+     "earliest_date": "2025-11-05"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2856788"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2856789"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1923140"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2856790"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/2936761"
+         },
+         "value": "RIKEN, Kobe, CCS"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Supercomputing centers all over the world have started integrating Quantum Processing Units (QPU) with their supercomputers. These new hybrid architectures require software stacks with specific environments, interfaces, tools,... This has led to a need for ways to quickly evaluate the readiness and the performance of these new software stacks. While benchmarking methods exist for the individual HPC or QC systems, combined HPC-QC benchmarking is still mostly a blind spot. We thus propose a new modular, easy to customize, benchmarking framework called “HPCQCMark” to evaluate HPC-QC systems and e"
+      }
+     ],
+     "control_number": 3091473,
+     "titles": [
+      {
+       "title": "HPCQCMark: a new modular HPC-QC benchmarking framework"
+      },
+      {
+       "title": "HPCQCMark: a New Modular HPC-QC Benchmarking Framework"
+      }
+     ],
+     "earliest_date": "2025-08-30"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1075612"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2964637"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2661064"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "While tremendous research has revealed that symmetry enriches topological phases of matter, more general principles that protect topological phases have yet to be explored. In this Letter, we elucidate the roles of subspaces in free-fermionic topological phases. A subspace property for Hamiltonians enables us to define new topological invariants. It results in peculiar topological boundary phenomena, i.e., the emergence of an unpaired zero mode or zero-winding skin modes, characterizing subspace-protected topological phases. We establish and demonstrate the bulk-boundary correspondence in subs"
+      }
+     ],
+     "control_number": 2964635,
+     "titles": [
+      {
+       "title": "Subspace-Protected Topological Phases and Bulk-Boundary Correspondence"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "cond-mat.mtrl-sci",
+        "cond-mat.str-el",
+        "hep-th",
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2025-08-28"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1896214"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "This article reviews theoretical approaches to Floquet engineering (FE) in open (dissipative) quantum and classical systems, with an emphasis on our recent results. In most theoretical studies of FE in quantum systems, researchers have applied Floquet theory to closed (isolated) systems, which are described by the Schrödinger equation. However, when considering FE in materials driven by an oscillating field such as a laser, a weak but finite interaction between the system and its environment (bath) is unavoidable. Here, we describe such periodically driven dissipative systems using the quantum"
+      }
+     ],
+     "control_number": 2957351,
+     "titles": [
+      {
+       "title": "Floquet Theory and Applications in Open Quantum and Classical Systems"
+      },
+      {
+       "title": "Floquet theory and applications in open quantum and classical systems"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.str-el",
+        "cond-mat.mes-hall",
+        "cond-mat.stat-mech",
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2025-08-03"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1950160"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "The emergence of complex spectra in non-Hermitian systems causes dramatic changes even under weak perturbations, significantly hindering their precise control for study and integration into practical applications. Achieving a controlled method to generate a real spectrum in non-Hermitian systems has long been a key objective in the field. In this study, we explore the 2D non-Hermitian Su-Schrieffer-Heeger (SSH) model and introduce a reality switch that allows for the controllable induction of a real spectrum depending on the imposed boundary condition. We show that a topological phase transiti"
+      }
+     ],
+     "control_number": 2942049,
+     "titles": [
+      {
+       "title": "Topological Reality Switch: Towards Bulk-Boundary Selective Lasing"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.mes-hall",
+        "cond-mat.other",
+        "physics.optics"
+       ]
+      }
+     ],
+     "earliest_date": "2025-07-02"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1207336"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2357365"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "This study explores neutron energy attenuation in reactors using helium as a coolant. Helium’s interaction with neutrons is pivotal, reducing their energy and assimilating them into the background system. Unlike typical Maxwell-Boltzmann behavior, neutron scattering off helium results in a distinct nonthermal distribution, characterized by deviations in energy components defined as nonthermal energy. This paper highlights the significance of entropy in these interactions, noting that components with nonthermal energy exhibit higher entropy levels even at constant temperatures. Nonthermal energ"
+      }
+     ],
+     "control_number": 3158924,
+     "titles": [
+      {
+       "title": "Nonequilibrium Thermodynamic Analysis of High-Energy Neutron Scattering"
+      }
+     ],
+     "earliest_date": "2025-05-28"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1887338"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2630662"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2087139"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1075612"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/999701"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2078393"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1970635"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Exceptional points are non-Hermitian singularities associated with the coalescence of individual eigenvectors accompanied by the degeneracy of their complex energies. Since their discovery, exceptional points have attracted much interest and enabled numerous advanced applications, including sensing. However, accessing exceptional points generally requires delicate parameter tuning, and any related phenomena are intrinsically restricted to a very narrow bandwidth. Here we report a generalization of the concept of an exceptional point called an exceptional deficiency, which features the complete"
+      }
+     ],
+     "control_number": 2912752,
+     "titles": [
+      {
+       "title": "Exceptional deficiency of non-Hermitian systems"
+      },
+      {
+       "title": "Exceptional deficiency of non-Hermitian systems"
+      },
+      {
+       "title": "Exceptional deficiency of non-Hermitian systems: high-dimensional coalescence and dynamics"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "physics.class-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2025-04-16"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/906037"
+         },
+         "value": "Japan, Natl. Defence Academy"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We analyze the correlation function in Jackiw–Teitelboim gravity using three approaches: by summing over all geodesics connecting boundary operators, integrating over the region of moduli space determined by the “no-shortcut condition,” and using the formula for the universal spectral density correlation in the τ-scaling limit. We find that the behaviors of the three results coincide at late times: they all exhibit a “ramp” instead of permanent decay. Using the third approach we also confirm that the “plateau” appears after TH=2πeS0ρ^0(E)⁠. Overall, our results are consistent with the spectral"
+      }
+     ],
+     "control_number": 2897460,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "What Happens Due to the Baby Universe Effect in Jackiw–Teitelboim Gravity? Analysis of Correlation Functions and Einstein–Rosen Bridge Length at Late Time Using Three Approaches"
+      },
+      {
+       "title": "What happens due to the baby universe effect in JT gravity? -Analysis of correlation functions and ERB length at late time using three approaches-"
+      },
+      {
+       "title": "What happens due to the baby universe effect in JT gravity? -- Analysis of correlation functions and ERB length at late time using three approaches"
+      }
+     ],
+     "earliest_date": "2025-03-06"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2651234"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2893842"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2661064"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2664214"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1064889"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "The Callan-Rubakov effect describes monopole-catalyzed proton decay. While this effect is fundamental for quantum field theories, its experimental observation has remained far from reality. Here, we reveal a similar, but experimentally reachable, defect-catalysis of the quantum anomaly in topological materials. In particular, surface Dirac fermions on topological insulators develop a distinct localized state at the position of dislocations or $\\pi$-fluxes, which mediates spin-flip time-reversal breaking scattering or absorption of electrons. Despite the Hermiticity of topological insulators, a"
+      }
+     ],
+     "control_number": 2893837,
+     "titles": [
+      {
+       "title": "Callan-Rubakov effects in topological insulators"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "cond-mat.mtrl-sci",
+        "cond-mat.str-el",
+        "cond-mat.supr-con",
+        "hep-th"
+       ]
+      }
+     ],
+     "earliest_date": "2025-02-23"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1896213"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We comprehensively investigate two-color-laser-driven photocurrent and high harmonic generation (HHG) in graphene models. By numerically solving the quantum master equation, we uniformly explore a broad parameter regime including both the weak (perturbative) and intense-laser (nonperturbative) cases while considering the dissipation effects. We demonstrate that the HHG spectra can be drastically altered by tuning the real-space path traced by the laser electric field. This controllability is explained by the dynamical symmetry argument. We also show that both the magnitude and the direction of"
+      }
+     ],
+     "control_number": 2839046,
+     "titles": [
+      {
+       "title": "Two-color laser control of photocurrent and high harmonics in graphene"
+      },
+      {
+       "title": "Two-color laser control of photocurrent and high harmonics in graphene"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "cond-mat.mtrl-sci",
+        "cond-mat.stat-mech",
+        "physics.optics",
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2024-10-10"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1940155"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We study non-Hermitian Josephson junctions formed by multiple superconductors and discover the emergence of exceptional points entirely determined by the interplay of the distinct superconducting phases and non-Hermiticity due to normal reservoirs. In particular, in Josephson junctions with three and four superconductors, we find stable lines and surfaces of exceptional points protected by non-Hermitian topology and highly tuneable by the superconducting phases. We also discover that, in Josephson junctions formed by laterally coupled superconductors, exceptional points can result from hybridi"
+      }
+     ],
+     "control_number": 2847599,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "cond-mat.supr-con"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Non-Hermitian multiterminal phase-biased Josephson junctions"
+      },
+      {
+       "title": "Non-Hermitian phase-biased Josephson junctions"
+      },
+      {
+       "title": "Non-Hermitian multiterminal phase-biased Josephson junctions"
+      }
+     ],
+     "earliest_date": "2024-08-30"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902943"
+         },
+         "value": "Kyoto U., Yukawa Inst., Kyoto"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1000233"
+       }
+      }
+     ],
+     "control_number": 2826133,
+     "titles": [
+      {
+       "title": "The Implications of Majorana Fermions for High-Energy and Condensed Matter Physics"
+      }
+     ],
+     "earliest_date": "2024-08-06"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1970422"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1984969"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Quantum spin Hall insulators, which possess a nontrivial <math><msub><mi mathvariant=\"double-struck\">Z</mi><mn>2</mn></msub></math> topological phase, have attracted great attention for two decades. It is generally believed that when an even number of layers of the quantum spin Hall insulators are stacked, the <math><msub><mi mathvariant=\"double-struck\">Z</mi><mn>2</mn></msub></math> topological phase becomes unstable due to the <math><msub><mi mathvariant=\"double-struck\">Z</mi><mn>2</mn></msub></math> nature. While the counterexamples of the instability were observed in several papers, there "
+      }
+     ],
+     "control_number": 2812146,
+     "titles": [
+      {
+       "title": "Origin of robust <math><msub><mi mathvariant=\"double-struck\">Z</mi><mn>2</mn></msub></math> topological phases in stacked Hermitian systems: Non-Hermitian level repulsion"
+      },
+      {
+       "title": "Origin of Robust $\\mathbb{Z}_2$ Topological Phases in Stacked Hermitian Systems: Non-Hermitian Level Repulsion"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "cond-mat.stat-mech",
+        "cond-mat.supr-con",
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2024-07-30"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1889733"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2661064"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1075612"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1986592"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "A hallmark of certain topology, including the Chern number, is the obstruction to constructing exponentially localized Wannier functions in the bulk bands. Conversely, other types of topology do not necessarily impose the Wannier obstructions. Remarkably, such Wannier-localizable topological insulators can host boundary states that are detachable from the bulk bands. In our accompanying Letter [D. Nakamura et al., Phys. Rev. Lett. 135, 096601 (2025)], we demonstrate that non-Hermitian topology underlies detachable boundary states in Hermitian topological insulators and superconductors, thereby"
+      }
+     ],
+     "control_number": 2811301,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "math-ph",
+        "math.MP",
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "<math><mi>K</mi></math>-theory classification of Wannier localizability and detachable topological boundary states"
+      },
+      {
+       "title": "$K$-theory classification of Wannier localizability and detachable topological boundary states"
+      }
+     ],
+     "earliest_date": "2024-07-23"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2661064"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1889733"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1075612"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1986592"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "While topology can impose obstructions to exponentially localized Wannier functions, certain topological insulators are exempt from such Wannier obstructions. The absence of the Wannier obstructions can further accompany topological boundary states that are detachable from the bulk bands. Here, we elucidate a close connection between these detachable topological boundary states and non-Hermitian topology. Identifying Hermitian topological boundary states as non-Hermitian topology, we demonstrate that intrinsic non-Hermitian topology leads to the inevitable spectral flow. By contrast, we show t"
+      }
+     ],
+     "control_number": 2807405,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "math-ph",
+        "math.MP",
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Non-Hermitian Origin of Detachable Boundary States in Topological Insulators"
+      },
+      {
+       "title": "Non-Hermitian Origin of Wannier Localizability and Detachable Topological Boundary States"
+      },
+      {
+       "title": "Non-Hermitian Origin of Detachable Boundary States in Topological Insulators"
+      }
+     ],
+     "earliest_date": "2024-07-12"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1002511"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "A remarkable feature of topological superconductors is the emergence of Majorana fermions in electron systems. Whereas the emergent Majorana fermions share the self-antiparticle property with Majorana fermions in particle physics, they may have essentially different electromagnetic properties. In this paper, we discuss the electromagnetic response of spinful Majorana fermions in topological superconductors. We present a general theory of the electromagnetic response of spinful Majorana fermions in topological superconductors and clarify how the pairing symmetry is encoded in the electromagneti"
+      }
+     ],
+     "control_number": 2782443,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.supr-con",
+        "cond-mat.mes-hall",
+        "cond-mat.str-el"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Electromagnetic Response of Spinful Majorana Fermions"
+      },
+      {
+       "title": "Electromagnetic response of spinful Majorana fermions"
+      }
+     ],
+     "earliest_date": "2024-04-30"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1075612"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Non-Hermiticity enables macroscopic accumulation of bulk states, named non-Hermitian skin effects. The non-Hermitian skin effects are well established for single-particle systems, but their proper characterization for general systems is elusive. Here, we propose a general criterion of non-Hermitian skin effects, which works for any finite-dimensional system evolved by a linear operator. The applicable systems include many-body systems and network systems. A system meeting the criterion exhibits enhanced non-normality of the evolution operator, accompanied by exceptional characteristics intrins"
+      }
+     ],
+     "control_number": 2770500,
+     "titles": [
+      {
+       "title": "General Criterion for Non-Hermitian Skin Effects and Application: Fock Space Skin Effects in Many-Body Systems"
+      },
+      {
+       "title": "General Criterion for Non-Hermitian Skin Effects and Application: Fock Space Skin Effects in Many Body Systems"
+      },
+      {
+       "title": "General criterion for non-Hermitian skin effects and Application: Fock space skin effects in many body systems"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.mes-hall",
+        "cond-mat.quant-gas",
+        "cond-mat.stat-mech",
+        "cond-mat.str-el"
+       ]
+      }
+     ],
+     "earliest_date": "2024-03-20"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1896213"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We theoretically investigate high-harmonic generation (HHG) in honeycomb-lattice graphene models when subjected to a DC electric field. By integrating the quantum master equation with the Boltzmann equation, we develop a numerical method to compute laser-driven dynamics in many-electron lattice systems under DC electric current. The method enables us to treat both the weak-laser (perturbative) and intense-laser (nonperturbative) regimes in a unified way, accounting for the experimentally inevitable dissipation effects. From it, we obtain the HHG spectra and analyze their dependence on laser fr"
+      }
+     ],
+     "control_number": 2765878,
+     "titles": [
+      {
+       "title": "High-harmonic generation in graphene under the application of a DC electric current: From perturbative to nonperturbative regime"
+      },
+      {
+       "title": "High-harmonic generation in graphene under the application of a DC electric current: From perturbative to non-perturbative regimes"
+      },
+      {
+       "title": "High-harmonic generation in graphene under the application of a DC electric current: From perturbative to nonperturbative regimes"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "cond-mat.stat-mech",
+        "cond-mat.str-el",
+        "physics.optics",
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2024-03-06"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1026638"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1016145"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2470231"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2029395"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1633550"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Core-collapse supernovae (CCSNe) are the terminal explosions of massive stars. While most massive stars explode as iron-core-collapse supernovae (FeCCSNe), slightly less massive stars explode as electron-capture supernovae (ECSNe), shaping the low-mass end of CCSNe. ECSNe were proposed ∼40 yr ago and first-principles simulations also predict their successful explosions. Observational identification and investigation of ECSNe are important for the completion of stellar evolution theory. To date, only one promising candidate has been proposed, SN 2018zd, other than the historical progenitor of t"
+      }
+     ],
+     "control_number": 2756381,
+     "titles": [
+      {
+       "title": "A Robust Light-curve Diagnostic for Electron-capture Supernovae and Low-mass Fe-core-collapse Supernovae"
+      },
+      {
+       "title": "A Robust Light-Curve Diagnostic for Electron-Capture Supernovae and Low-Mass Fe-Core-Collapse Supernovae"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "astro-ph.HE",
+        "astro-ph.SR"
+       ]
+      }
+     ],
+     "earliest_date": "2024-02-07"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1948214"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1899340"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2044154"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1039617"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1899339"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Quantum entanglement in strongly correlated electron systems often leads to exotic elementary excitations. Quantum spin liquids provide a paradigmatic example, where the elementary excitations are described by fractional quasiparticles such as spinons. However, such fractional quasiparticles behave differently from electrons, making their experimental identification challenging. Here, we theoretically investigate the spin Seebeck effect, which is a thermoelectric response via a spin current, as an efficient probe of the fractional quasiparticles in quantum spin liquids, focusing on the Kitaev "
+      }
+     ],
+     "control_number": 2751120,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.str-el"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Spin Seebeck Effect as a Probe for Majorana Fermions in Kitaev Spin Liquids"
+      },
+      {
+       "title": "Spin Seebeck Effect as a Probe for Majorana Fermions in Kitaev Spin Liquids"
+      }
+     ],
+     "earliest_date": "2024-01-23"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1953346"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1953344"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1923140"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1185693"
+         },
+         "value": "RIKEN AICS, Kobe"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1953347"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We use a random search technique to find quantum gate sequences that implement perfect quantum state preparation or unitary operator synthesis with arbitrary targets. This approach is based on the recent discovery that there is a large multiplicity of quantum circuits that achieve unit fidelity in performing a given target operation, even at the minimum number of single-qubit and two-qubit gates needed to achieve unit fidelity. We show that the fraction of perfect-fidelity quantum circuits increases rapidly as soon as the circuit size exceeds the minimum circuit size required for achieving uni"
+      }
+     ],
+     "control_number": 2727975,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Quantum circuit synthesis via a random combinatorial search"
+      },
+      {
+       "title": "Quantum circuit synthesis via a random combinatorial search"
+      },
+      {
+       "title": "Quantum circuit synthesis via random combinatorial search"
+      }
+     ],
+     "earliest_date": "2023-11-28"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1858310"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1043871"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2601846"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1875684"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1007905"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055058"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2021748"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1060464"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1622098"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We here present 0.02–0.04″ resolution ALMA observation of the compact obscured nucleus (CON) of IRAS 17578-0400. A dusty torus within the nucleus, approximately 4 pc in radius, has been uncovered, exhibiting a usually flat spectral index at ALMA band 3, likely due to the millimeter corona emission from the central supermassive black hole (SMBH). The dense gas disk, traced by 13CO(1-0), spans 7 pc in radius and suggests an outflow driven by a disk wind due to its asymmetrical structure along the minor axis. Collimated molecular outflows (CMO), traced by the low-velocity components of the HCN(3-"
+      }
+     ],
+     "control_number": 2677771,
+     "titles": [
+      {
+       "title": "5–12 pc resolution ALMA imaging of gas and dust in the obscured compact nucleus of IRAS 17578-0400"
+      },
+      {
+       "title": "5-12 pc resolution ALMA imaging of gas and dust in the obscured compact nucleus of IRAS 17578-0400"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "astro-ph.GA",
+        "astro-ph.HE"
+       ]
+      }
+     ],
+     "earliest_date": "2023-07-14"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1877346"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "A vortex beam, akin to a quantized vortex in superfluids, possesses inherent orbital angular momentum (OAM), resulting in the propagation of a spiral-shaped wavefront. Here, we demonstrate that a pulsed vortex beam with OAM in the terahertz frequency band can induce a spiral Higgs wave, which is a spiral-shaped oscillation mode of the superconducting order parameter. By utilizing the gauge-invariant theory for the superconducting order, we demonstrate that the phase mode is driven to screen the longitudinal magnetic field of the vortex beam, which facilitates the imprinting of the spiral-shape"
+      }
+     ],
+     "control_number": 2670116,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.supr-con"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Imprinting spiral Higgs waves onto superconductors with vortex beams"
+      },
+      {
+       "title": "Imprinting spiral Higgs waves onto superconductors with vortex beams"
+      }
+     ],
+     "earliest_date": "2023-06-19"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2661064"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2651926"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1887556"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Whereas point-gap topological phases are responsible for exceptional phenomena intrinsic to non-Hermitian systems, their realization in quantum materials is still elusive. Here, we propose a simple and universal platform of point-gap topological phases constructed from Hermitian topological insulators and superconductors. We show that (<math display=\"inline\"><mrow><mi>d</mi><mo>-</mo><mn>1</mn></mrow></math>)-dimensional point-gap topological phases are realized by making a boundary in <math display=\"inline\"><mi>d</mi></math>-dimensional topological insulators and superconductors dissipative. "
+      }
+     ],
+     "control_number": 2651925,
+     "titles": [
+      {
+       "title": "Universal Platform of Point-Gap Topological Phases from Topological Materials"
+      },
+      {
+       "title": "Universal platform of point-gap topological phases from topological materials"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "cond-mat.mtrl-sci",
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2023-04-17"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2651234"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1887556"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2661064"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1075612"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "The non-Hermitian skin effects are representative phenomena intrinsic to non-Hermitian systems: the energy spectra and eigenstates under the open boundary condition (OBC) drastically differ from those under the periodic boundary condition (PBC). Whereas a nontrivial topology under the PBC characterizes the non-Hermitian skin effects, their proper measure under the OBC has not been clarified yet. This paper reveals that topological enhancement of nonnormality under the OBC accurately quantifies the non-Hermitian skin effects. Corresponding to spectrum and state changes of the skin effects, we i"
+      }
+     ],
+     "control_number": 2651229,
+     "titles": [
+      {
+       "title": "Topological enhancement of nonnormality in non-Hermitian skin effects"
+      },
+      {
+       "title": "Topological enhancement of non-normality in non-Hermitian skin effects"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "cond-mat.dis-nn",
+        "cond-mat.stat-mech",
+        "physics.optics",
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2023-04-13"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2686816"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902943"
+         },
+         "value": "Kyoto U., Yukawa Inst., Kyoto"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1752850"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/986765"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1712066"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "In this paper, we study the dynamics of end-of-the-world (EOW) branes in AdS with scalar fields localized on the branes as a new class of gravity duals of CFTs on manifolds with boundaries. This allows us to construct explicit solutions dual to boundary RG flows. We also obtain a variety of annulus-like or cone-like shaped EOW branes, which are not possible without the scalar field. We also present a gravity dual of a CFT on a strip with two different boundary conditions due to the scalar potential, where we find the confinement/deconfinement-like transition as a function of temperature and th"
+      }
+     ],
+     "control_number": 2630571,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th",
+        "cond-mat.stat-mech",
+        "gr-qc",
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "AdS/BCFT with brane-localized scalar field"
+      },
+      {
+       "title": "AdS/BCFT with Brane-Localized Scalar Field"
+      }
+     ],
+     "earliest_date": "2023-02-08"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1890532"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1923496"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2322850"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/907914"
+         },
+         "value": "Tohoku U., Astron. Inst."
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2687569"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "This paper focuses on the performance evaluation of annealing machines based on quantum annealing and simulated annealing, i.e., D-wave advantage, Fixstars Amplify Annealing Engine, D-wave Neal, and Vector Annealing, by solving a combinatorial optimization problem, tsunami evacuation route planning. First, the problem is modeled into mathematical formulas and converted into the Quadratic Unconstrained Binary Optimization (QUBO) form as an input, and will be executed on the four annealing machines. Then, the relationship between constraint weight in the objective function and the constraint com"
+      }
+     ],
+     "control_number": 2693061,
+     "titles": [
+      {
+       "title": "Performance Evaluation of Tsunami Evacuation Route Planning on Multiple Annealing Machines"
+      }
+     ],
+     "earliest_date": "2023"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2090440"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We present a class of exactly solvable tri-junctions of one- and two-dimensional spin systems. Based on the geometric criterion for solvability, we clarify the sufficient condition for the junctions so that the spin Hamiltonian becomes equivalent to Majorana quadratic forms. Then we examine spin tri-junctions using the obtained solvable models. We consider the transverse magnetic field Ising spin chains and reveal how Majorana zero modes appear at the tri-junctions of the chains. Local terms of the tri-junction crucially affect the appearance of Majorna zero modes, and the tri-junction may sup"
+      }
+     ],
+     "control_number": 2616045,
+     "titles": [
+      {
+       "title": "Exactly Solvable Spin Tri-Junctions"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.stat-mech",
+        "cond-mat.str-el",
+        "math-ph",
+        "math.MP"
+       ]
+      }
+     ],
+     "earliest_date": "2022-12-17"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1923140"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1185693"
+         },
+         "value": "RIKEN AICS, Kobe"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Along with the recent development of quantum computers, quantum computer simulators are also exploited to verify and evaluate quantum computers. Since the amount of computation in the quantum circuit simulations increases exponentially with the number of qubits, which indicates the size of the quantum computer, it is important to study the performance of the quantum circuit simulations. In this paper, we analyze the performance of a state vector quantum circuit simulation on A64FX processor. We consider the implementation with the optimization control lines (OCLs), and that written with the Ar"
+      }
+     ],
+     "control_number": 2612407,
+     "titles": [
+      {
+       "title": "Performance analysis of a state vector quantum circuit simulation on A64FX processor"
+      }
+     ],
+     "earliest_date": "2022-09"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2019455"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1937980"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1075401"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1075402"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We are trying to elucidate the initial process of radiation chemical reactions, which is considered to be an unknown area. One of the methods to elucidate this initial process is pulse radiolysis. In pulse radiolysis, a substance is irradiated with ionizing radiation and at the same time irradiated with analytical light, and the absorption spectrum of the light can be traced back in time to the active species. However, the radiation chemical reaction starts in a very short time, and the pulse radiolysis system needs to have the same time resolution. Therefore, the analytical light should be ul"
+      }
+     ],
+     "control_number": 2137743,
+     "titles": [
+      {
+       "title": "Development of Analytical Light Source for Construction of Femtosecond Pulse Radiolysis System Using Er Fiber Laser"
+      }
+     ],
+     "earliest_date": "2022-07-19"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2090932"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1889733"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902943"
+         },
+         "value": "Kyoto U., Yukawa Inst., Kyoto"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "The Thouless pump is a phenomenon in which <math><mrow><mi>U</mi><mo>(</mo><mn>1</mn><mo>)</mo></mrow></math> charges are pumped from an edge of a fermionic system to another edge. The Thouless pump has been generalized in various dimensions and for various charges. In this paper we investigate the generalized Thouless pumps of fermion parity in both trivial and nontrivial phases of <math><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>)</mo></mrow></math>-dimensional interacting fermionic short-range entangled (SRE) states. For this purpose, we use matrix product states (MPSs). MPSs describ"
+      }
+     ],
+     "control_number": 2090931,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.str-el",
+        "cond-mat.supr-con",
+        "hep-th",
+        "math-ph",
+        "math.MP",
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Generalized Thouless pumps in <math><mo>(</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>)</mo></math>-dimensional interacting fermionic systems"
+      },
+      {
+       "title": "Generalized Thouless Pumps in 1+1-dimensional Interacting Fermionic Systems"
+      }
+     ],
+     "earliest_date": "2022-06-02"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2661064"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1882476"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902943"
+         },
+         "value": "Kyoto U., Yukawa Inst., Kyoto"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "A striking feature of non-Hermitian systems is the presence of two different types of topology. One generalizes Hermitian topological phases, and the other is intrinsic to non-Hermitian systems, which are called line-gap topology and point-gap topology, respectively. Whereas the bulk-boundary correspondence is a fundamental principle in the former topology, its role in the latter has not been clear yet. This Letter establishes the bulk-boundary correspondence in the point-gap topology in non-Hermitian systems. After revealing the requirement for point-gap topology in the open boundary conditio"
+      }
+     ],
+     "control_number": 2089823,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "math-ph",
+        "math.MP",
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Bulk-Boundary Correspondence in Point-Gap Topological Phases"
+      },
+      {
+       "title": "Bulk-boundary correspondence in point-gap topological phases"
+      }
+     ],
+     "earliest_date": "2022-05-31"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1887556"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902943"
+         },
+         "value": "Kyoto U., Yukawa Inst., Kyoto"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "The past decades have witnessed an explosion of interest in topological materials, and a lot of mathematical concepts have been introduced in condensed matter physics. Among them, the bulk-boundary correspondence is the central topic in topological physics, which has inspired researchers to focus on boundary physics. Recently, the concepts of topological phases have been extended to non-Hermitian Hamiltonians, whose eigenvalues can be complex. Besides the topology, non-Hermiticity can also cause a boundary phenomenon called the non-Hermitian skin effect, which is an extreme sensitivity of the "
+      }
+     ],
+     "control_number": 2086435,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "cond-mat.mtrl-sci",
+        "cond-mat.quant-gas",
+        "math-ph",
+        "math.MP",
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Non-Hermitian Topological Phenomena: A Review"
+      },
+      {
+       "title": "Non-Hermitian topological phenomena: A review"
+      }
+     ],
+     "earliest_date": "2022-05-20"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1035538"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1002842"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1896248"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/995030"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Muon catalyzed fusion ($\\mu$CF) in which an elementary particle, muon, facilitates the nuclear fusion between the hydrogen isotopes has been investigated in a long history. In contrast to the rich theoretical and experimental information on the $\\mu$CF in cold targets, there is relatively scarce information on the high temperature gas targets of deuterium-tritium mixture with high-thermal efficiency. We demonstrate new kinetics model of $\\mu$CF including three roles of resonant muonic molecules, (i) changing isotopic population, (ii) producing epi-thermal muonic atoms, and (iii) inducing fusio"
+      }
+     ],
+     "control_number": 2068585,
+     "titles": [
+      {
+       "title": "Roles of resonant muonic molecule in new kinetics model and muon catalyzed fusion in compressed gas"
+      }
+     ],
+     "earliest_date": "2022-04-16"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1831313"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/990629"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902943"
+         },
+         "value": "Kyoto U., Yukawa Inst., Kyoto"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1695795"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "In this paper, we study five-dimensional Dirac fermions of which the extra-dimension is compactified on quantum graphs. We find that there is a nontrivial correspondence between matrices specifying boundary conditions at the vertex of the quantum graphs and zero-dimensional Hamiltonians in gapped free-fermion systems. Based on the correspondence, we provide a complete topological classification of the boundary conditions in terms of noninteracting fermionic topological phases. The ten symmetry classes of topological phases are fully identified in the language of five-dimensional Dirac fermions"
+      }
+     ],
+     "control_number": 2064849,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th",
+        "cond-mat.mes-hall",
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Correspondence of topological classification between quantum graph extra dimension and topological matter"
+      },
+      {
+       "title": "Correspondence of topological classification between quantum graph extra dimension and topological matter"
+      }
+     ],
+     "earliest_date": "2022-04-08"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1816737"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1780613"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1009162"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1003911"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1962491"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902916"
+         },
+         "value": "KEK, Tsukuba"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1919922"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "The timing system controls the injection procedure of the accelerator by performing signal synchronization and trigger delivery to the devices all over the installations at KEK. The trigger signals is usually generated at the same phase of an AC power line to reduce the unwanted variation of the beam quality. This requirement originates from the power supply systems. However, the AC line synchronization conflicts with the bucket selection process of SuperKEKB low energy ring (LER) which stores the positron beam. The positron beam is firstly injected into a damping ring (DR) to lower the emitta"
+      }
+     ],
+     "control_number": 2076521,
+     "titles": [
+      {
+       "title": "Analysis of AC Line Fluctuation for Timing System at KEK"
+      }
+     ],
+     "earliest_date": "2022-02-10"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2020931"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Spin current is a key to realizing various phenomena and functionalities related to spintronics. Recently, the possibility of generating spin current through a photogalvanic effect of magnons was pointed out theoretically. However, neither a candidate material nor a general formula for calculating the photogalvanic spin current in materials is known so far. In this Letter, we develop a general formula for the photogalvanic spin current through a magnetic resonance process. This mechanism involves a one-magnon excitation process in contrast to the two-particle processes studied in earlier works"
+      }
+     ],
+     "control_number": 2020930,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "cond-mat.str-el"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Large Photogalvanic Spin Current by Magnetic Resonance in Bilayer Cr Trihalides"
+      },
+      {
+       "title": "Large photogalvanic spin current by magnetic resonance in bilayer Cr trihalides"
+      }
+     ],
+     "earliest_date": "2022-01-27"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/996166"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/910414"
+         },
+         "value": "Niigata U., Grad. Sch. Sci. Tech."
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/989245"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/982860"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We show that models of the Dirac gaugino can naturally be embedded into a kind of grand unified theory (GUT), the grand gauge-Higgs unification (gGHU) model, with the gauge group |$SU(5)\\times SU(5)/\\mathbb {Z}_2$| on an |$S^1/\\mathbb {Z}_2$| orbifold. The supersymmetric gGHU is known to possess a light chiral adjoint supermultiplet after the GUT breaking, thanks to the exchange symmetry of two SU(5) groups. Identifying the “predicted” adjoint fermion with the Dirac partner of the gaugino, we argue that the supersoft term, responsible for the Dirac gaugino mass, can be obtained from the supers"
+      }
+     ],
+     "control_number": 2009705,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-ph",
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Dirac gaugino from grand gauge-Higgs unification"
+      },
+      {
+       "title": "Dirac gaugino from grand gauge-Higgs unification"
+      }
+     ],
+     "earliest_date": "2022-01-12"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1882476"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1984968"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1984969"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1048035"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902943"
+         },
+         "value": "Kyoto U., Yukawa Inst., Kyoto"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Bulk-boundary correspondence is a fundamental principle for topological phases where bulk topology determines gapless boundary states. On the other hand, it has been known that corner or hinge modes in higher-order topological insulators may appear due to “extrinsic” topology of the boundaries even when the bulk topological numbers are trivial. In this paper, we find that Floquet anomalous boundary states in quantum walks have similar extrinsic topological natures. In contrast to higher-order topological insulators, the extrinsic topology in quantum walks is manifest even for first-order topol"
+      }
+     ],
+     "control_number": 1984967,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "math-ph",
+        "math.MP",
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Extrinsic topology of Floquet anomalous boundary states in quantum walks"
+      },
+      {
+       "title": "Extrinsic topology of Floquet anomalous boundary states in quantum walks"
+      }
+     ],
+     "earliest_date": "2021-12-06"
+    }
+   }
+  ],
+  "1055572": [
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2638892"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1932332"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055572"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903016"
+         },
+         "value": "MIT, LNS"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2006881"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1684459"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2802447"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2002891"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Understanding the dynamics of interacting quantum fields remains a fundamental challenge. We propose a superconducting transmission line for analog quantum simulation of $(1+1)$-dimensional $ϕ^4$ field theory. The transmission line comprises fluxonium-like circuit elements whose continuous and unbounded phase variables encode a scalar field without Hilbert-space truncation. Their anharmonic potentials provide strong interactions. Tuning the circuit parameters provides access to two distinct regimes. In the first, the transmission line emulates $ϕ^4$ field theory with a single-well potential. W"
+      }
+     ],
+     "control_number": 3212867,
+     "titles": [
+      {
+       "title": "Analog quantum simulation of $ϕ^4$ field theory with a superconducting transmission line"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.mes-hall",
+        "hep-lat"
+       ]
+      }
+     ],
+     "earliest_date": "2026-10-08"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1904017"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967408"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/3198978"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2060900"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055572"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903016"
+         },
+         "value": "MIT, LNS"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1920536"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967410"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Echoed Conditional Displacement (ECD) gates constitute a fundamental building block for quantum control of harmonic oscillator modes. However, bit-flips of the auxiliary qubit remain a dominant error mechanism for this kind of bosonic control. In this work, we present a numerical case study of a bit-flip protected fluxonium operating as the control qubit and numerically implement ECD gates in a single-mode resonator-fluxonium device, demonstrating that fidelities exceeding 99.9% are possible. We systematically investigate the resonator dynamics using a combination of semiclassical trajectories"
+      }
+     ],
+     "control_number": 3198972,
+     "titles": [
+      {
+       "title": "Bosonic quantum control with a weakly coupled fluxonium qubit"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2026-09-01"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1903482"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2128320"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1075141"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/3198227"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/3198228"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2760404"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055572"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1041396"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1920536"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Exchange-based semiconductor qubits encompass a broad family of encodings constructed from singlet- and triplet-like spin states, several of which are compatible with operation at zero applied magnetic field. Their reliable operation requires characterization of environmental noise, residual idle interactions, and exchange-dependent decay, but this characterization often relies on multi-axis control calibration or deliberately engineered magnetic-field gradients. A simpler zero-applied-field diagnostic is particularly valuable for hybrid semiconductor-superconductor systems, in which magnetic "
+      }
+     ],
+     "control_number": 3198220,
+     "titles": [
+      {
+       "title": "Device characterization of Si$/$SiGe double quantum dots using exchange oscillations in Earth's magnetic field"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2026-08-31"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2651185"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055572"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2011948"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Nonequilibrium quasiparticles (QPs) generated by stray infrared and ionizing radiation can limit the performance of superconducting quantum processors and present challenges for quantum error correction schemes. Models of QP-induced energy relaxation commonly assume that the characteristic energy of the QPs and the qubit transition energy are both small relative to the superconducting gap. Under these assumptions, certain qubits such as the fluxonium would exhibit protection against QP-induced dissipation at specific bias points. Here, we show that this is not necessarily the case, numerically"
+      }
+     ],
+     "control_number": 3183930,
+     "titles": [
+      {
+       "title": "Numerical Modeling of Quasiparticle-Induced Dissipation in Fluxonium Qubits"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.mes-hall"
+       ]
+      }
+     ],
+     "earliest_date": "2026-07-27"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1684459"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055572"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903016"
+         },
+         "value": "MIT, LNS"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2802447"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2002891"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1091403"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1932332"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Large superconducting quantum circuits have a number of important applications in quantum computing. Accurately predicting the performance of these devices from first principles is challenging, as it requires solving the many-body Schrödinger equation. This work introduces a new, general ab-initio method for analyzing large quantum circuits based on lattice field theory, a tool commonly applied in nuclear and particle physics. This method is competitive with state-of-the-art techniques such as tensor networks, but avoids introducing systematic errors due to truncation of the infinite-dimension"
+      }
+     ],
+     "control_number": 3089721,
+     "titles": [
+      {
+       "title": "Lattice field theory for superconducting circuits"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "hep-lat",
+        "nucl-th"
+       ]
+      }
+     ],
+     "earliest_date": "2025-12-05"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1123176"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055572"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903016"
+         },
+         "value": "MIT, LNS"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967408"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2011948"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1963269"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1041396"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2627707"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Microwave drives play a central role in the control of superconducting quantum circuits, enabling qubit gates, readout, and parametric interactions. As the drive frequencies are typically an order of magnitude smaller than (twice) the superconducting gap, it is generally assumed that such drives do not disturb the BCS ground state. However, sufficiently strong drives can activate multiphoton pair-breaking processes that generate quasiparticles (QPs) and result in qubit errors. In this work, we present a theoretical framework for calculating the rates of multiphoton-assisted pair-breaking trans"
+      }
+     ],
+     "control_number": 2917876,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.mes-hall",
+        "cond-mat.supr-con"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Theory of quasiparticle generation by microwave drives in superconducting qubits"
+      },
+      {
+       "title": "Theory of Quasiparticle Generation by Microwave Drives in Superconducting Qubits"
+      },
+      {
+       "title": "Theory of quasiparticle generation by microwave drives in superconducting qubits"
+      }
+     ],
+     "earliest_date": "2025-05-01"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055572"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903016"
+         },
+         "value": "MIT, LNS"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055017"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1920536"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We propose a superconducting qubit based on engineering the first and second harmonics of the Josephson energy and phase relation <math display=\"inline\"><msub><mi>E</mi><mrow><mi>J</mi><mn>1</mn></mrow></msub><mi>cos</mi><mo>⁡</mo><mi>φ</mi></math> and <math display=\"inline\"><msub><mi>E</mi><mrow><mi>J</mi><mn>2</mn></mrow></msub><mi>cos</mi><mo>⁡</mo><mn>2</mn><mi>φ</mi></math>. By constructing a circuit such that <math display=\"inline\"><msub><mi>E</mi><mrow><mi>J</mi><mn>2</mn></mrow></msub></math> is negative and <math display=\"inline\"><mrow><mo stretchy=\"false\">|</mo></mrow><msub><mi>E</mi"
+      }
+     ],
+     "control_number": 2893425,
+     "titles": [
+      {
+       "title": "Nondegenerate Noise-Resilient Superconducting Qubit"
+      },
+      {
+       "title": "Non-degenerate noise-resilient superconducting qubit"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2025-02-21"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1032512"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055572"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1351393"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/3065584"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1879748"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Queen Mary University of London (QMUL) has recently finished refurbishing its data centre that house our computing cluster supporting the WLCG project. After 20 years of operation the original data centre had significant cooling issues and increases in energy prices have all driven the need for refurbishment amid growing awareness of climate change.In addition there is a need to increase the capacity (from 150kW) to cope with the expected increased needs to the high luminosity LHC and new astronomy projects such as the LSST and SKA observatories.A summary of the project is presented covering t"
+      }
+     ],
+     "control_number": 3065583,
+     "titles": [
+      {
+       "title": "A Successful Data Centre Refurbishment Project"
+      }
+     ],
+     "earliest_date": "2025"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2128320"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2638892"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055572"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903016"
+         },
+         "value": "MIT, LNS"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1041396"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2627707"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We propose a method to realize microwave-activated cz gates between two remote spin qubits in quantum dots using a charge-sensitive superconducting coupler. The qubits are longitudinally coupled to the coupler, such that the transition frequency of the coupler depends on the logical qubit states; a capacitive network model using first-quantized charge operators is developed to illustrate this. Driving the coupler transition then implements a conditional phase shift on the qubits. Two pulsing schemes are investigated: a rapid, off-resonant pulse with constant amplitude, and a pulse with envelop"
+      }
+     ],
+     "control_number": 2828470,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.mes-hall",
+        "physics.app-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Remote entangling gates for spin qubits in quantum dots using a charge-sensitive superconducting coupler"
+      },
+      {
+       "title": "Remote Entangling Gates for Spin Qubits in Quantum Dots using a Charge-Sensitive Superconducting Coupler"
+      },
+      {
+       "title": "Remote Entangling Gates for Spin Qubits in Quantum Dots using an Offset-Charge-Sensitive Transmon Coupler"
+      }
+     ],
+     "earliest_date": "2024-09-13"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2802447"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055572"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903016"
+         },
+         "value": "MIT, LNS"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1932332"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We present an exact solution for the linearized junction array modes of the superconducting qubit fluxonium in the absence of array disorder. This solution holds for arrays of any length and ground capacitance and for both differential and grounded devices. Array mode energies are determined by roots of convex combinations of Chebyshev polynomials, and their spatial profiles are modified plane waves. We also provide a simple, approximate solution which estimates array mode properties over a wide range of circuit parameters and an accompanying Mathematica file that implements both the exact and"
+      }
+     ],
+     "control_number": 2802445,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Exact and approximate fluxonium array modes"
+      },
+      {
+       "title": "Exact and approximate fluxonium array modes"
+      }
+     ],
+     "earliest_date": "2024-06-26"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055572"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903016"
+         },
+         "value": "MIT, LNS"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2011948"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1920536"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Measurements of the temperature distribution of quasiparticles in superconducting circuits reveal behavior that could inform strategies for mitigating quasiparticle-induced errors in superconducting qubits."
+      }
+     ],
+     "control_number": 2788702,
+     "titles": [
+      {
+       "title": "Informing Potential Remedies for Quasiparticle Poisoning"
+      }
+     ],
+     "earliest_date": "2024-05-20"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2108343"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055572"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903016"
+         },
+         "value": "MIT, LNS"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2011948"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2051355"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1963271"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We theoretically study the dephasing of an Andreev spin qubit (ASQ) due to electric and magnetic noise. Using a tight-binding model, we calculate the Andreev states formed in a Josephson junction where the link is a semiconductor with strong spin-orbit interaction. As a result of both the spin-orbit interaction and induced superconductivity, the local charge and spin of these states vary as a function of externally controllable parameters: the phase difference between the superconducting leads, an applied magnetic field, and filling of the underlying semiconductor. Concomitantly, coupling to f"
+      }
+     ],
+     "control_number": 2764082,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Decoherence in Andreev spin qubits"
+      },
+      {
+       "title": "Decoherence in Andreev spin qubits"
+      }
+     ],
+     "earliest_date": "2024-03-01"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1032512"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1351393"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1055572"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Queen Mary University of London (QMUL) as part of the refurbishment of one of its’s data centres will install water to water heat pumps to use the heat produced by the computing servers to provide heat for the university via a district heating system. This will reduce the use of high carbon intensity natural gas heating boilers, replacing them with electricity which has a lower carbon intensity due to the contribution from wind, solar, hydroelectric, nuclear and biomass sources of power sources.The QMUL GridPP cluster today provides 15PB of storage and over 20K jobs slots mainly devoted to the"
+      }
+     ],
+     "control_number": 2785756,
+     "titles": [
+      {
+       "title": "Data Centre Refurbishment with the aim of Energy Saving and Achieving Carbon Net Zero"
+      }
+     ],
+     "earliest_date": "2024"
+    }
+   }
+  ],
+  "1967411": [
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1877376"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2052456"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2108057"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2630383"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1939586"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/945904"
+         },
+         "value": "Yale U. (main)"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903307"
+         },
+         "value": "UC, Santa Barbara"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1238175"
+         },
+         "value": "Unlisted, US, CA"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "In superconducting circuits, drive-induced unwanted transitions limit the readout power, thereby constraining readout speed and fidelity. When such transitions excite the qubit into leakage states, they produce correlated errors that are particularly harmful for quantum error correction. Native nonlinear qubit-readout resonator coupling is a promising alternative to conventional linear hybridization because it provides intrinsic Purcell protection and stricter selection rules for multiphoton processes. In realistic devices, however, we show that such a coupling alone neither eliminates nor nec"
+      }
+     ],
+     "control_number": 3169023,
+     "titles": [
+      {
+       "title": "Readout-Induced Leakage in Superconducting Circuits with Nonlinear Couplings"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2026-06-14"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2067927"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1960244"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1885948"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1674041"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2137039"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1065919"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/945904"
+         },
+         "value": "Yale U. (main)"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Ionizing radiation impacts create bursts of quasiparticle density in superconducting qubits. These bursts temporarily degrade qubit coherence, which can be detrimental for quantum error correction. Here, we experimentally resolve quasiparticle bursts in 3D gap-engineered transmon qubits by continuously monitoring qubit transitions. Gap engineering allows us to reduce the burst detection rate by a factor of 5. This reduction falls 4 orders of magnitude short of that expected if the quasiparticles were to quickly thermalize to the cryostat temperature. We associate the limited effect of gap engi"
+      }
+     ],
+     "control_number": 2920831,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.mes-hall"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Recovery Dynamics of a Gap-Engineered Transmon after a Quasiparticle Burst"
+      },
+      {
+       "title": "Recovery dynamics of a gap-engineered transmon after a quasiparticle burst"
+      }
+     ],
+     "earliest_date": "2025-05-12"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994203"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1877376"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967406"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994187"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1483033"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2918681"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2918682"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1071734"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1939586"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/945904"
+         },
+         "value": "Yale U. (main)"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903307"
+         },
+         "value": "UC, Santa Barbara"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/906011"
+         },
+         "value": "Geodynamics, Santa Barbara"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We present a SNAIL-based parametric amplifier that integrates a lumped-element impedance matching network for increased bandwidth and an on-chip pump-port filter for efficient pump delivery. The amplifier is fabricated using a single-layer optical lithography step, followed by a single-layer electron-beam-lithography step. We measure a flat 20-dB gain profile with less than 1-dB ripple across a bandwidth of up to 250 MHz on multiple devices, demonstrating robust performance against variations arising from fabrication and packaging. We characterize the amplifier’s linearity by analyzing gain co"
+      }
+     ],
+     "control_number": 2918677,
+     "titles": [
+      {
+       "title": "Lumped-element broadband SNAIL parametric amplifier with on-chip pump filter for multiplexed readout"
+      },
+      {
+       "title": "Lumped-element broadband SNAIL parametric amplifier with on-chip pump filter for multiplexed readout"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2025-05-05"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1889000"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1954865"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We theoretically explore the low-energy behavior of a Josephson tunnel junction coupled to a finite-length, charge-biased transmission line and compare it to its flux-biased counterpart. For transmission lines of increasing length, we show that the low-energy charge-dependent energy bands of the charge-biased configuration can be exactly mapped onto those of the flux-biased system via a well-defined duality transformation of circuit parameters. In the limit of an infinitely long transmission line, the influence of boundary conditions vanishes, and both circuits reduce to a resistively shunted "
+      }
+     ],
+     "control_number": 2914208,
+     "titles": [
+      {
+       "title": "Exact Duality at Low Energy in a Josephson Tunnel Junction Coupled to a Transmission Line"
+      },
+      {
+       "title": "Exact Duality at Low Energy in a Josephson Tunnel Junction Coupled to a Transmission Line"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.mes-hall",
+        "cond-mat.supr-con"
+       ]
+      }
+     ],
+     "earliest_date": "2025-04-20"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1941403"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1071734"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994203"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994187"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967405"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1886957"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Josephson parametric amplifiers (JPAs) typically require rf pump power that is several orders of magnitude stronger than the maximum signal power they can handle. The low power efficiency and strong pump leakage into the signal circuitry could be critical concerns in practical applications. In this work, we discuss how to optimize the pump coupling scheme for a three-wave mixing JPA by employing microwave filtering techniques, with the goal of maximizing pump power efficiency and minimizing pump leakage without sacrificing other properties of interest. We implement the corresponding filter des"
+      }
+     ],
+     "control_number": 2847229,
+     "titles": [
+      {
+       "title": "Optimizing the pump coupling for a three-wave-mixing Josephson parametric amplifier"
+      },
+      {
+       "title": "Optimizing the pump coupling for a three-wave mixing Josephson parametric amplifier"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2024-11-11"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1015269"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1039829"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967404"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967405"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967406"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1939586"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1836626"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/945904"
+         },
+         "value": "Yale U. (main)"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903357"
+         },
+         "value": "Yale U."
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/906011"
+         },
+         "value": "Geodynamics, Santa Barbara"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Hilbert space dimension is a key resource for quantum information processing$^{1,2}$. Not only is a large overall Hilbert space an essential requirement for quantum error correction, but a large local Hilbert space can also be advantageous for realizing gates and algorithms more efficiently$^{3, 4, 5, 6–7}$. As a result, there has been considerable experimental effort in recent years to develop quantum computing platforms using qudits (d-dimensional quantum systems with d > 2) as the fundamental unit of quantum information$^{8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18–19}$. Just as with qubits, q"
+      }
+     ],
+     "control_number": 2832074,
+     "titles": [
+      {
+       "title": "Quantum error correction of qudits beyond break-even"
+      },
+      {
+       "title": "Quantum Error Correction of Qudits Beyond Break-even"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2024-09-23"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1877376"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1483033"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1960244"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1885948"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2128983"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1939586"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903357"
+         },
+         "value": "Yale U."
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/945904"
+         },
+         "value": "Yale U. (main)"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Readout of superconducting qubits faces a trade-off between measurement speed and unwanted backaction on the qubit caused by the readout drive, such as <math display=\"inline\"><msub><mi>T</mi><mn>1</mn></msub></math> degradation and leakage out of the computational subspace. The readout is typically benchmarked by integrating the readout signal and choosing a binary threshold to extract the “readout fidelity.” We show that readout fidelity may significantly overlook readout-induced leakage errors. Such errors are detrimental for applications that rely on continuously repeated measurements, e.g."
+      }
+     ],
+     "control_number": 2807971,
+     "titles": [
+      {
+       "title": "Benchmarking the Readout of a Superconducting Qubit for Repeated Measurements"
+      },
+      {
+       "title": "Benchmarking the readout of a superconducting qubit for repeated measurements"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "physics.app-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2024-07-15"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967409"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2010579"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994202"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2010578"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/945904"
+         },
+         "value": "Yale U. (main)"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903357"
+         },
+         "value": "Yale U."
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We present the experimental finding of multiple simultaneous two-fold degeneracies in the spectrum of a Kerr oscillator subjected to a squeezing drive. This squeezing drive resulting from a three-wave mixing process, in combination with the Kerr interaction, creates an effective static two-well potential in the phase space rotating at half the frequency of the sinusoidal drive generating the squeezing. Remarkably, these degeneracies can be turned on-and-off on demand, as well as their number by simply adjusting the frequency of the squeezing drive. We find that when the detuning Δ between the "
+      }
+     ],
+     "control_number": 2816546,
+     "titles": [
+      {
+       "title": "A driven Kerr oscillator with two-fold degeneracies for qubit protection"
+      }
+     ],
+     "earliest_date": "2024-06-05"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1885948"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1885946"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2797699"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1901219"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1065919"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "A mechanism to deterministically prepare a nanowire Josephson junction in an odd parity state is proposed. The mechanism involves population of two Andreev levels by a resonant microwave drive breaking a Cooper pair, and a subsequent ionization of one of the levels by the same drive. Robust preparation of the odd state is allowed by a residual Coulomb repulsion in the junction. A similar resonant process can also be used to prepare the junction in the even state. Our theory explains a recent experiment [J. J. Wesdorp , Phys. Rev. Lett. 131, 117001 (2023)]."
+      }
+     ],
+     "control_number": 2735942,
+     "titles": [
+      {
+       "title": "On-demand population of Andreev levels by their ionization in the presence of Coulomb blockade"
+      },
+      {
+       "title": "On-demand population of Andreev levels by their ionization in the presence of Coulomb blockade"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.mes-hall",
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2023-12-12"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1071734"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1978806"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994203"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994202"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967405"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1886957"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We present a way to achieve fully directional, quantum-limited phase-preserving amplification in a four-port, four-mode superconducting Josephson circuit by utilizing interference between six parametric processes that couple all four modes. Full directionality, defined as the reverse isolation surpassing forward gain between the matched input and output ports of the amplifier, ensures its robustness against impedance mismatch that might be present at its output port during applications. Unlike existing directional phase-preserving amplifiers, both the minimal backaction and the quantum-limited"
+      }
+     ],
+     "control_number": 2657819,
+     "titles": [
+      {
+       "title": "Fully directional quantum-limited phase-preserving amplifier"
+      },
+      {
+       "title": "Fully Directional Quantum-limited Phase-Preserving Amplifier"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2023-05-07"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2010578"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967409"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2010579"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1123176"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903357"
+         },
+         "value": "Yale U."
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "In this work, we present a new diagrammatic method for computing the effective Hamiltonian of driven nonlinear oscillators. At the heart of our method is a self-consistent perturbation expansion developed in phase space, which establishes a direct correspondence between the diagram and algebra. Each diagram corresponds to a Hamiltonian term, the prefactor of which, like those in Feynman diagrams, involves a simple counting of topologically equivalent diagrams. Leveraging the algorithmic simplicity of our diagrammatic method, we provide a readily available computer program that generates the ef"
+      }
+     ],
+     "control_number": 2654551,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Diagrammatic method to compute the effective Hamiltonian of a driven nonlinear oscillator"
+      },
+      {
+       "title": "A diagrammatic method to compute the effective Hamiltonian of driven nonlinear oscillators"
+      }
+     ],
+     "earliest_date": "2023-04-26"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1960244"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1885948"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1674041"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2067927"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2137039"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1065919"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2067926"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903357"
+         },
+         "value": "Yale U."
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "The density of quasiparticles typically observed in superconducting qubits exceeds the value expected in equilibrium by many orders of magnitude. Can this out-of-equilibrium quasiparticle density still possess an energy distribution in equilibrium with the phonon bath? Here, we answer this question affirmatively by measuring the thermal activation of charge-parity switching in a transmon qubit with a difference in superconducting gap on the two sides of the Josephson junction. We then demonstrate how the gap asymmetry of the device can be exploited to manipulate its parity."
+      }
+     ],
+     "control_number": 2636366,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.mes-hall"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Coexistence of Nonequilibrium Density and Equilibrium Energy Distribution of Quasiparticles in a Superconducting Qubit"
+      },
+      {
+       "title": "Coexistence of nonequilibrium density and equilibrium energy distribution of quasiparticles in a superconducting qubit"
+      }
+     ],
+     "earliest_date": "2023-02-23"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994187"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994203"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1071734"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1941403"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2630383"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1939586"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Flux-biased loops including one or more Josephson junctions are ubiquitous elements in quantum information experiments based on superconducting circuits. These quantum circuits can be tuned to implement a variety of Hamiltonians, with applications ranging from decoherence-protected qubits to quantum limited converters and amplifiers. The extrema of the Hamiltonian of these circuits are of special interest because they govern their low-energy dynamics. However, the theory of superconducting quantum circuits so far lacks a systematic method to find these extrema and compute the series expansion "
+      }
+     ],
+     "control_number": 2630382,
+     "titles": [
+      {
+       "title": "Hamiltonian Extrema of an Arbitrary Flux-Biased Josephson Circuit"
+      },
+      {
+       "title": "Hamiltonian extrema of an arbitrary flux-biased Josephson circuit"
+      },
+      {
+       "title": "Hamiltonian Extrema of an Arbitrary Flux-Biased Josephson Circuit"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.supr-con"
+       ]
+      }
+     ],
+     "earliest_date": "2023-02-06"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967409"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2010579"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994202"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2010578"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903357"
+         },
+         "value": "Yale U."
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We present the experimental discovery of multiple simultaneous degeneracies in the spectrum of a Kerr oscillator subjected to a squeezing drive. This squeezing, in combination with the Kerr interaction creates an effective static two-well potential in the frame rotating at half the frequency of the sinusoidal driving force. Remarkably, these degeneracies can be turned on-and-off on demand, and their number is tunable. We find that when the detuning $Δ$ between the frequency of the oscillator and characteristic frequency of the drive equals an even multiple of the Kerr coefficient $K$, $Δ/K = 2"
+      }
+     ],
+     "control_number": 2178558,
+     "titles": [
+      {
+       "title": "A driven quantum superconducting circuit with multiple tunable degeneracies"
+      },
+      {
+       "title": "Quantum interference of tunneling paths under a double-well barrier"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.mes-hall",
+        "physics.atom-ph"
+       ]
+      }
+     ],
+     "earliest_date": "2022-11-08"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1948061"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2085782"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2010579"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967409"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903357"
+         },
+         "value": "Yale U."
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1991137"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1951175"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2129850"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Transmon qubits are the predominant element in circuit-based quantum information processing, such as existing quantum computers, due to their controllability and ease of engineering implementation. But more than qubits, transmons are multilevel nonlinear oscillators that can be used to investigate fundamental physics questions. Here, they are explored as simulators of excited state quantum phase transitions (ESQPTs), which are generalizations of quantum phase transitions to excited states. We show that the spectral kissing (coalescence of pairs of energy levels) experimentally observed in the "
+      }
+     ],
+     "control_number": 2165711,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.stat-mech"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Spectral kissing and its dynamical consequences in the squeeze-driven Kerr oscillator"
+      },
+      {
+       "title": "Spectral kissing and its dynamical consequences in the squeeze-driven Kerr oscillator"
+      },
+      {
+       "title": "Spectral kissing and its dynamical consequences in the squeezed Kerr-nonlinear oscillator"
+      }
+     ],
+     "earliest_date": "2022-10-13"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967409"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2010578"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2010579"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903357"
+         },
+         "value": "Yale U."
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/945904"
+         },
+         "value": "Yale U. (main)"
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Out-of-equilibrium driven nonlinear oscillators have attracted interest as a platform for tailoring Floquet Hamiltonian spectra and stabilizing quantum states for quantum information. However, it is usually ignored that the necessary parametric drive can amplify environmental fluctuations limiting applications. In this work, we capture this effect by computing the effective Lindbladian of a Kerr parametric oscillator beyond the rotating wave approximation. We find that the relevant dissipators depend strongly on the nonlinearity and the mean-photon number in the oscillator. In particular, we a"
+      }
+     ],
+     "control_number": 2840195,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph",
+        "cond-mat.mes-hall",
+        "physics.atom-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Nonlinear dissipation in a driven superconducting circuit"
+      },
+      {
+       "title": "On the static effective Lindbladian of the squeezed Kerr oscillator"
+      }
+     ],
+     "earliest_date": "2022-09-22"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2029290"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994202"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2029291"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2829668"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1836626"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903357"
+         },
+         "value": "Yale U."
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1939587"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Analog quantum simulators, which efficiently represent model systems, have the potential to provide new insight toward naturally occurring phenomena beyond the capabilities of classical computers. Incorporating dissipation as a resource unlocks a wider range of out-of-equilibrium processes such as chemical reactions. Here, we operate a hybrid qubit-oscillator circuit quantum electrodynamics simulator and model nonadiabatic molecular dynamics through a conical intersection. We identify dephasing of the electronic qubit as the mechanism that drives wave-packet branching when the corresponding os"
+      }
+     ],
+     "control_number": 2029286,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Observation of Wave-Packet Branching through an Engineered Conical Intersection"
+      },
+      {
+       "title": "Observation of wave-packet branching through an engineered conical intersection"
+      }
+     ],
+     "earliest_date": "2022-02-04"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994187"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1071734"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967405"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994202"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1994203"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1483033"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1939586"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1967411"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903357"
+         },
+         "value": "Yale U."
+        }
+       ]
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Three-wave mixing is a key process in superconducting quantum information processing, being involved in quantum-limited amplification and parametric coupling between superconducting cavities. These operations can be implemented by superconducting nonlinear asymmetric inductive element (SNAIL)-based devices that present a Kerr-free flux-bias point where unwanted parasitic effects, such as Stark shift, are suppressed. However, with a single flux-bias parameter, these circuits can only host one Kerr-free point, limiting the range of their applications. In this Letter, we demonstrate how to overco"
+      }
+     ],
+     "control_number": 1994183,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "cond-mat.supr-con",
+        "quant-ph"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Frequency-tunable Kerr-free three-wave mixing with a gradiometric SNAIL"
+      },
+      {
+       "title": "Frequency-tunable Kerr-free three-wave mixing with a gradiometric SNAIL"
+      }
+     ],
+     "earliest_date": "2021-12-17"
+    }
+   }
+  ]
+ },
+ "institutions": [
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Kobe"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "Research Center"
+    ],
+    "related_records": [
+     {
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1225445"
+      },
+      "relation": "parent"
+     },
+     {
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1185693"
+      },
+      "relation": "predecessor"
+     }
+    ],
+    "legacy_ICN": "RIKEN, Kobe, CCS",
+    "control_number": 2936761,
+    "institution_hierarchy": [
+     {
+      "acronym": "R-CCS",
+      "name": "RIKEN Center for Computational Science"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "Santa Barbara"
+      ],
+      "country": "United States"
+     }
+    ],
+    "legacy_ICN": "Geodynamics, Santa Barbara",
+    "control_number": 906011
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "San Francisco"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "San Francisco U.",
+    "control_number": 904399
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "Berkeley"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "Company"
+    ],
+    "legacy_ICN": "Rigetti Computing",
+    "control_number": 2101692
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Niigata"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1250358"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Niigata U., Grad. Sch. Sci. Tech.",
+    "control_number": 910414,
+    "institution_hierarchy": [
+     {
+      "name": "Graduate School of Science and Technology"
+     },
+     {
+      "name": "Niigata University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "country": "United States"
+     }
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/912066"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Unlisted, US, CA",
+    "control_number": 1238175
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Nagoya-shi"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "Nagoya U. (main)",
+    "control_number": 1225433,
+    "institution_hierarchy": [
+     {
+      "name": "Nagoya University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Sendai"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1224837"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Tohoku U., Astron. Inst.",
+    "control_number": 907914,
+    "institution_hierarchy": [
+     {
+      "name": "Astronomical Institute"
+     },
+     {
+      "name": "Tohoku University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Kyoto"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1217041"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Kyoto U.",
+    "control_number": 902941,
+    "institution_hierarchy": [
+     {
+      "name": "Division of Physics and Astronomy"
+     },
+     {
+      "name": "Kyoto University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "Santa Barbara"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1217235"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "UC, Santa Barbara",
+    "control_number": 903307,
+    "institution_hierarchy": [
+     {
+      "name": "Department of Physics"
+     },
+     {
+      "acronym": "UC",
+      "name": "University of California"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "GB",
+      "cities": [
+       "London"
+      ],
+      "country": "United Kingdom"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1225383"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Queen Mary, U. of London",
+    "control_number": 903146,
+    "institution_hierarchy": [
+     {
+      "name": "School of Physics and Astronomy"
+     },
+     {
+      "name": "Queen Mary University of London"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "New Haven"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "Yale U. (main)",
+    "control_number": 945904,
+    "institution_hierarchy": [
+     {
+      "name": "Yale University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Tsukuba"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "Sokendai, Tsukuba",
+    "control_number": 912351,
+    "institution_hierarchy": [
+     {
+      "name": "The Graduate University for Advanced Studies (Sokendai), School of High Energy Accelerator Science"
+     },
+     {
+      "acronym": "KEK",
+      "name": "High Energy Accelerator Research Organization"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Tsukuba"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "Research Center"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/903276"
+      },
+      "relation": "predecessor"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/905439"
+      },
+      "relation": "predecessor"
+     }
+    ],
+    "legacy_ICN": "KEK, Tsukuba",
+    "control_number": 902916,
+    "institution_hierarchy": [
+     {
+      "acronym": "KEK",
+      "name": "High Energy Accelerator Research Organization"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "GB",
+      "cities": [
+       "London"
+      ],
+      "country": "United Kingdom"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "Imperial Coll., London",
+    "control_number": 902868,
+    "institution_hierarchy": [
+     {
+      "name": "Imperial College"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Tokyo"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1209632"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Tokyo U., ISSP",
+    "control_number": 905071,
+    "institution_hierarchy": [
+     {
+      "acronym": "ISSP",
+      "name": "Institute for Solid State Physics"
+     },
+     {
+      "name": "University of Tokyo"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "Cambridge"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/907455"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "MIT, LNS",
+    "control_number": 903016,
+    "institution_hierarchy": [
+     {
+      "acronym": "LNS",
+      "name": "Laboratory for Nuclear Science"
+     },
+     {
+      "acronym": "MIT",
+      "name": "Massachusetts Institute of Technology"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "New Haven"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/945904"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Yale U.",
+    "control_number": 903357,
+    "institution_hierarchy": [
+     {
+      "name": "Department of Physics"
+     },
+     {
+      "name": "Yale University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "Stanford"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/911820"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Stanford U., Phys. Dept.",
+    "control_number": 903222,
+    "institution_hierarchy": [
+     {
+      "name": "Department of Physics"
+     },
+     {
+      "name": "Stanford University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Sendai-shi"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1224837"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Tohoku U.",
+    "control_number": 903268,
+    "institution_hierarchy": [
+     {
+      "name": "Department of Physics"
+     },
+     {
+      "name": "Tohoku University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "TW",
+      "cities": [
+       "Taipei"
+      ],
+      "country": "Taiwan"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "Taiwan, Natl. Taiwan U.",
+    "control_number": 904661
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "IT",
+      "cities": [
+       "Naples"
+      ],
+      "country": "Italy"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/902883"
+      },
+      "relation_freetext": "other"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/929467"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Naples U.",
+    "control_number": 903043,
+    "institution_hierarchy": [
+     {
+      "name": "Dipartimento di Scienze Fisiche"
+     },
+     {
+      "name": "Università degli Studi di Napoli Federico II"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "Evanston"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "record": {
+       "$ref": "https://inspirehep.net/institutions/1272952"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Northwestern U.",
+    "control_number": 903083,
+    "institution_hierarchy": [
+     {
+      "name": "Department of Physics & Astronomy"
+     },
+     {
+      "name": "Northwestern University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "IT",
+      "cities": [
+       "Pisa"
+      ],
+      "country": "Italy"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/902886"
+      },
+      "relation_freetext": "other"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1083461"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Pisa U.",
+    "control_number": 903129,
+    "institution_hierarchy": [
+     {
+      "name": "Dipartimento di Fisica \"E. Fermi\""
+     },
+     {
+      "name": "Università di Pisa"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "FR",
+      "cities": [
+       "Saint-Aubin"
+      ],
+      "country": "France"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "record": {
+       "$ref": "https://inspirehep.net/institutions/903102"
+      },
+      "relation": "predecessor"
+     }
+    ],
+    "legacy_ICN": "U. Paris-Saclay",
+    "control_number": 1404231,
+    "institution_hierarchy": [
+     {
+      "name": "Université Paris-Saclay"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Kyoto"
+      ],
+      "country": "Japan"
+     },
+     {
+      "country_code": "JP",
+      "cities": [
+       "Uji"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1217041"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Kyoto U., Yukawa Inst., Kyoto",
+    "control_number": 902943,
+    "institution_hierarchy": [
+     {
+      "acronym": "YITP",
+      "name": "Yukawa Institute for Theoretical Physics"
+     },
+     {
+      "name": "Kyoto University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Kobe"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "Research Center"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1225445"
+      },
+      "relation": "parent"
+     },
+     {
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/2936761"
+      },
+      "relation": "successor"
+     }
+    ],
+    "legacy_ICN": "RIKEN AICS, Kobe",
+    "control_number": 1185693,
+    "institution_hierarchy": [
+     {
+      "acronym": "AICS",
+      "name": "Advanced Institute for Computational Science"
+     },
+     {
+      "name": "RIKEN"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Yokosuka-shi"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "Research Center"
+    ],
+    "legacy_ICN": "Japan, Natl. Defence Academy",
+    "control_number": 906037,
+    "institution_hierarchy": [
+     {
+      "name": "School of Applied Sciences"
+     },
+     {
+      "acronym": "NDA",
+      "name": "National Defence Academy"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "Batavia"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "Research Center"
+    ],
+    "legacy_ICN": "Fermilab",
+    "control_number": 902796,
+    "institution_hierarchy": [
+     {
+      "acronym": "FNAL",
+      "name": "Fermi National Accelerator Laboratory"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "FR",
+      "cities": [
+       "Prévessin"
+      ],
+      "country": "France"
+     },
+     {
+      "country_code": "CH",
+      "cities": [
+       "Geneva"
+      ],
+      "country": "Switzerland"
+     }
+    ],
+    "institution_type": [
+     "Research Center"
+    ],
+    "legacy_ICN": "CERN",
+    "control_number": 902725,
+    "institution_hierarchy": [
+     {
+      "acronym": "CERN",
+      "name": "European Organization for Nuclear Research"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Sendai"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "Tohoku U. (main)",
+    "control_number": 1224837,
+    "institution_hierarchy": [
+     {
+      "name": "Tohoku University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Kyoto"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "Kyoto U. (main)",
+    "control_number": 1217041,
+    "institution_hierarchy": [
+     {
+      "name": "Kyoto University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Saitama"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "Research Center"
+    ],
+    "legacy_ICN": "RIKEN (main)",
+    "control_number": 1225445,
+    "institution_hierarchy": [
+     {
+      "name": "RIKEN"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Niigata"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "Niigata U. (main)",
+    "control_number": 1250358,
+    "institution_hierarchy": [
+     {
+      "name": "Niigata University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "IT",
+      "cities": [
+       "Pisa"
+      ],
+      "country": "Italy"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "U. Pisa (main)",
+    "control_number": 1083461,
+    "institution_hierarchy": [
+     {
+      "name": "Università di Pisa"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "GB",
+      "cities": [
+       "London"
+      ],
+      "country": "United Kingdom"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "Queen Mary, U. of London (main)",
+    "control_number": 1225383,
+    "institution_hierarchy": [
+     {
+      "name": "Queen Mary University of London"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "Evanston"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "Northwestern U. (main)",
+    "control_number": 1272952,
+    "institution_hierarchy": [
+     {
+      "name": "Northwestern University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "IT",
+      "cities": [
+       "Naples"
+      ],
+      "country": "Italy"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "U. Naples (main)",
+    "control_number": 929467,
+    "institution_hierarchy": [
+     {
+      "name": "Università degli Studi di Napoli Federico II"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "Stanford"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/904206"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/904595"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/904845"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/905058"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/905422"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/905779"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/906137"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/907120"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/907219"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/907458"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/910665"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/910918"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/910919"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/910920"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/910956"
+      },
+      "relation_freetext": "obsolete"
+     }
+    ],
+    "legacy_ICN": "Stanford U.",
+    "control_number": 911820,
+    "institution_hierarchy": [
+     {
+      "name": "Stanford University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "JP",
+      "cities": [
+       "Tokyo"
+      ],
+      "country": "Japan"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "U. Tokyo (main)",
+    "control_number": 1209632,
+    "institution_hierarchy": [
+     {
+      "name": "University of Tokyo"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "Cambridge"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/912388"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/910547"
+      },
+      "relation_freetext": "obsolete"
+     }
+    ],
+    "legacy_ICN": "MIT",
+    "control_number": 907455,
+    "institution_hierarchy": [
+     {
+      "acronym": "MIT",
+      "name": "Massachusetts Institute of Technology"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "country": "United States"
+     }
+    ],
+    "legacy_ICN": "Unlisted, US",
+    "control_number": 912066
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "Santa Barbara"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "UC, Santa Barbara (main)",
+    "control_number": 1217235,
+    "institution_hierarchy": [
+     {
+      "acronym": "UC",
+      "name": "University of California"
+     }
+    ]
+   }
+  }
+ ]
+}
