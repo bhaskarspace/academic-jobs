@@ -17,6 +17,7 @@
     <form class="controls" onsubmit="return false">
       <label>Topic <select id="concept"></select></label>
       <div class="cats fields regions" id="regions" role="group" aria-label="Region (choose one or more)"></div>
+      <div class="cats fields approach" id="approach" role="group" aria-label="Approach"></div>
       <div class="opts">
         <label class="check"><input type="checkbox" id="openonly"> Only institutions with open positions now</label>
       </div>
@@ -24,6 +25,11 @@
     <p class="summary" id="summary" aria-live="polite">Loading…</p>
     <ol class="results people" id="people"></ol>
     <button type="button" class="more" id="more" hidden>Show more</button>
+    <details class="oa" id="oa" hidden>
+      <summary>Also working on this (career stage estimated from publications): <span id="oa-n">0</span></summary>
+      <ol class="results people" id="people-oa"></ol>
+      <button type="button" class="more" id="more-oa" hidden>Show more</button>
+    </details>
     <section class="about-sup">
       <h2 class="sub">Who is listed</h2>
       <p>From INSPIRE-HEP: authors of at least 2 papers on the topic in the last 5 years (counting only papers with 10
@@ -33,15 +39,23 @@
         arXiv categories, one of them must be among the topic's fields. A current position with no rank is listed, marked
         <span class="badge norank">rank not recorded</span>, when the profile shows an earlier postdoc and no current
         student or postdoc position, the institution is a university or research center, and they have at least 5 recent
-        papers. When both of their two most recent papers give another institution than the profile, that institution is
-        shown ("from recent papers") and the rank counts as not recorded. The categories are not checked for someone with
+        papers. The institution shown is the one most of their papers on the topic give, when it is one of their profile's
+        positions; one the profile gives only in the past, or never, is shown "from recent papers" with the rank not
+        recorded (never when the profile is in another field and only the topic papers put them here: those papers are
+        probably someone else's). Nobody is listed whose only current position is at a company. The categories are not checked for someone with
         at most 150 recent papers of which at least a third are on the topic. "Mainly" means at least a third of their recent
         papers are on the topic. Ordered by papers on the topic, then the most recent one; citations play no part.</p>
+      <p>"Theory" and "Experiment": from the arXiv categories on their INSPIRE profile (hep-th, gr-qc, math-ph, nucl-th;
+        hep-ex, nucl-ex, instrumentation, accelerators), else from the wording of their papers on the topic (computational
+        work counts as theory). Some people are tagged both, some neither: "Any" shows everyone.</p>
       <p>"Open positions here": PhD, postdoc, faculty and fellowship posts in the topic's fields (or general physics calls)
         at the person's own institute, from this site's search.</p>
-      <p id="about-est" hidden>Marked <span class="badge est">estimated</span>: from OpenAlex, which records no career stage. Listed when
-        their last known institution is a university or research facility, their first paper is at least 8 years old
-        and they have at least 5 papers in the last 5 years. Check their page before writing to them.</p>
+      <p id="about-est" hidden>Below the list, marked <span class="badge est">estimated</span>: from OpenAlex, which
+        records no career stage, for topics where INSPIRE covers few people. Listed when their last known institution is
+        a university or research facility, their first paper is at least 10 years old, they have at least 5 papers in
+        the last 5 years and at least 3 on the topic, and they are the last or corresponding author of at least a quarter
+        of those. A topic shows them only when at least 80% of a random sample of 30 checked by hand held a faculty or
+        permanent position. Nobody already in the list above is repeated. Check their page before writing to them.</p>
       <p>No email addresses are collected or shown. Anyone listed can ask to be removed: use "Request removal" next to
         the name, or <a id="removal-any" href="https://github.com/bhaskarspace/academic-jobs/issues/new?template=supervisor-removal.yml">open a removal request</a>.</p>
     </section>

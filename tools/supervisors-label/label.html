@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phase 17: OpenAlex faculty check</title>
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; margin: 0 auto; max-width: 900px; padding: 1rem; color: #222; }
+  header { position: sticky; top: 0; background: #fff; padding: .5rem 0; border-bottom: 1px solid #ddd; z-index: 1; }
+  .tabs button { margin: 0 .3rem .3rem 0; padding: .25rem .6rem; border: 1px solid #bbb; background: #f6f6f6; border-radius: 4px; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: #234; color: #fff; border-color: #234; }
+  .keys { color: #555; font-size: .9rem; }
+  ol { list-style: none; padding: 0; }
+  li { border: 1px solid #ddd; border-radius: 6px; padding: .6rem .8rem; margin: .6rem 0; }
+  li.cur { border-color: #234; box-shadow: 0 0 0 2px #234 inset; }
+  li h2 { font-size: 1.05rem; margin: 0 0 .2rem; }
+  .meta { color: #555; }
+  .links a { margin-right: .8rem; }
+  .mark { float: right; font-weight: 600; padding: .1rem .5rem; border-radius: 4px; }
+  .mark.f { background: #d7f0d7; } .mark.n { background: #f6d6d6; } .mark.u { background: #eee; }
+  .btns button { margin: .4rem .4rem 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="tabs" id="tabs"></div>
+  <div class="keys"><b>f</b> faculty or permanent · <b>n</b> not · <b>u</b> can't tell ("can't tell" counts as not) · <b>j</b>/<b>k</b> next/previous ·
+    <b>]</b> next topic · <b>Backspace</b> clear. Each key saves at once. <span id="progress"></span></div>
+</header>
+<ol id="people"></ol>
+<script>
+const $ = (id) => document.getElementById(id);
+let data, topic, cur = 0;
+const topics = () => [...new Set(data.people.map((p) => p.concept))];
+const list = () => data.people.filter((p) => p.concept === topic);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function home(p, li) {
+  const r = await fetch(`/api/home?key=${encodeURIComponent(p.key)}`);
+  const links = r.ok ? await r.json() : [];
+  const box = li.querySelector('.homes');
+  box.innerHTML = links.length ? links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('') : '<span class="meta">no homepage recorded</span>';
+}
+function render() {
+  const ts = topics();
+  $('tabs').innerHTML = ts.map((t) => {
+    const l = data.people.filter((p) => p.concept === t);
+    return `<button aria-pressed="${t === topic}" data-t="${esc(t)}">${esc(t)} ${l.filter((p) => p.mark).length}/${l.length}</button>`;
+  }).join('');
+  $('tabs').querySelectorAll('button').forEach((b) => (b.onclick = () => { topic = b.dataset.t; cur = 0; render(); }));
+  const all = data.people.filter((p) => p.mark).length;
+  $('progress').textContent = ` ${all} of ${data.people.length} marked.`;
+  const l = list();
+  $('people').innerHTML = l.map((p, i) => {
+    const q = encodeURIComponent(`${p.name} ${p.inst ?? ''}`);
+    return `<li data-i="${i}" class="${i === cur ? 'cur' : ''}">
+      ${p.mark ? `<span class="mark ${p.mark}">${esc(data.marks[p.mark])}</span>` : ''}
+      <h2>${esc(p.name)}</h2>
+      <div class="meta">${esc(p.inst ?? 'institution not recorded')}${p.country ? ` · ${esc(p.country)}` : ''} · ${p.n} of ${p.total} recent papers on ${esc(p.concept)} · lead on ${Math.round((p.lead ?? 0) * 100)}%</div>
+      <div class="links">
+        <a href="https://openalex.org/${esc(p.openalex)}" target="_blank" rel="noopener">OpenAlex profile</a>
+        ${p.inspire ? `<a href="https://inspirehep.net/authors/${esc(p.inspire)}" target="_blank" rel="noopener">INSPIRE</a>` : ''}
+        ${p.orcid ? `<a href="https://orcid.org/${esc(p.orcid)}" target="_blank" rel="noopener">ORCID</a>` : ''}
+        <a href="https://duckduckgo.com/?q=${q}" target="_blank" rel="noopener noreferrer">Search the web</a>
+        <span class="homes"><span class="meta">looking up homepage…</span></span>
+      </div>
+      <div class="btns">${Object.entries(data.marks).map(([k, v]) => `<button data-k="${k}">${k}: ${esc(v)}</button>`).join('')}</div>
+    </li>`;
+  }).join('');
+  $('people').querySelectorAll('li').forEach((li) => {
+    const p = l[Number(li.dataset.i)];
+    li.onclick = (e) => { cur = Number(li.dataset.i); if (e.target.dataset.k) mark(e.target.dataset.k); else render(); };
+    home(p, li);
+  });
+  $('people').querySelector('li.cur')?.scrollIntoView({ block: 'nearest' });
+}
+async function mark(m) {
+  const p = list()[cur];
+  if (!p) return;
+  const r = await fetch('/api/mark', { method: 'POST', body: JSON.stringify({ key: p.key, mark: m }) });
+  if (!r.ok) { alert(`not saved: ${await r.text()}`); return; }
+  p.mark = m;
+  if (m && cur < list().length - 1) cur++;
+  render();
+}
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (['f', 'n', 'u'].includes(e.key)) mark(e.key);
+  else if (e.key === 'Backspace') { e.preventDefault(); mark(null); }
+  else if (e.key === 'j') { cur = Math.min(cur + 1, list().length - 1); render(); }
+  else if (e.key === 'k') { cur = Math.max(cur - 1, 0); render(); }
+  else if (e.key === ']') { const ts = topics(); topic = ts[(ts.indexOf(topic) + 1) % ts.length]; cur = 0; render(); }
+});
+(async () => {
+  data = await (await fetch('/api/data')).json();
+  topic = topics()[0];
+  cur = Math.max(0, list().findIndex((p) => !p.mark));
+  render();
+})();
+</script>
+</body>
+</html>

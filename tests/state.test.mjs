@@ -47,3 +47,18 @@ test('state refuses to start empty unless bootstrapping', async () => {
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('a source turned link-out keeps its cached postings (frozen, never marked gone); one with none is skipped', async () => {
+  const { frozenLinkOuts } = await import('../crawler/lib/state.mjs');
+  const store = new Map([
+    ['items:ajo', [{ sourceId: 'ajo:1', title: 'Postdoc in string theory', deadline: '2027-01-15' }]],
+    ['gone:ajo', { 'ajo:0': { item: { sourceId: 'ajo:0' }, goneSince: '2026-11-20' } }],
+  ]);
+  const cache = { get: async (k) => store.get(k) };
+  const items = {}, gone = {};
+  const frozen = await frozenLinkOuts([{ id: 'ajo' }, { id: 'aps-careers' }], cache, items, gone);
+  assert.deepEqual(frozen.map((s) => s.id), ['ajo']);
+  assert.equal(items.ajo[0].deadline, '2027-01-15', 'kept as cached, its own deadline');
+  assert.deepEqual(Object.keys(gone.ajo), ['ajo:0'], 'only what was already gone stays gone');
+  assert.ok(!('aps-careers' in items) && !('aps-careers' in gone));
+});

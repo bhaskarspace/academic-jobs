@@ -44,6 +44,8 @@ export function paperOf(hit) {
     primary: m.arxiv_eprints?.[0]?.categories?.[0] ?? null,
     authors: [...new Set((m.authors ?? []).map((a) => recid(a.record?.$ref)).filter(Boolean))],
     aff: affOf(m),
+    title: m.titles?.[0]?.title ?? '',
+    abstract: m.abstracts?.[0]?.value ?? '',
     text: [m.titles?.[0]?.title, m.abstracts?.[0]?.value].filter(Boolean).join('. '),
   };
 }
@@ -76,27 +78,32 @@ export function months(from, to) {
  * Every recent paper with <= 10 authors in one date window [from, to), matched to concepts as it is read.
  * A window over 10,000 papers is halved until it fits.
  */
-export async function sweepWindow(http, [from, to], match, { log } = {}) {
+export async function sweepWindow(http, [from, to], match, { log, tag } = {}) {
   const q = `de >= ${from} and de < ${to} and ac 1->${MAX_AUTHORS}`;
   const { data } = await http.json(`${API}/literature?size=1&fields=control_number&q=${encodeURIComponent(q)}`, { conditional: false });
   if (data.hits.total >= CAP) {
     const mid = new Date((Date.parse(from) + Date.parse(to)) / 2).toISOString().slice(0, 10);
     if (mid <= from || mid >= to) throw new Error(`INSPIRE window ${from}..${to} has ${data.hits.total} papers and can't be split`);
-    return [...await sweepWindow(http, [from, mid], match, { log }), ...await sweepWindow(http, [mid, to], match, { log })];
+    return [...await sweepWindow(http, [from, mid], match, { log, tag }), ...await sweepWindow(http, [mid, to], match, { log, tag })];
   }
   const papers = [];
-  await readQuery(http, q, { log, onPage: (p) => { papers.push(compact(p, match)); } });
+  await readQuery(http, q, { log, onPage: (p) => { papers.push(compact(p, match, tag)); } });
   log?.(`inspire ${from}..${to}: ${papers.length} papers`);
   return papers;
 }
-// Only what the aggregation needs is kept: no titles, no abstracts.
-const compact = (p, match) => ({ id: p.id, date: p.date.slice(0, 10), authors: p.authors, ...(p.aff && Object.keys(p.aff).length ? { aff: p.aff } : {}), concepts: match(p) });
+// Only what the aggregation needs is kept: no titles, no abstracts. A matched paper keeps its approach cues (Phase 17,
+// `tag`: "t", "e", "te"; see aggregate.paperApproach).
+export const compact = (p, match, tag) => {
+  const concepts = match(p);
+  const ap = concepts.length && tag ? tag(p) : '';
+  return { id: p.id, date: p.date.slice(0, 10), authors: p.authors, ...(p.aff && Object.keys(p.aff).length ? { aff: p.aff } : {}), concepts, ...(ap ? { ap } : {}) };
+};
 
 /**
  * Subset read (branch tests): each concept's own query (its query words in title or abstract, its arXiv
  * categories) instead of the full sweep; the share's denominator then comes from one count query per listed person.
  */
-export async function readConcepts(http, concepts, { since, matcher, log }) {
+export async function readConcepts(http, concepts, { since, matcher, log, tag }) {
   const papers = new Map();
   for (const id of concepts) {
     const c = matcher.compiled[id];
@@ -104,7 +111,7 @@ export async function readConcepts(http, concepts, { since, matcher, log }) {
     const text = words.map((w) => { const p = /[\s/-]/.test(w) ? `"${w}"` : w; return `t ${p} or abstracts.value:${p}`; }).join(' or ');
     const cats = matcher.gates[id].map((f) => `arxiv_eprints.categories:${f}*`).join(' or ');
     const base = `(${text})${cats ? ` and (${cats})` : ''} and ac 1->${MAX_AUTHORS}`;
-    const onPage = (p) => { if (!papers.has(p.id)) papers.set(p.id, compact(p, matcher.match)); };
+    const onPage = (p) => { if (!papers.has(p.id)) papers.set(p.id, compact(p, matcher.match, tag)); };
     // INSPIRE pages stop at 10,000 results (a "next" link past that answers 400): a concept with more papers than
     // that (quantum information) is read in date windows, halved until each fits, as the full sweep does.
     const until = new Date(Date.now() + 864e5).toISOString().slice(0, 10);

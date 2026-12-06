@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache #25 (expired postings in the second index file, service worker). Phase 14 (region filter) shipped 2026-12-01 (PR #26). Phase 15 (find a supervisor) shipped 2026-12-02 (PR #31; fix PRs #32 overrides, #33 resumable full read, #34 "@" scrub; first full read run 46879004052, 2 h 25 min). Phase 16 (supervisor list accuracy) shipped 2026-12-02 (PR #38; fix PRs #41, #42 theory-field profiles, and the superconducting-hardware correction). Phase 17 (OpenAlex supervisors) planned 2026-12-02 (was Phase 16; renumbered 2026-12-02). Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache #25 (expired postings in the second index file, service worker). Phase 14 (region filter) shipped 2026-12-01 (PR #26). Phase 15 (find a supervisor) shipped 2026-12-02 (PR #31; fix PRs #32 overrides, #33 resumable full read, #34 "@" scrub; first full read run 46879004052, 2 h 25 min). Phase 16 (supervisor list accuracy) shipped 2026-12-02 (PR #38; fix PRs #41, #42 theory-field profiles, #43 superconducting hardware, #49 institution from topic papers, no umbrella or company-only entries). Fix PR #48 (TLS: RapidSSL intermediate for IIT Goa). Phase 17 (OpenAlex supervisors, approach filter; AJO and MathJobs to link-outs) in review 2026-12-06. Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -750,11 +750,39 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       - where the categories don't decide (cond-mat, quant-ph, or both kinds listed), the jobs side's approach cues
         (`config/approach.yaml`, `search/approach.mjs`) on the titles of their recent topic papers;
       - each entry shows "theory", "experiment" or both; Any is the default.
-    - **Test list:** Ingo Bloch (MPQ / LMU Munich, cold atoms) must appear under cold atoms. INSPIRE's "Ingo Bloch" is
-      a hep-ex physicist at DESY Zeuthen, and the Phase 16 profile check rightly removes that record; the real one is
-      found only through OpenAlex.
-    - Acceptance: the samples and your marks are in the PR; `openalex.ship` turns on only for concepts that passed; no
-      output file contains an "@"; the OpenAlex cost per weekly run stays in the plan.
+    - **Test list:** Immanuel Bloch (MPQ / LMU Munich, cold atoms; OpenAlex A5032954061, ORCID 0000-0002-0679-4759) must
+      appear under cold atoms. (The plan first said "Ingo Bloch": Ingo Bloch is the hep-ex physicist at DESY, in INSPIRE
+      and OpenAlex alike, whom the Phase 16 profile check rightly removes.) The real one is found only through OpenAlex.
+    - **Decided 2026-12-05/06, while building:**
+      1. **Topics:** OpenAlex is read for superconductivity, strongly correlated systems, topological phases,
+         localization, cold atoms and statistical mechanics only (`config/supervisors.yaml` `openalex.concepts`).
+         Subfields read whole: Condensed Matter Physics (3104), Mathematical Physics (2610) and Statistical and Nonlinear
+         Physics (3109, new: statistical mechanics). From Atomic, Molecular and Optics (3107, 368,000 works in 5 years,
+         mostly photonics and quantum computing) only the topics Cold Atom Physics and BEC (T10425, 9,250) and Quantum
+         optics and atomic interactions (T11414, 6,545): Bloch's work is there. Counts on 2026-12-05 (≤ 10 authors,
+         5 years): 3104 135,232 (not 250,000 as estimated in Phase 15), 2610 94,347, 3109 164,729.
+      2. **Signals:** the first paper from the first year with works in `counts_by_year` (OpenAlex now gives every
+         year, so the planned "works outside the last ten years" test never fired); the senior-author signal is one of
+         the **last two** authors or a corresponding author on ≥ 25 % of the topic papers (Bloch is last author on 1 of
+         23 cold-atom papers and corresponding on 1, but one of the last two on 21: groups often list two PIs last, and
+         OpenAlex marks few corresponding authors). Fixed before the sample was drawn; measured on topic papers, so
+         full and branch reads agree.
+      3. **Sample and marks:** 30 people per topic, drawn at random (seeded) from those kept, by a branch run of
+         `supervisors.yml` (artifact `openalex-sample-<run>`, never pushed). You mark them on a local page
+         (`tools/supervisors-label/`): faculty or permanent, not, can't tell (counts as not). The marks stay out of git:
+         a local file, and an artifact encrypted on your Mac (`supervisors-marks.yml`; the key never leaves it). Git gets
+         only each topic's count and precision (`openalex.precision`), and `openalex.ship` lists the topics at ≥ 80 %.
+         If a stricter lead share would rescue a failing topic, that needs a fresh sample at that share.
+      4. **Approach cues** on a paper: the job search's tagger on title (high) and abstract (medium: two distinct cues
+         or more); computational counts as theory; no cue, no tag. People untagged show under Any only.
+      5. **Dedupe:** an OpenAlex person is dropped only when they are in *this topic's* INSPIRE list (same ORCID, or
+         name and country) or INSPIRE knows them as a student or postdoc; Phase 15 also dropped anyone INSPIRE ranked
+         at all, which would have hidden people INSPIRE doesn't list for the topic.
+    - **Cost (measured counts):** first full read about 410,000 works ≈ 2,050 calls ≈ 70 min beside INSPIRE, ≈ $0.21 plus
+      author records; weekly ≈ 105 work calls and ≈ 70 author calls ≈ **$0.02**.
+    - Acceptance: the per-topic precision is in the PR (counts and precision only; the marks stay local and in the
+      encrypted artifact); `openalex.ship` lists only the topics that passed; no output file contains an "@"; the
+      OpenAlex cost per weekly run stays in the plan.
 
 After approval, the first steps are to write this plan to `PLAN.md` and write `CLAUDE.md`. `CLAUDE.md` will cover the layout, `node crawler/run.mjs --source iiser-pune --dry` to run one source locally, the steps for adding a source (registry entry, fixture, test, `docs/AUDIT.md` row), the robots/permission policy, and the rule that state lives on the `state` branch.
 

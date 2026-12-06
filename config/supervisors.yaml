@@ -107,13 +107,18 @@ concepts:
     # Anderson or many-body localization: a trial read listed string theorists first.
     categories: [cond-mat, quant-ph]
 
-# OpenAlex rows (estimated faculty) ship for a concept only when, among the people both sources know, at least
-# minPrecision of OpenAlex's "estimated faculty" hold a current SENIOR/JUNIOR/STAFF position in INSPIRE, measured on
-# at least minMatched people.
-# ship: false keeps every OpenAlex row off the site whatever the check says (decided 2026-12-02: INSPIRE people only
-# until Phase 17, which tightens "estimated faculty" and measures it on hand-checked samples). The weekly read still
-# collects OpenAlex data, for that measurement.
+# OpenAlex (Phase 17): people from OpenAlex for the topics INSPIRE covers poorly, listed in their own collapsed
+# section below the INSPIRE list ("career stage estimated from publications"), never in its order, and never someone
+# already in that topic's INSPIRE list (same ORCID, or same name and country).
+#   concepts:  the topics OpenAlex is read for (its works, whole subfields 3104, 2610, 3109 and the cold-atom topics of
+#              3107, are matched locally). Kept: an education or facility institution, >= 5 works in 5 years, a first
+#              paper 10+ years ago, >= 3 topic papers, last or corresponding author on >= 25 % of them
+#              (crawler/supervisors/aggregate.mjs strictFaculty).
+#   precision: the hand-checked samples (tools/supervisors-label): how many people were checked per topic and the share
+#              marked faculty or permanent staff ("can't tell" counts as not). The marks themselves are never in git.
+#   ship:      the topics whose precision is at least 0.8. Only these show OpenAlex people.
 openalex:
-  ship: false
+  concepts: [superconductivity, strongly-correlated, topological-phases, localization, cold-atoms, stat-mech]
   minPrecision: 0.8
-  minMatched: 10
+  precision: {}
+  ship: []

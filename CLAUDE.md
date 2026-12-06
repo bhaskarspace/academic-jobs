@@ -28,8 +28,9 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   hit inside them counting (superconductivity: "superconducting qubit" and other quantum hardware). Bhaskar curates it, so keep its comments and
   its ordering.
 - `crawler/run.mjs` is the CLI.
-  - `crawler/adapters/` has one adapter per *kind* of source: inspire, ajo (which also serves
-    MathJobs), rss, html-list, html-table, html-page, json-api, js-rendered.
+  - `crawler/adapters/` has one adapter per *kind* of source: inspire, ajo (which also served
+    MathJobs; both link-outs since 2026-12-05, when AJO's feed answered "feature disabled": a link-out keeps its
+    cached postings, which expire at their own deadlines), rss, html-list, html-table, html-page, json-api, js-rendered.
     `json-api` reads a list that a page's own JavaScript loads from a public endpoint (GET, or a
     read-only POST query), through the same http.mjs (UA, robots, delays; never cookies); `single: true`
     reads one object as a one-row list. Look for such an endpoint before using a browser.
@@ -89,7 +90,14 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   `crawl.yml` reads that branch and `tools/supervisors.mjs` joins it with the open positions into
   `dist/supervisors/`. `config/supervisors.yaml`: `exclude:` (removal requests only), `overrides:` (our per-concept corrections where an
   INSPIRE record is wrong; never shown; the build warns when the record changes; listed in `docs/AUDIT.md`), per-concept `categories:`
-  overrides, the OpenAlex precision gate, `openalex.ship` (off until Phase 17). Never an email address (any "@" in the output fails
+  overrides, and `openalex:` (Phase 17): `concepts` (the six topics OpenAlex is read for), `precision` (per topic, only the
+  sampled count and precision), `ship` (the topics at ≥ 80 %). OpenAlex people need the strict signals (`strictFaculty`:
+  university/facility, ≥ 5 works in 5 years, first works ≥ 10 years ago, ≥ 3 topic papers, one of the last two or
+  corresponding author on ≥ 25 % of them), are never someone in the topic's INSPIRE list (ORCID, or name + country),
+  and show in a collapsed section below it. The hand check: a branch run writes the sample (artifact only),
+  `tools/supervisors-label/label.mjs` (127.0.0.1:4174) takes the marks, `report.mjs --write` the numbers, `--pack` the
+  marks encrypted for `supervisors-marks.yml`; marks never in git. The Approach filter (Theory/Experiment/Any, `ap=`):
+  profile categories, else the job tagger on the topic papers' title and abstract (`personApproach`). Never an email address (any "@" in the output fails
   `check-emails --supervisors`), never citations in the order, never an API call from the browser. The OpenAlex key
   lives only in the workflow's environment; `openalex.mjs` redacts it from every log line and error.
 - `tools/eval/` and `eval/` (Phase 12): the labelled evaluation (see `eval/README.md`). The frozen corpus, vectors and

@@ -1,0 +1,41 @@
+name: supervisors-marks
+# Phase 17: keeps your hand-check marks for the OpenAlex samples as a workflow artifact, encrypted on your Mac first
+# (tools/supervisors-label/report.mjs --pack prints the command). The key never leaves your machine: this workflow
+# has no secrets and no checkout, only checks that the input is base64 ciphertext and stores it. The marks are never
+# in git; config/supervisors.yaml holds only how many were checked per topic and the precision.
+on:
+  workflow_dispatch:
+    inputs:
+      marks:
+        description: 'Encrypted marks (base64), from tools/supervisors-label/report.mjs --pack'
+        type: string
+        required: true
+      label:
+        description: 'What these marks are (e.g. "phase 17 sample, run 123")'
+        type: string
+        default: ''
+
+permissions: {}
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the input (base64, openssl salted header, under 60 kB)
+        env:
+          MARKS: ${{ inputs.marks }}
+          LABEL: ${{ inputs.label }}
+        run: |
+          mkdir -p out
+          printf '%s' "$MARKS" | tr -d ' \n' > out/marks.enc.b64
+          size=$(wc -c < out/marks.enc.b64)
+          if [ "$size" -gt 61440 ]; then echo "too large ($size bytes)"; exit 1; fi
+          base64 -d out/marks.enc.b64 > out/marks.enc
+          head -c 8 out/marks.enc | grep -q '^Salted__' || { echo "not openssl ciphertext"; exit 1; }
+          printf '%s\n' "$LABEL" | tr -cd '[:alnum:] ,._:\n-' > out/label.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: supervisors-marks-${{ github.run_id }}
+          path: out/
+          retention-days: 90

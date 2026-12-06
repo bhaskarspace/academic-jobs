@@ -75,7 +75,7 @@ const sup = await writeSupervisors({
   dataDir: supervisorsDir, outDir: path.join(out, 'supervisors'), docs: idx.docs, built,
   config: {
     exclude: supCfg.exclude ?? [], overrides: supCfg.overrides ?? [], regions: cfg.regions, aliases: cfgAll.institutions?.aliases ?? {}, umbrellas: supCfg.umbrellas ?? [], names: supCfg.displayNames ?? {}, bodyPostings: supCfg.bodyPostings ?? [],
-    openalex: supCfg.openalex?.ship === true, topics: topicFields(conceptsYaml.concepts ?? {}, supCfg.concepts ?? {}),
+    openalex: Array.isArray(supCfg.openalex?.ship) ? supCfg.openalex.ship : [], topics: topicFields(conceptsYaml.concepts ?? {}, supCfg.concepts ?? {}),
   },
 });
 console.error(`supervisors: ${sup.concepts.length ? sup.concepts.map((c) => `${c.id} ${c.n}`).join(', ') : 'no data yet'}`);

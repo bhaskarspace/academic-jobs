@@ -1,5 +1,6 @@
 // "Find a supervisor" (Phase 15): renders supervisors/<concept>.json (built weekly, joined daily with the open
-// positions by tools/supervisors.mjs). No API calls: static files only.
+// positions by tools/supervisors.mjs). No API calls: static files only. Phase 17: the approach filter (Theory /
+// Experiment / Any), and OpenAlex people in their own collapsed section below the INSPIRE list.
 import { REGIONS, REGION_KEYS } from '../search/regions.js';
 
 const $ = (id) => document.getElementById(id);
@@ -24,9 +25,10 @@ const day = (d) => new Date(`${d}T00:00:00Z`).toLocaleString('en-GB', { day: 'nu
 // The region choice is shared with the job search (same stored preferences); the URL wins.
 const PREFS = 'aj-prefs';
 const loadPrefs = () => { try { return JSON.parse(localStorage.getItem(PREFS)) ?? {}; } catch { return {}; } };
-const savePrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify({ ...loadPrefs(), regions: state.regions })); } catch { /* storage blocked */ } };
+const savePrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify({ ...loadPrefs(), regions: state.regions, supApproach: state.ap })); } catch { /* storage blocked */ } };
 
-const state = { concept: '', regions: [], openOnly: false, shown: PAGE };
+const APPROACHES = [['', 'Any'], ['theory', 'Theory'], ['experiment', 'Experiment']];
+const state = { concept: '', regions: [], openOnly: false, ap: '', shown: PAGE, shownOa: PAGE };
 let data = null;
 let index = null;
 
@@ -36,17 +38,30 @@ function readUrl() {
   const rg = p.has('rg') ? p.get('rg').split(',') : loadPrefs().regions ?? [];
   state.regions = REGION_KEYS.filter((k) => Array.isArray(rg) && rg.includes(k));
   state.openOnly = p.get('op') === '1';
+  const ap = p.has('ap') ? p.get('ap') : loadPrefs().supApproach ?? '';
+  state.ap = APPROACHES.some(([k]) => k === ap) ? ap : '';
 }
 function writeUrl() {
   const p = new URLSearchParams();
   if (state.concept) p.set('c', state.concept);
   if (state.regions.length || loadPrefs().regions?.length) p.set('rg', state.regions.join(','));
   if (state.openOnly) p.set('op', '1');
+  if (state.ap) p.set('ap', state.ap);
   history.replaceState(null, '', `?${p}`);
 }
 
 const inRegion = (p) => !state.regions.length || (p.rn ?? []).some((k) => state.regions.includes(k));
 const hasJobs = (p) => (p.nJobs ?? 0) > 0;
+// Any shows everyone, untagged people included; Theory or Experiment only those tagged so (both kinds: under both).
+const inApproach = (p) => !state.ap || (p.ap ?? []).includes(state.ap);
+
+function renderApproach(list) {
+  const count = (k) => (k ? list.filter((p) => (p.ap ?? []).includes(k)).length : list.length);
+  $('approach').replaceChildren(...APPROACHES.map(([k, label]) => el('button', {
+    type: 'button', class: 'cat', 'aria-pressed': String(state.ap === k),
+    onclick: () => { state.ap = k; savePrefs(); state.shown = state.shownOa = PAGE; render(); },
+  }, label, el('span', { class: 'n' }, String(count(k))))));
+}
 
 function renderRegions(list) {
   const counts = { all: list.length };
@@ -81,7 +96,8 @@ function person(p) {
       p.est ? [' ', el('span', { class: 'badge est', title: 'From OpenAlex, which records no career stage: estimated from their institution and publication record' }, 'estimated')] : null,
       p.norank ? [' ', el('span', { class: 'badge norank', title: 'Their INSPIRE profile gives a current position without a rank, after earlier postdoc positions' }, 'rank not recorded')] : null),
     el('p', { class: 'where' }, where || 'Institution not recorded',
-      p.fromPapers ? el('span', { class: 'from-papers', title: 'Their INSPIRE profile gives another current position: this is the affiliation on their two most recent papers' }, ' · from recent papers') : null),
+      p.fromPapers ? el('span', { class: 'from-papers', title: 'Their INSPIRE profile gives another current position: this is the affiliation most of their papers on this topic give' }, ' · from recent papers') : null,
+      p.ap?.length ? el('span', { class: 'approach', title: 'From their INSPIRE profile\'s arXiv categories, else the wording of their papers on this topic' }, ` · ${p.ap.join(' and ')}`) : null),
     el('p', { class: 'counts' }, `${p.n} of ${p.total} recent papers on this topic · `, share, p.latest ? ` · latest ${month(p.latest)}` : ''),
     el('p', { class: 'links' },
       profile ? el('a', { href: profile, rel: 'noopener' }, p.inspire ? 'INSPIRE profile' : 'OpenAlex profile') : null,
@@ -96,15 +112,25 @@ function render() {
   if (!data) return;
   const all = data.people;
   const base = state.openOnly ? all.filter(hasJobs) : all;
-  renderRegions(base);
-  const list = base.filter(inRegion);
-  const est = list.filter((p) => p.est).length;
-  $('about-est').hidden = !data.people.some((p) => p.est);
-  $('summary').textContent = `${list.length} ${list.length === 1 ? 'person' : 'people'} publishing on ${data.label}${state.openOnly ? ' at institutions with open positions now' : ''}${est ? ` (${est} estimated)` : ''}.`;
-  $('people').replaceChildren(...list.slice(0, state.shown).map(person));
-  const left = list.length - state.shown;
+  renderRegions(base.filter(inApproach));
+  renderApproach(base.filter(inRegion));
+  const list = base.filter(inRegion).filter(inApproach);
+  // INSPIRE's list, in its own order; OpenAlex people (career stage estimated) below it, collapsed, never mixed in.
+  const ins = list.filter((p) => !p.est);
+  const oa = list.filter((p) => p.est);
+  const anyOa = data.people.some((p) => p.est);
+  $('about-est').hidden = !anyOa;
+  $('oa').hidden = !anyOa;
+  $('summary').textContent = `${ins.length} ${ins.length === 1 ? 'person' : 'people'} publishing on ${data.label}${state.openOnly ? ' at institutions with open positions now' : ''}${anyOa ? `, and ${oa.length} more whose career stage is estimated (below)` : ''}.`;
+  $('people').replaceChildren(...ins.slice(0, state.shown).map(person));
+  const left = ins.length - state.shown;
   $('more').hidden = left <= 0;
   if (left > 0) $('more').textContent = `Show more (${left} left)`;
+  $('oa-n').textContent = String(oa.length);
+  $('people-oa').replaceChildren(...oa.slice(0, state.shownOa).map(person));
+  const leftOa = oa.length - state.shownOa;
+  $('more-oa').hidden = leftOa <= 0;
+  if (leftOa > 0) $('more-oa').textContent = `Show more (${leftOa} left)`;
 }
 
 async function load() {
@@ -128,9 +154,10 @@ async function init() {
   $('concept').replaceChildren(...cs.map((c) => el('option', { value: c.id }, `${c.label} (${c.n})`)));
   $('concept').value = state.concept;
   $('openonly').checked = state.openOnly;
-  $('concept').addEventListener('change', () => { state.concept = $('concept').value; state.shown = PAGE; load().catch(fail); });
+  $('concept').addEventListener('change', () => { state.concept = $('concept').value; state.shown = state.shownOa = PAGE; load().catch(fail); });
   $('openonly').addEventListener('change', () => { state.openOnly = $('openonly').checked; state.shown = PAGE; render(); });
   $('more').addEventListener('click', () => { state.shown += PAGE; render(); });
+  $('more-oa').addEventListener('click', () => { state.shownOa += PAGE; render(); });
   await load();
 }
 const fail = (e) => { console.error(e); $('summary').textContent = 'The list could not be loaded. Please try again later.'; };

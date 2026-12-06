@@ -1,4 +1,5 @@
-// Phase 15: OpenAlex for the fields INSPIRE covers poorly (condensed matter, mathematical physics). Data is CC0.
+// Phase 15/17: OpenAlex for the fields INSPIRE covers poorly (condensed matter, statistical mechanics, cold atoms,
+// mathematical physics). Data is CC0.
 // The API key (repo secret OPENALEX_API_KEY) is read from the environment only inside the workflow and sent as the
 // `api_key` parameter. It is never logged, never in an error message, never written to any file: every URL that is
 // logged or put in an error goes through redact() first (tested). One request every 2 s, the project UA, robots.txt
@@ -7,10 +8,16 @@ import { UA } from '../lib/http.mjs';
 import { MAX_AUTHORS } from './aggregate.mjs';
 
 const API = 'https://api.openalex.org';
-// OpenAlex subfields read, and the arXiv-style field each stands for in the concepts' field gates.
-export const SUBFIELDS = { 3104: 'cond-mat', 2610: 'math-ph' };
+// OpenAlex subfields read whole, and the arXiv-style field each stands for in the concepts' field gates. Phase 17 adds
+// Statistical and Nonlinear Physics (3109, statistical mechanics).
+export const SUBFIELDS = { 3104: 'cond-mat', 2610: 'math-ph', 3109: 'cond-mat' };
+// Topics read from Atomic, Molecular and Optics (3107) without the rest of it (368,000 works in 5 years, mostly
+// photonics and quantum computing): cold atoms (Immanuel Bloch's work is here, not in condensed matter).
+export const TOPICS = { T10425: 'quant-ph', T11414: 'quant-ph' }; // Cold Atom Physics and BEC; Quantum optics and atomic interactions
 const WORK_SELECT = 'id,publication_date,title,abstract_inverted_index,authorships,primary_topic';
-const AUTHOR_SELECT = 'id,display_name,orcid,last_known_institutions,counts_by_year';
+// works_count beside counts_by_year: the first year with works (counts_by_year now goes back to the first work; when a
+// record gives only recent years, works beyond their sum mean earlier ones).
+const AUTHOR_SELECT = 'id,display_name,orcid,last_known_institutions,counts_by_year,works_count';
 
 /** Replace the key in a URL or message with ***. */
 export const redact = (s, key = process.env.OPENALEX_API_KEY) => {
@@ -89,23 +96,45 @@ export function abstractText(inv) {
   return words.filter(Boolean).join(' ');
 }
 
+/** The arXiv-style field a work stands for: its primary topic (a topic read on its own) or its subfield. */
+export function fieldOf(w) {
+  const topic = shortId(w.primary_topic?.id);
+  const sub = String(w.primary_topic?.subfield?.id ?? '').replace(/\D/g, '');
+  return TOPICS[topic] ?? SUBFIELDS[sub] ?? null;
+}
+
 /** One OpenAlex work -> the reduced paper the aggregation needs. */
 export function paperOf(w) {
-  const sub = String(w.primary_topic?.subfield?.id ?? '').replace(/\D/g, '');
+  const field = fieldOf(w);
+  const ships = w.authorships ?? [];
   return {
     id: `openalex:${shortId(w.id)}`,
     date: w.publication_date ?? '',
-    cats: SUBFIELDS[sub] ? [SUBFIELDS[sub]] : [],
-    primary: SUBFIELDS[sub] ?? null, // the work's primary topic's subfield
-    authors: [...new Set((w.authorships ?? []).map((a) => shortId(a.author?.id)).filter(Boolean))],
+    cats: field ? [field] : [],
+    primary: field, // the work's primary topic's field
+    authors: [...new Set(ships.map((a) => shortId(a.author?.id)).filter(Boolean))],
+    // Phase 17: who led it (a faculty signal): one of the last two authors, or a corresponding author. Decided
+    // 2026-12-06: physics groups often put two PIs last, and OpenAlex marks few corresponding authors (Immanuel Bloch:
+    // last on 1 of 23 cold-atom papers, corresponding on 1, one of the last two on 21).
+    lead: [...new Set(ships.filter((a, i) => i >= ships.length - 2 || a.is_corresponding).map((a) => shortId(a.author?.id)).filter(Boolean))],
+    title: w.title ?? '',
+    abstract: abstractText(w.abstract_inverted_index),
     text: [w.title, abstractText(w.abstract_inverted_index)].filter(Boolean).join('. '),
   };
 }
 
-/** The works filter: recent, <= 10 authors, in the subfields; a subset read adds the concepts' words. */
-export function worksFilter({ since, until, words }) {
-  const f = [`from_publication_date:${since}`, `authors_count:<${MAX_AUTHORS + 1}`, `primary_topic.subfield.id:${Object.keys(SUBFIELDS).join('|')}`];
-  if (until) f.push(`to_publication_date:${until}`);
-  if (words?.length) f.push(`title_and_abstract.search:${words.map((w) => w.replace(/[,|:]/g, ' ')).join('|')}`);
-  return f.join(',');
+/**
+ * The works filters: recent, <= 10 authors, in the subfields; and the same in the topics read on their own (OpenAlex
+ * filters are ANDed, so these are two reads). A subset read adds the concepts' words.
+ */
+export function worksFilters({ since, until, words }) {
+  const base = [`from_publication_date:${since}`, `authors_count:<${MAX_AUTHORS + 1}`];
+  if (until) base.push(`to_publication_date:${until}`);
+  if (words?.length) base.push(`title_and_abstract.search:${words.map((w) => w.replace(/[,|:]/g, ' ')).join('|')}`);
+  return [
+    [...base, `primary_topic.subfield.id:${Object.keys(SUBFIELDS).join('|')}`].join(','),
+    [...base, `primary_topic.id:${Object.keys(TOPICS).join('|')}`].join(','),
+  ];
 }
+/** The first filter alone (kept for callers that read the subfields only). */
+export const worksFilter = (o) => worksFilters(o)[0];

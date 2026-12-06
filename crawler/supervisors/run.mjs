@@ -14,6 +14,8 @@
 //     --full               re-read every month (the first run, by manual dispatch)
 //     --concepts a,b       subset read for branch tests: each concept's own query, nothing stored but out/
 //     --since YYYY-MM-DD   a shorter window, for trying the code locally (the lists then cover less than 5 years)
+//     --sample DIR         Phase 17: write openalex-sample.json (30 people per OpenAlex concept, drawn at random from
+//                          those the strict signals keep) to DIR, never to the data directory; --seed N fixes the draw
 import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -23,7 +25,8 @@ import { buildVariants } from '../../search/tokenize.js';
 import * as A from './aggregate.mjs';
 import * as I from './inspire.mjs';
 import { makeInstitutionMatch, makeSameInstitute, makeAffiliationRank, displayInstitution } from './institutes.mjs';
-import { OpenAlex, paperOf as oaPaper, worksFilter, shortId, redact } from './openalex.mjs';
+import { OpenAlex, paperOf as oaPaper, worksFilters, shortId, redact, SUBFIELDS, TOPICS } from './openalex.mjs';
+import { makeApproachTagger } from '../../search/approach.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
@@ -55,9 +58,18 @@ const matcher = A.makeConceptMatcher(conceptsYaml.concepts, variants, SUBSET ? O
 for (const id of ONLY) if (!matcher.compiled[id]) throw new Error(`unknown concept ${id}`);
 // A month read with another concept file is matched differently: it is read again.
 // MATCH_VERSION: bump when the matching rule changes, so the cached monthly windows are matched again.
-const MATCH_VERSION = 4; // 2: primary arXiv category only; 3: one-word query entries by form, not Porter stem;
-// 4: papers keep their authors' affiliations (Phase 16: stale profiles), so every month is read again once
-const conceptsHash = createHash('sha1').update(MATCH_VERSION + JSON.stringify(conceptsYaml.concepts) + JSON.stringify(conceptsYaml.variants ?? []) + JSON.stringify(cfg.concepts ?? {})).digest('hex').slice(0, 12);
+const MATCH_VERSION = 5; // 2: primary arXiv category only; 3: one-word query entries by form, not Porter stem;
+// 4: papers keep their authors' affiliations (Phase 16: stale profiles), so every month is read again once;
+// 5: matched papers keep their approach cues (Phase 17, config/approach.yaml)
+const approachCfg = (await loadYaml('config/approach.yaml')) ?? {};
+const tagger = makeApproachTagger(approachCfg);
+const tag = (p) => A.paperApproach(tagger, p);
+const conceptsHash = createHash('sha1').update(MATCH_VERSION + JSON.stringify(conceptsYaml.concepts) + JSON.stringify(conceptsYaml.variants ?? []) + JSON.stringify(cfg.concepts ?? {}) + JSON.stringify(approachCfg)).digest('hex').slice(0, 12);
+// OpenAlex months: also the subfields and topics read, and the concepts it is read for.
+// OA_VERSION 2 (Phase 17): 3109 and the cold-atom topics read; papers keep their last or corresponding authors.
+const OA_VERSION = 2;
+const SAMPLE_DIR = opt('sample', null);
+const SEED = Number(opt('seed', '20261206'));
 const excluded = new Set((cfg.exclude ?? []).map(String));
 
 const http = new Http({ log });
@@ -66,23 +78,34 @@ const report = { built: now.toISOString(), mode: SUBSET ? `subset: ${ONLY.join('
 const RESUME_DAYS = 7;
 
 // ---- OpenAlex works: started now, read alongside INSPIRE (a different host, its own 2 s gap) ----
-const oaConcepts = matcher.ids.filter((id) => matcher.gates[id].some((f) => ['cond-mat', 'math-ph'].includes(f)));
+// Phase 17: only the concepts INSPIRE covers poorly (config/supervisors.yaml openalex.concepts).
+const oaConcepts = (cfg.openalex?.concepts ?? []).filter((id) => matcher.compiled[id]);
+const oaHash = createHash('sha1').update(OA_VERSION + conceptsHash + JSON.stringify(oaConcepts) + JSON.stringify(SUBFIELDS) + JSON.stringify(TOPICS)).digest('hex').slice(0, 12);
 const oaOn = OPENALEX && oaConcepts.length > 0 && Boolean(process.env.OPENALEX_API_KEY);
 if (OPENALEX && oaConcepts.length && !process.env.OPENALEX_API_KEY) log('OPENALEX_API_KEY not set: OpenAlex skipped');
 const oa = oaOn ? new OpenAlex({ http, log }) : null;
 let oaPapersPromise = null;
 if (oaOn) {
-  const read = async (filter) => { const out = []; for await (const w of oa.works(filter)) out.push(oaPaper(w)); return out; };
-  const match = (p) => ({ id: p.id, date: p.date.slice(0, 10), authors: p.authors, concepts: matcher.match(p).filter((c) => oaConcepts.includes(c)) });
+  // Both filters (the subfields; the topics read on their own), one work once.
+  const read = async (filters) => {
+    const out = new Map();
+    for (const f of filters) for await (const w of oa.works(f)) { const p = oaPaper(w); if (!out.has(p.id)) out.set(p.id, p); }
+    return [...out.values()];
+  };
+  const match = (p) => {
+    const concepts = matcher.match(p).filter((c) => oaConcepts.includes(c));
+    const ap = concepts.length ? tag(p) : '';
+    return { id: p.id, date: p.date.slice(0, 10), authors: p.authors, concepts, ...(concepts.length && p.lead.length ? { lead: p.lead } : {}), ...(ap ? { ap } : {}) };
+  };
   // Settled into {ok, value | error} so a failure surfaces where it is awaited, not as an unhandled rejection.
   oaPapersPromise = (SUBSET
-    ? read(worksFilter({ since, words: oaConcepts.flatMap((c) => matcher.compiled[c].query.map((q) => q.surface)) })).then((ps) => ps.map(match))
-    : monthly('openalex/papers', async ([from, to]) => (await read(worksFilter({ since: from, until: new Date(Date.parse(to) - 864e5).toISOString().slice(0, 10) }))).map(match))
+    ? read(worksFilters({ since, words: oaConcepts.flatMap((c) => matcher.compiled[c].query.map((q) => q.surface)) })).then((ps) => ps.map(match))
+    : monthly('openalex/papers', async ([from, to]) => (await read(worksFilters({ since: from, until: new Date(Date.parse(to) - 864e5).toISOString().slice(0, 10) }))).map(match), oaHash)
   ).then((value) => ({ ok: true, value }), (error) => ({ ok: false, error }));
 }
 
 // ---- INSPIRE papers ----
-async function monthly(dir, read) {
+async function monthly(dir, read, hash = conceptsHash) {
   const papers = [];
   const recentFrom = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - RECENT_MONTHS + 1, 1)).toISOString().slice(0, 10);
   const windows = I.months(since, new Date(now.getTime() + 864e5).toISOString().slice(0, 10));
@@ -93,11 +116,11 @@ async function monthly(dir, read) {
     const have = await readJson(f, null);
     // Weekly: every month but the last few comes from the cache. Full: a month read in the last week is kept, so a
     // full read cut short (the step's timeout) resumes where it stopped when dispatched again.
-    const fresh = have && have.conceptsHash === conceptsHash && (FULL ? (Date.parse(today) - Date.parse(have.read)) / 864e5 <= RESUME_DAYS : w[0] < recentFrom);
+    const fresh = have && have.conceptsHash === hash && (FULL ? (Date.parse(today) - Date.parse(have.read)) / 864e5 <= RESUME_DAYS : w[0] < recentFrom);
     if (fresh) { papers.push(...have.papers); continue; }
     const got = await read(w);
     reread++;
-    await writeJson(f, { conceptsHash, read: today, window: w, papers: got });
+    await writeJson(f, { conceptsHash: hash, read: today, window: w, papers: got });
     papers.push(...got);
   }
   // Months that fell out of the 5-year window go.
@@ -107,8 +130,8 @@ async function monthly(dir, read) {
 }
 
 const inspirePapers = SUBSET
-  ? await I.readConcepts(http, ONLY, { since, matcher, log })
-  : await monthly('inspire/papers', (w) => I.sweepWindow(http, w, matcher.match, { log }));
+  ? await I.readConcepts(http, ONLY, { since, matcher, log, tag })
+  : await monthly('inspire/papers', (w) => I.sweepWindow(http, w, matcher.match, { log, tag }));
 const inspireTotals = SUBSET ? null : A.countAll(inspirePapers);
 
 // ---- INSPIRE authors and institutions ----
@@ -212,6 +235,8 @@ for (const id of matcher.ids) {
       fromPapers: moved ? true : null,
       n: e.n, total, share: A.share(e.n, total), latest: e.latest.slice(0, 10),
       inspire: a, home: A.safeUrl(rec.urls?.[0]), orcid: rec.orcid ?? null,
+      // Phase 17 approach filter: from the profile's categories, else the topic papers' cues.
+      ap: A.personApproach(rec.cats ?? [], e),
     }));
   }
 }
@@ -224,7 +249,11 @@ report.mixed = new Set(mixed.map((m) => m.inspire)).size;
 report.moved = Object.values(accuracy).reduce((n, x) => n + x.moved, 0);
 report.inspire = { papers: inspirePapers.length, requests: http.stats.requests, authorRecords: Object.keys(authors).length };
 
-// ---- OpenAlex (condensed matter, mathematical physics): authors, once its works (read above) are in ----
+// ---- OpenAlex (Phase 17: the concepts INSPIRE covers poorly): authors, once its works (read above) are in ----
+// Kept: the strict signals (A.strictFaculty), and not already in this concept's INSPIRE list (same ORCID, or same name
+// and country), and not known to INSPIRE as a student or postdoc. Listed in their own section, never in INSPIRE's order.
+const OA_AUTHOR_VERSION = 2; // 2: works_count and the signals' fields (Phase 17)
+const sample = {};
 if (oaOn) {
   const settled = await oaPapersPromise;
   if (!settled.ok) throw settled.error;
@@ -232,43 +261,58 @@ if (oaOn) {
   const oaAuthors = await readJson('openalex/authors.json', {});
   const oaTopic = Object.fromEntries(oaConcepts.map((id) => [id, A.countTopic(oaPapers, id)]));
   const oaCand = new Set();
-  for (const m of Object.values(oaTopic)) for (const [a, e] of m) if (e.n >= A.MIN_TOPIC) oaCand.add(a);
-  const oaStale = [...oaCand].filter((a) => !oaAuthors[a] || (Date.parse(today) - Date.parse(oaAuthors[a].at)) / 864e5 > AUTHOR_TTL_DAYS);
+  for (const m of Object.values(oaTopic)) for (const [a, e] of m) if (e.n >= A.STRICT.topic) oaCand.add(a);
+  const oaStale = [...oaCand].filter((a) => !oaAuthors[a] || oaAuthors[a].v !== OA_AUTHOR_VERSION || (Date.parse(today) - Date.parse(oaAuthors[a].at)) / 864e5 > AUTHOR_TTL_DAYS);
   for (const [id, a] of await oa.authors(oaStale)) {
     const inst = a.last_known_institutions?.[0];
     oaAuthors[id] = {
       name: a.display_name, orcid: a.orcid ? a.orcid.replace(/^https?:\/\/orcid\.org\//, '') : null,
       inst: inst ? { name: inst.display_name, country: inst.country_code ?? null, type: inst.type ?? null } : null,
-      estimated: A.estimatedFaculty(a, now), recent: A.openalexRecent(a, now), at: today,
+      ...A.openalexSignals(a, now), at: today, v: OA_AUTHOR_VERSION,
     };
   }
   if (!SUBSET) await writeJson('openalex/authors.json', oaAuthors);
   for (const id of oaConcepts) {
-    const listedNames = new Set(people[id].map((p) => `${A.nameKey(p.name)}|${p.country ?? ''}`));
-    let matched = 0, kept = 0;
+    const listed = A.inInspireList(people[id].filter((p) => p.src === 'inspire'));
+    let matched = 0, kept = 0, strict = 0, dup = 0, notFaculty = 0;
+    const fails = {};
+    const shown = [];
     for (const [a, e] of oaTopic[id]) {
-      if (e.n < A.MIN_TOPIC || excluded.has(`openalex:${a}`)) continue;
+      if (e.n < A.STRICT.topic || excluded.has(`openalex:${a}`)) continue;
       const r = oaAuthors[a];
       if (!r?.name) continue;
       const ins = r.orcid ? orcidToInspire.get(r.orcid) : null;
       if (excluded.has(`inspire:${ins}`)) continue;
-      // Proxy precision: estimated faculty that INSPIRE also knows with a current rank.
-      if (ins && r.estimated && authors[ins]?.positions?.some((p) => p.rank)) { matched++; if (A.keptPosition(authors[ins])) kept++; }
-      if (!r.estimated) continue;
-      if (ins && (A.keptPosition(authors[ins]) || A.knownNotFaculty(authors[ins]))) continue; // INSPIRE knows better
-      if (listedNames.has(`${A.nameKey(r.name)}|${r.inst?.country ?? ''}`)) continue;
+      const sig = A.strictFaculty(r, e, { now });
+      for (const f of sig.fails) fails[f] = (fails[f] ?? 0) + 1;
+      // Information only (Phase 15's proxy): kept people INSPIRE also knows with a rank.
+      if (sig.ok && ins && authors[ins]?.positions?.some((p) => p.rank)) { matched++; if (A.keptPosition(authors[ins])) kept++; }
+      if (!sig.ok) continue;
+      strict++;
+      if (listed({ orcid: r.orcid, name: r.name, country: r.inst?.country })) { dup++; continue; }
+      if (ins && A.knownNotFaculty(authors[ins])) { notFaculty++; continue; }
       const total = Math.max(e.n, r.recent ?? 0);
-      people[id].push(A.scrubPerson({
+      shown.push(A.scrubPerson({
         key: `openalex:${a}`, src: 'openalex', est: true, name: r.name,
         inst: r.inst?.name ?? null, country: r.inst?.country ?? null,
         n: e.n, total, share: A.share(e.n, total), latest: e.latest.slice(0, 10),
+        lead: Math.round(sig.share * 100) / 100,
         openalex: a, inspire: ins ?? null, orcid: r.orcid ?? null,
+        ap: A.personApproach(ins ? authors[ins]?.cats ?? [] : [], e),
       }));
     }
-    const precision = matched ? kept / matched : null;
-    report.concepts[id] = { ...(report.concepts[id] ?? {}), openalex: { matched, kept, precision, shipped: matched >= (cfg.openalex?.minMatched ?? 10) && precision >= (cfg.openalex?.minPrecision ?? 0.8) } };
+    people[id].push(...shown);
+    if (SAMPLE_DIR) sample[id] = A.drawSample(shown, 30, SEED + id.length);
+    report.concepts[id] = { ...(report.concepts[id] ?? {}), openalex: { strict, dup, notFaculty, shown: shown.length, fails, proxy: { matched, kept, precision: matched ? kept / matched : null }, shipped: (cfg.openalex?.ship ?? []).includes(id) } };
   }
   report.openalex = { papers: oaPapers.length, calls: oa.calls, costUsd: Math.round(oa.cost * 1e5) / 1e5, authorRecords: Object.keys(oaAuthors).length };
+}
+if (SAMPLE_DIR) {
+  // Never in the data directory (a public branch): the run's artifact and your machine only.
+  await mkdir(SAMPLE_DIR, { recursive: true });
+  const people = Object.entries(sample).flatMap(([concept, l]) => l.map((p) => ({ concept, openalex: p.openalex, name: p.name, inst: p.inst, country: p.country, orcid: p.orcid, inspire: p.inspire, n: p.n, total: p.total, lead: p.lead })));
+  await writeFile(path.join(SAMPLE_DIR, 'openalex-sample.json'), `${JSON.stringify(A.scrubAt({ built: now.toISOString(), seed: SEED, lead: A.STRICT.lead, perConcept: 30, people }).value, null, 1)}\n`);
+  log(`sample: ${people.length} people in ${SAMPLE_DIR}`);
 }
 
 // ---- Output ----
@@ -276,7 +320,7 @@ for (const id of matcher.ids) {
   // scrubPerson drops any string with an "@": a record whose name was one ("email: …@…") is not listed at all.
   const list = people[id].filter((p) => p.name).sort(A.byTopicThenRecency);
   const c = matcher.compiled[id];
-  const ship = report.concepts[id]?.openalex?.shipped ?? false;
+  const ship = (cfg.openalex?.ship ?? []).includes(id);
   report.concepts[id] = {
     ...(report.concepts[id] ?? {}),
     inspire: list.filter((p) => p.src === 'inspire').length,

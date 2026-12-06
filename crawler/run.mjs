@@ -13,7 +13,7 @@ import { compileDisplay, displayInstitution } from './lib/display.mjs';
 import path from 'node:path';
 import { loadConfig } from './lib/config.mjs';
 import { Http, sha1, errorCode } from './lib/http.mjs';
-import { loadState, saveState, resolveId, resolveExisting } from './lib/state.mjs';
+import { loadState, saveState, resolveId, resolveExisting, frozenLinkOuts } from './lib/state.mjs';
 import { makeCategorizer, makeFieldTagger } from './lib/categorize.mjs';
 import { normalize, mergePostings } from './lib/normalize.mjs';
 import { findDuplicates } from './lib/dedupe.mjs';
@@ -181,6 +181,12 @@ async function main() {
     console.error(`[ocr] ${ocr.read} scanned PDFs read (${ocr.hindiPages} Hindi pages skipped, ${ocr.notices} result notices), ${ocr.cached} cached, ${ocr.waiting} waiting, ${ocr.failed.length} failed, ${(ocr.ms / 1000).toFixed(0)} s`);
   }
 
+  // A source that became a link-out keeps the postings it had (frozen: never read again, never marked gone): expired
+  // postings are never deleted (AJO and MathJobs, whose feed was disabled on 2026-12-01). Its cached items and gone
+  // list are used as they are.
+  const frozen = await frozenLinkOuts(linkOuts, cache, itemsBySource, goneBySource);
+  const indexed = [...all, ...frozen];
+
   const categorize = makeCategorizer(cfg.categories);
   // A weak alias (an external URL a posting links to) is used only if exactly one item of that
   // source claims it; an umbrella ad shared by several postings must not merge them.
@@ -188,12 +194,12 @@ async function main() {
   // pages (openings and postdoc), and two rows of one page with one number are not merged.
   const weakOf = (raw) => [...(raw.weakAliases ?? []), advtAlias(raw)].filter(Boolean);
   const weakCount = new Map();
-  for (const s of all) for (const raw of itemsBySource[s.id] ?? []) for (const a of weakOf(raw)) {
+  for (const s of indexed) for (const raw of itemsBySource[s.id] ?? []) for (const a of weakOf(raw)) {
     const k = `${s.id}\t${a}`;
     weakCount.set(k, (weakCount.get(k) ?? 0) + 1);
   }
   const groups = new Map();
-  for (const s of all) {
+  for (const s of indexed) {
     const live = (itemsBySource[s.id] ?? []).map((raw) => [raw, null]);
     const live_ids = new Set(live.map(([raw]) => raw.sourceId));
     const gone = Object.values(goneBySource[s.id] ?? {}).filter((g) => !live_ids.has(g.item.sourceId)).map((g) => [g.item, g]);
@@ -264,7 +270,7 @@ async function main() {
     const lone = across.remaining[s.id] ?? [];
     if (lone.length) report[s.id].notices = lone.slice(0, 30).map((n) => ({ title: stripEmails(n.title).slice(0, 200), url: n.url, firstSeen: n.firstSeen }));
   }
-  for (const s of linkOuts) report[s.id] = { name: s.name, institution: s.institution ?? s.name, url: s.url, linkOut: true, note: s.note ?? null, crawled: false, items: 0, zeroStreak: 0 };
+  for (const s of linkOuts) report[s.id] = { name: s.name, institution: s.institution ?? s.name, url: s.url, linkOut: true, note: s.note ?? null, crawled: false, items: 0, frozenItems: (itemsBySource[s.id] ?? []).length || undefined, zeroStreak: 0 };
   const certs = caExpiries(new Date(now));
   const robots = await http.robotsReport();
   const out = { built: now, run: process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : null,

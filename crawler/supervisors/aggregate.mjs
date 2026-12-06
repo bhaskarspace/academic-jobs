@@ -94,10 +94,15 @@ export function countTopic(papers, concept) {
   const out = new Map();
   for (const p of papers) {
     if (!p.concepts?.includes(concept)) continue;
+    const lead = new Set(p.lead ?? []);
     for (const a of new Set(p.authors)) {
-      const e = out.get(a) ?? { n: 0, latest: '' };
+      const e = out.get(a) ?? { n: 0, latest: '', lead: 0, th: 0, ex: 0 };
       e.n++;
       if ((p.date ?? '') > e.latest) e.latest = p.date ?? '';
+      // Phase 17: last or corresponding author (OpenAlex), and the paper's approach cues (`ap`: t theory, e experiment).
+      if (lead.has(a)) e.lead++;
+      if (p.ap?.includes('t')) e.th++;
+      if (p.ap?.includes('e')) e.ex++;
       out.set(a, e);
     }
   }
@@ -361,19 +366,79 @@ export function reviewList({ authors, totals, topics, fields }) {
 }
 
 /**
- * OpenAlex has no career stage. "Estimated faculty": a last known institution of type education or facility, a first
- * publication at least 8 years ago (works in a year at least 8 years back, within counts_by_year) and at least 5
- * works in the last 5 years. Always shown with the "estimated" label.
+ * Phase 17, the stricter faculty signals for an OpenAlex author (on top of Phase 15's): the last known institution an
+ * education or facility, >= 5 works in 5 years, a first paper at least 10 years ago, >= 3 topic papers, and a lead
+ * author (one of the last two, or corresponding: openalex.mjs paperOf) on at least STRICT.lead of those topic papers
+ * (0.25, fixed before the hand-checked sample was drawn, decided 2026-12-05/06).
+ * @param a  the reduced author record (openalexSignals: instType, recent, works, inWindow, first); e: {n, lead}
+ * @returns {{ok: boolean, fails: string[], share: number}}
  */
-export function estimatedFaculty(author, now = new Date()) {
-  const y = now.getUTCFullYear();
-  const inst = author.last_known_institutions?.[0];
-  if (!inst || !['education', 'facility'].includes(inst.type)) return false;
-  const years = author.counts_by_year ?? [];
-  const early = years.some((c) => c.year <= y - 8 && c.works_count > 0);
-  const recent = years.filter((c) => c.year > y - YEARS).reduce((a, c) => a + (c.works_count ?? 0), 0);
-  return early && recent >= 5;
+export const STRICT = { recent: 5, topic: 3, lead: 0.25, firstYears: 10 };
+export function strictFaculty(a, e, { lead = STRICT.lead, now = new Date() } = {}) {
+  const fails = [];
+  if (!['education', 'facility'].includes(a?.instType)) fails.push('institution');
+  if (!((a?.recent ?? 0) >= STRICT.recent)) fails.push('recent');
+  // The first year with works, or (a record giving only recent years) works beyond their sum.
+  const early = (a?.first != null && a.first <= now.getUTCFullYear() - STRICT.firstYears) || (a?.works ?? 0) > (a?.inWindow ?? 0);
+  if (!early) fails.push('first-paper');
+  if (!((e?.n ?? 0) >= STRICT.topic)) fails.push('topic');
+  const share = e?.n ? (e.lead ?? 0) / e.n : 0;
+  if (!(share >= lead - 1e-9)) fails.push('lead');
+  return { ok: fails.length === 0, fails, share };
 }
+/** An OpenAlex author record -> the fields the signals need (kept in openalex/authors.json). */
+export function openalexSignals(author, now = new Date()) {
+  const years = (author.counts_by_year ?? []).filter((c) => (c.works_count ?? 0) > 0);
+  const inWindow = years.reduce((n, c) => n + c.works_count, 0);
+  const first = years.length ? Math.min(...years.map((c) => c.year)) : null;
+  return { instType: author.last_known_institutions?.[0]?.type ?? null, recent: openalexRecent(author, now), works: author.works_count ?? 0, inWindow, first };
+}
+
+/**
+ * Phase 17 approach filter: "theory", "experiment", both, or neither, per person and topic. The INSPIRE profile's
+ * categories decide first (hep-th, gr-qc, math-ph, nucl-th lean theory; hep-ex, nucl-ex, physics.ins-det,
+ * physics.acc-ph lean experiment). When they don't (cond-mat or quant-ph only, both kinds, none, or an OpenAlex
+ * person), the topic papers' cues do (`config/approach.yaml` on title and abstract; computational counts as theory): the
+ * kind on more papers, both when equal, neither when no paper has a cue.
+ */
+export const THEORY_CATS = ['hep-th', 'gr-qc', 'math-ph', 'nucl-th'];
+export const EXPERIMENT_CATS = ['hep-ex', 'nucl-ex', 'physics.ins-det', 'physics.acc-ph'];
+export function personApproach(cats = [], e = {}) {
+  const th = cats.some((c) => THEORY_CATS.includes(c)), ex = cats.some((c) => EXPERIMENT_CATS.includes(c));
+  if (th !== ex) return th ? ['theory'] : ['experiment'];
+  const t = e.th ?? 0, x = e.ex ?? 0;
+  if (!t && !x) return [];
+  return t > x ? ['theory'] : x > t ? ['experiment'] : ['theory', 'experiment'];
+}
+/**
+ * Phase 17's hand-checked sample: k people drawn at random from a list, the same draw for the same seed and list
+ * (mulberry32 over the list sorted by key, then a partial Fisher-Yates shuffle). Fewer than k: all of them.
+ */
+export function drawSample(list, k, seed) {
+  let t = seed >>> 0;
+  const rnd = () => { t = (t + 0x6D2B79F5) >>> 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
+  const a = [...list].sort((x, y) => String(x.key).localeCompare(String(y.key)));
+  const n = Math.min(k, a.length);
+  for (let i = 0; i < n; i++) { const j = i + Math.floor(rnd() * (a.length - i)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.slice(0, n);
+}
+
+/**
+ * Phase 17: is an OpenAlex person already in this topic's INSPIRE list? The same ORCID, or the same name (nameKey) and
+ * country. Returns a predicate over {orcid, name, country}.
+ */
+export function inInspireList(list) {
+  const orcids = new Set(list.map((p) => p.orcid).filter(Boolean));
+  const names = new Set(list.map((p) => `${nameKey(p.name)}|${p.country ?? ''}`));
+  return (r) => Boolean((r.orcid && orcids.has(r.orcid)) || names.has(`${nameKey(r.name)}|${r.country ?? ''}`));
+}
+
+/** One paper's approach cues, from the job search's tagger: "t", "e", "te" or "" (high or medium confidence only). */
+export function paperApproach(tagger, { title = '', abstract = '' }) {
+  const tags = tagger({ title, body: abstract }).filter((x) => x.confidence !== 'low').map((x) => x.approach);
+  return `${tags.some((x) => x === 'theory' || x === 'computational') ? 't' : ''}${tags.includes('experimental') ? 'e' : ''}`;
+}
+
 export const openalexRecent = (author, now = new Date()) => (author.counts_by_year ?? []).filter((c) => c.year > now.getUTCFullYear() - YEARS).reduce((a, c) => a + (c.works_count ?? 0), 0);
 
 // No email address, ever: dropped from any string field, and a homepage that is a mailto: link is not kept.

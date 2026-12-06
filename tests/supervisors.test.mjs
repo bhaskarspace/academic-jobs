@@ -66,7 +66,7 @@ test('counting: topic papers and every recent paper per author; listed from 2; "
   ];
   const topic = A.countTopic(papers, 'chaos');
   const all = A.countAll(papers);
-  assert.deepEqual([topic.get('a'), topic.get('b'), topic.get('c')], [{ n: 2, latest: '2026-05-01' }, { n: 2, latest: '2026-11-01' }, { n: 1, latest: '2026-11-01' }]);
+  assert.deepEqual([topic.get('a'), topic.get('b'), topic.get('c')].map(({ n, latest }) => ({ n, latest })), [{ n: 2, latest: '2026-05-01' }, { n: 2, latest: '2026-11-01' }, { n: 1, latest: '2026-11-01' }]);
   assert.deepEqual([all.get('a'), all.get('b')], [2, 6]);
   assert.equal(A.share(2, 2), 'mainly');
   assert.equal(A.share(2, 6), 'mainly', 'exactly one third');
@@ -98,13 +98,19 @@ test('OpenAlex works: subfield as the field, abstract rebuilt from the inverted 
   // terms, not its query words (the supervisor lists use the query words: see the one-word-form test).
   assert.deepEqual(works.map((w) => matcher.match(w).includes('localization')), [true, false]);
   assert.equal(abstractText({ chaos: [1], quantum: [0] }), 'quantum chaos');
-  assert.match(worksFilter({ since: '2021-12-01', words: ['quantum chaos', 'chaotic'] }), /authors_count:<11.*subfield\.id:2610\|3104.*title_and_abstract\.search:quantum chaos\|chaotic/);
+  assert.match(worksFilter({ since: '2021-12-01', words: ['quantum chaos', 'chaotic'] }), /authors_count:<11.*title_and_abstract\.search:quantum chaos\|chaotic.*subfield\.id:2610\|3104\|3109/);
 });
 
-test('OpenAlex "estimated faculty": university or facility, first paper 8+ years ago, 5+ papers in 5 years', async () => {
-  const by = Object.fromEntries((await fx('openalex-authors.json')).results.map((a) => [a.display_name, A.estimatedFaculty(a, NOW)]));
-  assert.deepEqual(by, { 'Jakub Zakrzewski': true, 'Piotr Sierant': true, 'Pedro R. Nicácio Falcão': false });
-  assert.equal(A.estimatedFaculty({ last_known_institutions: [{ type: 'company' }], counts_by_year: [{ year: 2010, works_count: 5 }, { year: 2025, works_count: 9 }] }, NOW), false);
+test('OpenAlex author signals: institution type, works in 5 years, first year with works', async () => {
+  const by = Object.fromEntries((await fx('openalex-authors.json')).results.map((a) => [a.display_name, A.openalexSignals(a, NOW)]));
+  assert.equal(by['Jakub Zakrzewski'].instType, 'education');
+  assert.ok(by['Jakub Zakrzewski'].recent >= 5);
+  // A company is never a faculty institution; a first paper 10+ years ago, from the yearly counts or (a record giving
+  // only recent years) works beyond them.
+  const e = { n: 4, lead: 2 };
+  assert.deepEqual(A.strictFaculty({ instType: 'company', recent: 9, first: 2010 }, e, { now: NOW }).fails, ['institution']);
+  assert.deepEqual(A.strictFaculty({ instType: 'education', recent: 9, first: 2019, works: 20, inWindow: 20 }, e, { now: NOW }).fails, ['first-paper']);
+  assert.deepEqual(A.strictFaculty({ instType: 'education', recent: 9, first: 2017, works: 80, inWindow: 40 }, e, { now: NOW }).fails, []);
 });
 
 test('the OpenAlex key: sent to the API, never in logs, errors, JSON or inspect output', async () => {
@@ -151,10 +157,11 @@ test('daily join: exclude list, OpenAlex only where shipped, regions, open posit
   assert.deepEqual(out.people[0].jobs.map((j) => j.u), ['https://x/1'], 'Oxford: the open post only, via the alias table');
   assert.deepEqual(out.people[1].jobs.map((j) => j.u), ['https://x/3']);
   assert.deepEqual(out.people.map((p) => p.rn), [['europe'], ['asia', 'india']]);
-  const shipped = shipConcept({ ...raw, openalexShipped: true }, { docs, built: '2026-12-01T00:43:00Z', regions, aliases });
-  assert.ok(shipped.people.some((p) => p.est && p.name === 'D'));
-  const off = shipConcept({ ...raw, openalexShipped: true }, { docs, built: '2026-12-01T00:43:00Z', regions, aliases, openalex: false });
-  assert.ok(!off.people.some((p) => p.src === 'openalex') && !off.openalexShipped, 'openalex.ship: false wins over a passed check');
+  // Phase 17: OpenAlex people only for a concept in openalex.ship (its hand-checked precision reached 0.8).
+  const shipped = shipConcept(raw, { docs, built: '2026-12-01T00:43:00Z', regions, aliases, openalex: ['chaos'] });
+  assert.ok(shipped.people.some((p) => p.est && p.name === 'D') && shipped.openalexShipped);
+  const off = shipConcept({ ...raw, openalexShipped: true }, { docs, built: '2026-12-01T00:43:00Z', regions, aliases, openalex: ['cold-atoms'] });
+  assert.ok(!off.people.some((p) => p.src === 'openalex') && !off.openalexShipped, 'not in openalex.ship: no OpenAlex people, whatever the weekly data says');
   const im = makeInstitutionMatch(aliases);
   assert.equal(im.same(im.sig('Max Planck Institute for Physics'), im.sig('Max Planck Institute for Plasma Physics, Garching')), false, 'another institute of the same society');
   assert.equal(im.same(im.sig('University of Oxford'), im.sig('Oxford Brookes University')), false);
@@ -813,4 +820,112 @@ test('an institution record with no full name is shown by its INSPIRE short name
   assert.equal(displayInstitution({ name: null, icn: 'RIKEN' }, null, im), null, 'never an umbrella');
   // Display only: two records are not compared by their short names.
   assert.equal(makeSameInstitute(new Map([['a', rec], ['b', { name: 'Saitama University', country: 'JP' }]]), im)('a', 'b'), null);
+});
+
+// ---- Phase 17: OpenAlex supervisors and the approach filter. Real OpenAlex records (CC0); authorships cut to author,
+// position and corresponding flag, abstracts trimmed. ----
+test('Phase 17: Immanuel Bloch (MPQ/LMU) is kept under cold atoms from OpenAlex; the DESY Ingo Bloch is not', async () => {
+  const f = await fx('openalex-bloch.json');
+  const { fieldOf, TOPICS } = await import('../crawler/supervisors/openalex.mjs');
+  const now = new Date('2026-12-06T00:00:00Z');
+  // His cold-atom work is in Atomic, Molecular and Optics (3107), read only for its cold-atom topics.
+  assert.ok(f.works.some((w) => w.primary_topic?.id?.endsWith('T10425')), 'Cold Atom Physics and Bose-Einstein Condensates');
+  assert.equal(TOPICS.T10425, 'quant-ph');
+  assert.equal(fieldOf({ primary_topic: { id: 'https://openalex.org/T10682', subfield: { id: 'https://openalex.org/subfields/3107' } } }), null, 'the rest of 3107 is not read');
+  const papers = f.works.map(oaPaper).filter((p) => p.cats.length).map((p) => ({ ...p, concepts: matcher.match(p) }));
+  const topic = A.countTopic(papers, 'cold-atoms');
+  const me = topic.get('A5032954061');
+  assert.ok(me.n >= 20, `${me.n} cold-atom papers`);
+  // Lead: one of the last two authors or corresponding (he is last on 1 of 23, one of the last two on 21).
+  const first = f.works.find((w) => w.authorships.length === 10 && w.authorships[8]?.author?.id?.endsWith('A5032954061'));
+  assert.ok(first && oaPaper(first).lead.includes('A5032954061'), 'second-to-last counts');
+  const byId = Object.fromEntries(f.authors.map((a) => [a.id.replace(/.*\//, ''), A.openalexSignals(a, now)]));
+  assert.equal(byId.A5032954061.first, 1996);
+  const s = A.strictFaculty(byId.A5032954061, me, { now });
+  assert.ok(s.ok && s.share >= 0.25, JSON.stringify(s));
+  // The two DESY "Bloch" records (hep-ex) have no cold-atom papers.
+  for (const id of ['A5107850197', 'A5107175056']) {
+    assert.equal(topic.get(id), undefined);
+    assert.ok(A.strictFaculty(byId[id], topic.get(id), { now }).fails.includes('topic'));
+  }
+  // Not repeated if already in the topic's INSPIRE list: same ORCID, or same name and country.
+  const listed = A.inInspireList([{ name: 'Immanuel Bloch', country: 'DE', orcid: null }, { name: 'X Y', country: 'US', orcid: '0000-0002-0679-4759' }]);
+  assert.equal(listed({ orcid: null, name: 'Immanuel Bloch', country: 'DE' }), true);
+  assert.equal(listed({ orcid: '0000-0002-0679-4759', name: 'I. Bloch', country: 'FR' }), true);
+  assert.equal(listed({ orcid: null, name: 'Immanuel Bloch', country: 'FR' }), false);
+});
+
+test('Phase 17: the sample is 30 people drawn at random, the same for the same seed; fewer when fewer are kept', () => {
+  const list = Array.from({ length: 100 }, (_, i) => ({ key: `openalex:A${i}` }));
+  const a = A.drawSample(list, 30, 7), b = A.drawSample([...list].reverse(), 30, 7), c = A.drawSample(list, 30, 8);
+  assert.equal(a.length, 30);
+  assert.equal(new Set(a.map((x) => x.key)).size, 30);
+  assert.deepEqual(a, b, 'order of the list does not matter');
+  assert.notDeepEqual(a, c);
+  assert.equal(A.drawSample(list.slice(0, 12), 30, 7).length, 12);
+});
+
+test('Phase 17 approach: profile categories decide; else the topic papers\' cues; computational counts as theory', async () => {
+  // Subir Sachdev: hep-th profile -> theory. A profile only in hep-ex or accelerator physics -> experiment.
+  assert.deepEqual(A.personApproach(['hep-th'], { th: 0, ex: 5 }), ['theory']);
+  assert.deepEqual(A.personApproach(['physics.acc-ph'], { th: 3, ex: 0 }), ['experiment'], 'SRF cavities');
+  // cond-mat or quant-ph only (or both kinds, or none, or OpenAlex): the papers decide; equal -> both; no cue -> none.
+  assert.deepEqual(A.personApproach(['cond-mat.str-el'], { th: 4, ex: 1 }), ['theory']);
+  assert.deepEqual(A.personApproach(['hep-th', 'hep-ex'], { th: 1, ex: 3 }), ['experiment']);
+  assert.deepEqual(A.personApproach([], { th: 2, ex: 2 }), ['theory', 'experiment']);
+  assert.deepEqual(A.personApproach([], {}), []);
+  // Paper cues: the job search's tagger on title and abstract (high or medium only).
+  const { makeApproachTagger } = await import('../search/approach.mjs');
+  const tagger = makeApproachTagger(await loadYaml('config/approach.yaml'));
+  assert.equal(A.paperApproach(tagger, { title: 'Experimental realization of a Fermi-Hubbard quantum simulator', abstract: '' }), 'e');
+  assert.equal(A.paperApproach(tagger, { title: 'A theory of the pseudogap', abstract: '' }), 't');
+  assert.equal(A.paperApproach(tagger, { title: 'DMRG study of the t-J model', abstract: '' }), 't', 'computational');
+  assert.equal(A.paperApproach(tagger, { title: 'The pseudogap', abstract: 'We compare with experiments.' }), '', 'one cue in the abstract is too weak');
+  // Counted per person and topic, with lead papers.
+  const m = A.countTopic([{ concepts: ['x'], authors: ['a', 'b'], lead: ['b'], ap: 'te' }, { concepts: ['x'], authors: ['a'], ap: 'e' }], 'x');
+  assert.deepEqual([m.get('a'), m.get('b')].map(({ n, lead, th, ex }) => ({ n, lead, th, ex })), [{ n: 2, lead: 0, th: 1, ex: 2 }, { n: 1, lead: 1, th: 1, ex: 1 }]);
+  // The page: chips, the URL parameter, the collapsed OpenAlex section below the list.
+  const js = await readFile(new URL('../site/supervisors.js', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../site/supervisors.html', import.meta.url), 'utf8');
+  assert.match(js, /p\.set\('ap', state\.ap\)/);
+  assert.match(html, /<details class="oa" id="oa" hidden>\s*<summary>Also working on this \(career stage estimated from publications\)/);
+  assert.ok(html.indexOf('id="people"') < html.indexOf('id="people-oa"'), 'below the INSPIRE list');
+});
+
+test('Phase 17 hand check: precision per topic counts "can\'t tell" as not; only counts and precision reach the config; marks are encrypted', async () => {
+  const { precisionByTopic } = await import('../tools/supervisors-label/common.mjs');
+  const { withPrecision, pack, unpack } = await import('../tools/supervisors-label/report.mjs');
+  const people = [
+    ...Array.from({ length: 30 }, (_, i) => ({ concept: 'cold-atoms', openalex: `A${i}`, name: `Cold ${i}`, lead: i < 10 ? 0.6 : 0.3 })),
+    ...Array.from({ length: 30 }, (_, i) => ({ concept: 'stat-mech', openalex: `B${i}`, name: `Stat ${i}`, lead: 0.3 })),
+  ];
+  const marks = {};
+  people.forEach((p, i) => { if (p.concept === 'cold-atoms') marks[`cold-atoms|${p.openalex}`] = i < 24 ? 'f' : i < 27 ? 'n' : 'u'; });
+  people.slice(30, 50).forEach((p) => { marks[`stat-mech|${p.openalex}`] = 'f'; });
+  const t = precisionByTopic({ people }, marks);
+  assert.deepEqual([t['cold-atoms'].f, t['cold-atoms'].n, t['cold-atoms'].u, t['cold-atoms'].precision, t['cold-atoms'].passes], [24, 3, 3, 0.8, true], '24 of 30: exactly 80%');
+  marks['cold-atoms|A0'] = 'u';
+  assert.equal(precisionByTopic({ people }, marks)['cold-atoms'].passes, false, "one more can't tell: 23 of 30 fails");
+  assert.deepEqual([t['stat-mech'].complete, t['stat-mech'].passes], [false, false], 'not finished: never ships');
+  assert.equal(t['cold-atoms'].atLead[0.5].n, 10, 'information only: the people at a stricter lead share');
+
+  const yaml = await readFile(new URL('../config/supervisors.yaml', import.meta.url), 'utf8');
+  const out = withPrecision(yaml, t);
+  assert.match(out, /^ {2}precision:\n {4}cold-atoms: \{ sampled: 30, precision: 0\.8 \}\n {4}stat-mech: \{ sampled: 30, precision: 1 \}\n/m);
+  assert.match(out, /^ {2}ship: \[cold-atoms\]$/m);
+  assert.ok(!/Cold 1|A1\b|B1\b/.test(out), 'no names or IDs');
+  assert.equal(withPrecision(out, t), out, 'idempotent');
+  const parsed = (await import('yaml')).parse(out);
+  assert.deepEqual(parsed.openalex.ship, ['cold-atoms']);
+  assert.ok(parsed.exclude && parsed.umbrellas.length, 'the rest of the file kept');
+
+  // The marks file, encrypted with a key that stays local: the round trip gives it back; the ciphertext names nobody.
+  const dir = await mkdtemp(path.join(tmpdir(), 'marks-'));
+  const key = path.join(dir, 'k');
+  await writeFile(key, 'not-a-real-key-0123456789abcdef');
+  const plain = Buffer.from(JSON.stringify(marks));
+  const b64 = pack(plain, key);
+  assert.ok(Buffer.from(b64, 'base64').subarray(0, 8).toString() === 'Salted__');
+  assert.ok(!b64.includes('cold-atoms') && !Buffer.from(b64, 'base64').toString('latin1').includes('cold-atoms'));
+  assert.deepEqual(unpack(b64, key), plain);
 });
