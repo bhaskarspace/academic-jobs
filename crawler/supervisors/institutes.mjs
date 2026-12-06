@@ -28,7 +28,10 @@ export function makeInstitutionMatch(aliases = {}, umbrellas = []) {
   const one = (name) => {
     const parts = name.split(',').map((x) => x.trim()).filter((x) => x && !isUnit(x));
     const whole = norm(parts.join(', '));
-    const w = new Set(words(parts.join(' ')).filter((x) => x.length >= 4 && !DULL.has(x)));
+    // The words of an umbrella part ("Istituto Nazionale di Fisica Nucleare, Sezione di Trieste") say nothing about
+    // which institute: two INFN sections share them all (2026-12-06). Left out when anything else is named.
+    const own = parts.filter((x) => !umbrella.has(alias.get(norm(x)) ?? norm(x)));
+    const w = new Set(words((own.length ? own : parts).join(' ')).filter((x) => x.length >= 4 && !DULL.has(x)));
     return { key: alias.get(whole) ?? alias.get(norm(name)) ?? whole, parts: new Set(parts.map((x) => alias.get(norm(x)) ?? norm(x))), w };
   };
   // A name that is only an umbrella body ("University of California", campus not recorded) is no institute.
@@ -78,6 +81,29 @@ export function makeSameInstitute(insts, im) {
 }
 
 /**
+ * How much a paper affiliation says where a person is (decided 2026-12-06): a record under an umbrella body (an INFN
+ * section, a CNRS lab: its parent chain reaches an umbrella) or a company ranks 0; a university or institute 1. On a
+ * paper giving one person several affiliations, the best ranked counts (Calabrese: SISSA over INFN Trieste).
+ * `insts`: id -> {name, type, parent}; im: makeInstitutionMatch(aliases, umbrellas).
+ */
+export function makeAffiliationRank(insts, im) {
+  const memo = new Map();
+  return (id) => {
+    if (memo.has(id)) return memo.get(id);
+    let r = 1;
+    if (insts.get(id)?.type === 'Company') r = 0;
+    const chain = [];
+    for (let x = insts.get(id)?.parent; x && insts.has(x) && !chain.includes(x) && chain.length < 6; x = insts.get(x).parent) chain.push(x);
+    if (chain.some((x) => im.umbrellaOnly(insts.get(x)?.name))) r = 0;
+    memo.set(id, r);
+    return r;
+  };
+}
+
+/** Campus records INSPIRE names by their system and a city that is not the campus's name. */
+const CAMPUS_OF_CITY = { 'La Jolla': 'San Diego' };
+
+/**
  * The name shown for a person's institution (decided 2026-12-05: never an umbrella body). INSPIRE names some campus
  * records by the system only: "UC, Santa Barbara" has the hierarchy "University of California, Department of Physics".
  * Following parent links is right for "same institute" checks, but the page must show the most specific institution:
@@ -90,7 +116,7 @@ export function displayInstitution(rec, icn, im) {
   const name = rec?.name ?? null;
   if (name && im.sig(name).length) return name;
   const base = name ? name.split(',').map((x) => x.trim()).filter((x) => x && !isUnit(x)).join(', ') : '';
-  if (base && rec.city && !base.toLowerCase().includes(rec.city.toLowerCase())) return `${base}, ${rec.city}`;
+  if (base && rec.city && !base.toLowerCase().includes(rec.city.toLowerCase())) return `${base}, ${CAMPUS_OF_CITY[rec.city] ?? rec.city}`;
   if (icn && im.sig(icn).length) return icn;
   // A name that is all unit ("Graduate School of China Academy of Engineering Physics") names a specific place,
   // never an umbrella alone: shown as it is (Chang-Pu Sun was shown with no institution, 2026-12-06).

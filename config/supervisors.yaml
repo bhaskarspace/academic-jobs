@@ -15,15 +15,22 @@ overrides: []
 
 # umbrellas: bodies that are not one institute (a university system, an academy of institutes). A name that is only
 # one of these, after its unit parts ("Department of Physics") are dropped, matches no open position: "University of
-# California" with no campus would otherwise show every UC campus's posts. Matched on the whole name.
+# California" with no campus would otherwise show every UC campus's posts. Matched on the whole name, so INSPIRE's
+# own record names are listed beside the short ones (added 2026-12-06: INFN Trieste's parent is "Istituto Nazionale di
+# Fisica Nucleare", which "INFN" never matched). A paper affiliation under one of these (an INFN section, a CNRS lab)
+# gives way to a university or institute on the same paper (crawler/supervisors/institutes.mjs affiliationRank).
 umbrellas:
   - University of California
   - Chinese Academy of Sciences
   - University of Chinese Academy of Sciences
   - Max Planck Society
+  - Max-Planck-Gesellschaft zur Förderung der Wissenschaften e.V.
   - CNRS
+  - Centre National de la Recherche Scientifique
   - CSIC
+  - Consejo Superior de Investigaciones Científicas
   - INFN
+  - Istituto Nazionale di Fisica Nucleare
   - Russian Academy of Sciences
   - Polish Academy of Sciences
   - Helmholtz Association

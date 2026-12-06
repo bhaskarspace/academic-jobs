@@ -210,36 +210,33 @@ export function topicAffiliations(papers, who) {
   return out;
 }
 
-/** Topic papers naming one institute before the profile is overruled. */
-export const MIN_TOPIC_AFF = 2;
-
 /**
- * The most frequent institute on a list of topic papers ({id, date, ids}, newest first): records that are one
- * institute (`same`, e.g. "Yale U." and "Yale U. (main)") count together, once per paper. Ties go to the institute of
- * the newer paper. Returns {inst: a record id, n} with n >= MIN_TOPIC_AFF, or null. Duplicate papers count once.
+ * The most frequent institute on a list of topic papers ({id, date, ids}, newest first), whenever there is one
+ * (corrected 2026-12-06: no minimum; Calabrese's one affiliated superconductivity paper on a branch read left his
+ * stale profile in charge). Each paper counts once, for its best-ranked affiliation (`rank`: an INFN section gives way
+ * to SISSA on the same paper; ties to the first listed); records that are one institute (`same`) count together.
+ * Ties go to the institute of the newer paper. Returns {inst: a record id, n} or null when no paper has an affiliation.
  */
-export function topicInstitute(list = [], same = (a, b) => a === b) {
+export function topicInstitute(list = [], same = (a, b) => a === b, rank = () => 1) {
   const reps = []; // {inst, n, first}
   const seen = new Set();
   list.forEach((p, i) => {
     if (p.id && seen.has(p.id)) return;
     if (p.id) seen.add(p.id);
-    const hit = new Set();
-    for (const id of p.ids) {
-      let r = reps.find((x) => same(x.inst, id) === true);
-      if (!r) reps.push(r = { inst: id, n: 0, first: i });
-      hit.add(r);
-    }
-    for (const r of hit) r.n++;
+    if (!p.ids?.length) return;
+    const best = p.ids.reduce((b, id) => (rank(id) > rank(b) ? id : b), p.ids[0]);
+    let r = reps.find((x) => same(x.inst, best) === true);
+    if (!r) reps.push(r = { inst: best, n: 0, first: i });
+    r.n++;
   });
   const best = reps.sort((a, b) => b.n - a.n || a.first - b.first)[0];
-  return best && best.n >= MIN_TOPIC_AFF ? { inst: best.inst, n: best.n } : null;
+  return best ? { inst: best.inst, n: best.n } : null;
 }
 
 /** For one person and concept: the concept's own topic papers, else all their topic papers together. */
-export function personInstitute(byConcept = {}, concept, same) {
-  return topicInstitute(byConcept[concept] ?? [], same)
-    ?? topicInstitute(Object.values(byConcept).flat().sort((x, y) => y.date.localeCompare(x.date)), same);
+export function personInstitute(byConcept = {}, concept, same, rank) {
+  return topicInstitute(byConcept[concept] ?? [], same, rank)
+    ?? topicInstitute(Object.values(byConcept).flat().sort((x, y) => y.date.localeCompare(x.date)), same, rank);
 }
 
 /** The positions a person may be listed with, most to least preferred (kept ranks first, then "rank not recorded"). */
@@ -259,7 +256,8 @@ export const COMPANY = 'Company';
  * Where and how a person is listed for one concept (Phase 16, corrected 2026-12-05):
  *  - company: when every current position is at a company (Rigetti), the person is not listed, whatever the rank; a
  *    company post beside an academic or research one is passed over;
- *  - the institution: the most frequent one on their topic papers (`topic`, from personInstitute). When it is one of
+ *  - the institution: the most frequent one on their topic papers (`topic`, from personInstitute), whenever they give
+ *    one (corrected 2026-12-06: Calabrese at SISSA, not his profile's Pisa; Yang Qi at Fudan). When it is one of
  *    the current positions, that position is used (Devoret: Yale and UC Santa Barbara, papers at Yale). When the
  *    profile names it only in the past, the person has moved back or the profile is stale: it is shown "from recent
  *    papers" with the rank not recorded (Sato: Nagoya now, papers at YITP, Kyoto U. his PhD institute). When the

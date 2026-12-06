@@ -692,6 +692,17 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       3. **No company-only people.** Anyone whose only current positions are at companies (INSPIRE type Company) is not
          listed, whatever the rank (Silvia Zorzetti, Rigetti). A company post beside an academic or research one is set
          aside and the person listed with the other.
+      4. **Corrected again 2026-12-06 (your review of #49): the topic papers always win.** The most frequent
+         affiliation on the person's own author entry in their recent topic papers is shown whenever there is one, in
+         the profile or not; one paper is enough (the "at least 2" let stale profiles through: Pasquale Calabrese
+         showed Pisa, his papers say SISSA; Yang Qi showed Tsinghua, his papers all say Fudan, which his profile never
+         names). The profile's current institution is used only when the topic papers carry no affiliation for them.
+         An institute the profile never names only adds the person to the review file, and drops those who pass the
+         profile check solely as "mainly" (Hays, Kulikov, Cheng Li, Cochran). When one paper gives several
+         affiliations, a university or institute counts over a section of an umbrella (INFN Trieste gives way to
+         SISSA). The umbrella list now carries INSPIRE's full names ("Istituto Nazionale di Fisica Nucleare", CNRS,
+         CSIC, Max-Planck-Gesellschaft): before, two INFN sections counted as one institute. UC's La Jolla record
+         shows "University of California, San Diego".
       - The smoke test's source checks warn on one bad run of any kind ("Returned nothing", "Suspect drop", as well as
         a failed fetch): one zero-item run of nit-meghalaya-jobs failed the NIT check on 2026-12-05.
     - Acceptance: strict fixture tests for each rule on those real records and postings; a branch run on quantum chaos
