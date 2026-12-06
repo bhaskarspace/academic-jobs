@@ -284,6 +284,9 @@ if (oaOn) {
       const ins = r.orcid ? orcidToInspire.get(r.orcid) : null;
       if (excluded.has(`inspire:${ins}`)) continue;
       const sig = A.strictFaculty(r, e, { now });
+      // Never shown at an umbrella body alone (OpenAlex gives some only "State University of New York"): no place to
+      // show, so not listed (decided 2026-12-06, the rule of 2026-12-05 for INSPIRE).
+      if (sig.ok && (!r.inst?.name || im.umbrellaOnly(r.inst.name))) { sig.ok = false; sig.fails.push('umbrella'); }
       for (const f of sig.fails) fails[f] = (fails[f] ?? 0) + 1;
       // Information only (Phase 15's proxy): kept people INSPIRE also knows with a rank.
       if (sig.ok && ins && authors[ins]?.positions?.some((p) => p.rank)) { matched++; if (A.keptPosition(authors[ins])) kept++; }

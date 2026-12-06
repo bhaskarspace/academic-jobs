@@ -778,6 +778,9 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       5. **Dedupe:** an OpenAlex person is dropped only when they are in *this topic's* INSPIRE list (same ORCID, or
          name and country) or INSPIRE knows them as a student or postdoc; Phase 15 also dropped anyone INSPIRE ranked
          at all, which would have hidden people INSPIRE doesn't list for the topic.
+      6. **Never an umbrella:** an OpenAlex person whose last known institution is only an umbrella body ("State
+         University of New York", "University of Chinese Academy of Sciences") is not listed (fail reason
+         `umbrella`), as for INSPIRE since 2026-12-05; the sample is drawn after this.
     - **Cost (measured counts):** first full read about 410,000 works ≈ 2,050 calls ≈ 70 min beside INSPIRE, ≈ $0.21 plus
       author records; weekly ≈ 105 work calls and ≈ 70 author calls ≈ **$0.02**.
     - Acceptance: the per-topic precision is in the PR (counts and precision only; the marks stay local and in the
