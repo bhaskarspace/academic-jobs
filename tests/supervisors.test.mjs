@@ -435,10 +435,15 @@ test('follow-up 3 (corrected 2026-12-05): the institute on the topic papers; one
   const tp = b.latest.map((x, i) => ({ id: `p${i}`, date: x.date, ids: x.ids }));
   const topic = A.topicInstitute(tp, same);
   assert.deepEqual(topic, { inst: '1080831', n: 2 });
-  // Berlin is in neither his current nor his past positions: the profile's Cornell is kept (decided 2026-12-05: a
-  // record that may mix people is not moved on its papers), and he goes to the review file.
-  const p = A.placePerson(authors['1062363'], { topic, total: b.total, instOf, same });
-  assert.deepEqual([p.moved, p.mixed, p.norank, p.inst.country], [null, '1080831', true, 'US']);
+  // Berlin is in neither his current nor his past positions. His profile passes the topic on its own (cond-mat): a
+  // move INSPIRE hasn't recorded, so Berlin is shown "from recent papers", and he goes to the review file
+  // (decided 2026-12-06, after the branch run).
+  assert.equal(A.profileOwnPass(authors['1062363'], ['cond-mat', 'quant-ph'], 9), true);
+  const p = A.placePerson(authors['1062363'], { topic, total: b.total, instOf, same, ownProfile: true });
+  assert.deepEqual([p.moved, p.mixed, p.norank, p.rank, p.inst.country], ['1080831', '1080831', true, null, 'DE']);
+  assert.match(p.inst.name, /Freie Universit/);
+  // The same papers on a profile that passes only as "mainly" on the topic: probably someone else's; not listed.
+  assert.deepEqual(A.placePerson(authors['1062363'], { topic, total: b.total, instOf, same, ownProfile: false }), { skip: 'mixed', mixed: '1080831' });
   // A past position at the papers' institute: moved, "from recent papers", the rank not recorded (INSPIRE's rank was
   // for the other institution), and the "rank not recorded" limits apply.
   const was = { ...authors['1062363'], positions: [{ ...authors['1062363'].positions[0], rank: 'SENIOR' }], pastInst: ['902809'] };
@@ -582,7 +587,7 @@ const institutionsFixture = async () => {
   const same = makeSameInstitute(insts, im);
   const instOf = (pos) => insts.get(pos.inst) ?? null;
   const aff = A.topicAffiliations(papers, new Set(Object.keys(authors)));
-  const place = (a, concept) => A.placePerson(authors[a], { topic: A.personInstitute(aff.get(a) ?? {}, concept, same), total: 20, instOf, same });
+  const place = (a, concept, ownProfile = true) => A.placePerson(authors[a], { topic: A.personInstitute(aff.get(a) ?? {}, concept, same), total: 20, instOf, same, ownProfile });
   return { authors, insts, im, same, instOf, aff, place };
 };
 
@@ -603,11 +608,12 @@ test('2026-12-05: the institution comes from the topic papers; never an umbrella
   assert.equal(place('1048035', 'superconductivity').moved, '902943');
 
   // Jonathan Hays (1055572): QMUL hep-ex (SENIOR; past Imperial, Northwestern). The superconductivity papers on his
-  // record are at MIT LNS, someone else's: MIT is nowhere in his profile, so QMUL is kept and the record is flagged.
+  // record are at MIT LNS, someone else's: MIT is nowhere in his profile, and his hep-ex profile passes the topic only
+  // as "mainly" (7 of 13): not listed for superconductivity, and flagged for review (decided 2026-12-06).
   assert.deepEqual(A.topicInstitute(aff.get('1055572').superconductivity, same), { inst: '903016', n: 5 });
-  const hays = place('1055572', 'superconductivity');
-  assert.deepEqual([hays.moved, hays.mixed, hays.rank], [null, '903016', 'SENIOR']);
-  assert.equal(shown(hays, hays.pos), 'Queen Mary University of London, School of Physics and Astronomy');
+  const scFields = matcher.fields.superconductivity;
+  assert.deepEqual([A.profileOwnPass(authors['1055572'], scFields, 13), A.profileOk(authors['1055572'], scFields, 7, 13)], [false, true]);
+  assert.deepEqual(place('1055572', 'superconductivity', false), { skip: 'mixed', mixed: '903016' });
 
   // Michel Devoret (1967411): current SENIOR at UC Santa Barbara and at Yale. INSPIRE names the UCSB record by its
   // system only ("University of California, Department of Physics"); it was shown as "University of California".

@@ -168,7 +168,7 @@ for (const [a, rec] of Object.entries(authors)) if (rec.orcid) orcidToInspire.se
 // (not a university or research center, or under 5 recent papers); moved to their topic papers' institution; only a
 // company position (2026-12-05); topic papers at an institute the profile never names (kept, for review).
 const accuracy = Object.fromEntries(matcher.ids.map((id) => [id, { profile: 0, profileKept: 0, student: 0, norank: 0, norankType: 0, norankPapers: 0, moved: 0, company: 0, mixed: 0 }]));
-const place = (a, id) => A.placePerson(authors[a], { topic: A.personInstitute(topicAff.get(a) ?? {}, id, sameInst), total: totalsMap.get(a) ?? 0, instOf, same: sameInst });
+const place = (a, id, ownProfile) => A.placePerson(authors[a], { topic: A.personInstitute(topicAff.get(a) ?? {}, id, sameInst), total: totalsMap.get(a) ?? 0, instOf, same: sameInst, ownProfile });
 const mixed = [];
 for (const id of matcher.ids) {
   for (const [a, e] of topicBy[id]) {
@@ -177,12 +177,19 @@ for (const id of matcher.ids) {
     if (!rec?.name) continue;
     if (A.currentStudent(rec) && (rec.positions ?? []).some((p) => p.current && A.KEEP_RANKS.has(p.rank))) accuracy[id].student++;
     if (!listableSet.has(a)) continue;
-    const pl = place(a, id);
-    if (pl.skip === 'position') continue;
     const total = Math.max(e.n, totalsMap.get(a) ?? 0);
+    const pl = place(a, id, A.profileOwnPass(rec, matcher.fields[id], total));
+    if (pl.skip === 'position') continue;
     if (!A.profileOk(rec, matcher.fields[id], e.n, total)) { accuracy[id].profile++; continue; }
     if (!A.profilePass(rec.cats, matcher.fields[id])) accuracy[id].profileKept++;
     if (pl.skip === 'company') { accuracy[id].company++; continue; }
+    // Topic papers at an institute the profile never names, and a profile that passes only as "mainly" on the topic:
+    // probably someone else's papers. Not listed; for review.
+    if (pl.skip === 'mixed') {
+      accuracy[id].mixed++;
+      mixed.push({ inspire: a, name: rec.name, concept: id, papersAt: instOf({ inst: pl.mixed })?.name ?? pl.mixed, profile: displayInstitution(instOf(posOf(a)), posOf(a)?.institution, im), listed: false });
+      continue;
+    }
     if (pl.skip === 'type') { accuracy[id].norankType++; continue; }
     if (pl.skip === 'papers') { accuracy[id].norankPapers++; continue; }
     const { pos, inst, rank, norank, moved } = pl;
@@ -190,7 +197,7 @@ for (const id of matcher.ids) {
     if (moved) accuracy[id].moved++;
     if (pl.mixed) {
       accuracy[id].mixed++;
-      mixed.push({ inspire: a, name: rec.name, concept: id, papersAt: instOf({ inst: pl.mixed })?.name ?? pl.mixed, profile: displayInstitution(inst, pos.institution, im) });
+      mixed.push({ inspire: a, name: rec.name, concept: id, papersAt: instOf({ inst: pl.mixed })?.name ?? pl.mixed, profile: displayInstitution(instOf(pos), pos.institution, im), listed: true });
     }
     people[id].push(A.scrubPerson({
       key: `inspire:${a}`, src: 'inspire', name: rec.name, rank, norank: norank || null,
@@ -273,9 +280,9 @@ for (const id of matcher.ids) {
   };
   await writeJson(`out/${id}.json`, { id, label: c.label, built: now.toISOString(), since, openalexShipped: ship, people: list });
 }
-// mixed (2026-12-05): topic papers at an institute the profile never names, current or past: a record that may mix
-// people (Jonathan Hays, QMUL hep-ex, with someone else's superconductivity papers at MIT). Listed at the profile's
-// institution; report only.
+// mixed (2026-12-05/06): topic papers at an institute the profile never names, current or past. `listed: true`: shown
+// at the papers' institute (the profile passes the topic on its own: an unrecorded move); `listed: false`: not listed
+// for the topic (the profile passes only as "mainly": probably someone else's papers, Jonathan Hays).
 await writeJson('out/review.json', { built: now.toISOString(), threshold: A.REVIEW_TOTAL, people: review, mixed });
 await writeJson('out/report.json', report);
 log(`done: ${JSON.stringify(report)}`);

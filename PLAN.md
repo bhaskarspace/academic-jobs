@@ -681,10 +681,13 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
          records of one institute counted together. A current position there is used as it is (Devoret: Yale). An
          institute the profile names only in the past is shown "from recent papers", rank not recorded (Masatoshi Sato,
          1048035: Nagoya in the profile, topic papers at YITP, Kyoto U. his PhD; his latest papers overall are a mixed
-         record's). An institute the profile never names, current or past, keeps the profile's and goes to
-         `out/review.json` (`mixed`) as a possibly mixed record (Jonathan Hays, 1055572: QMUL hep-ex, someone else's
-         superconductivity papers at MIT). You chose this over moving: it also returns Piet Brouwer to Cornell (his
-         profile never names Freie Universität Berlin) until his record is fixed or an override is added. Author records
+         record's). An institute the profile never names, current or past, goes to `out/review.json` (`mixed`),
+         and (decided 2026-12-06, after the branch run flagged 25 such people): when the profile's categories pass the
+         topic on their own, it is a move INSPIRE hasn't recorded and is shown "from recent papers" (David Schuster:
+         Chicago in the profile, Stanford on his papers; Piet Brouwer: Cornell, Freie Universität Berlin); when they pass
+         only through the "mainly" exception, the topic papers are probably someone else's and the person is not listed
+         for that topic (Jonathan Hays, 1055572: QMUL hep-ex, superconductivity papers at MIT; on the branch run also
+         Shanahan, Kulikov, Cheng Li, Laird, Cochran, all hep-ex or nucl-ex profiles). Author records
          keep past institutions (`AUTHOR_VERSION` 3) and institution records their city (cache `inspire-inst:v4`).
       3. **No company-only people.** Anyone whose only current positions are at companies (INSPIRE type Company) is not
          listed, whatever the rank (Silvia Zorzetti, Rigetti). A company post beside an academic or research one is set

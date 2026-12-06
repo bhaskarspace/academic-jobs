@@ -173,6 +173,12 @@ export const THEORY_FIELDS = ['hep-th', 'gr-qc', 'math-ph', 'nucl-th', 'quant-ph
  *  - over REVIEW_TOTAL recent papers (a likely merged record), only the topic's own fields count, and the exception
  *    never applies (Jing-Xiu Wang 402, Hong-Hao Zhang 321, Xin-Yang Wang 263).
  */
+/** The profile check without the "mainly" exception: do the profile's own categories pass the topic? */
+export function profileOwnPass(rec, fields, total) {
+  if (total > REVIEW_TOTAL) return profilePass(rec?.cats, fields, { strict: true });
+  return profilePass(rec?.cats, [...new Set([...(fields ?? []), ...THEORY_FIELDS])]);
+}
+
 export function profileOk(rec, fields, n, total) {
   if (total > REVIEW_TOTAL) return profilePass(rec?.cats, fields, { strict: true });
   if (share(n, total) === 'mainly') return true;
@@ -257,13 +263,19 @@ export const COMPANY = 'Company';
  *    the current positions, that position is used (Devoret: Yale and UC Santa Barbara, papers at Yale). When the
  *    profile names it only in the past, the person has moved back or the profile is stale: it is shown "from recent
  *    papers" with the rank not recorded (Sato: Nagoya now, papers at YITP, Kyoto U. his PhD institute). When the
- *    profile never names it (current or past), the record may mix people (Hays: QMUL, someone else's papers at MIT):
- *    the profile's position is kept and the person goes to the review file (`mixed`);
+ *    profile never names it (current or past), the person goes to the review file (`mixed`) and (decided 2026-12-06,
+ *    after the branch run flagged 25): if the profile's categories pass the topic on their own (`ownProfile`), it is
+ *    a move INSPIRE hasn't recorded, shown "from recent papers" (David Schuster: Chicago in the profile, Stanford on
+ *    his papers; Piet Brouwer: Cornell, Freie Universitat Berlin); if they pass only through the "mainly" exception,
+ *    the topic papers are probably someone else's on a mixed record, and the person is not listed for the topic
+ *    (Jonathan Hays: QMUL hep-ex, superconductivity papers at MIT);
  *  - "rank not recorded" only at a University or Research Center, and with at least MIN_NORANK_PAPERS recent papers.
- * @param topic   {inst, n} or null; instOf: position -> {name, country, type}; same: two record ids -> true/false/null
- * @returns {{pos, inst, rank, norank, moved, mixed}} or {skip: 'position' | 'company' | 'type' | 'papers'}
+ * @param topic   {inst, n} or null; instOf: position -> {name, country, type}; same: two record ids -> true/false/null;
+ *                ownProfile: the profile's categories pass the topic without the "mainly" exception (profileOwnPass)
+ * @returns {{pos, inst, rank, norank, moved, mixed}} or {skip: 'position' | 'company' | 'mixed' | 'type' | 'papers'}
+ *          ({skip: 'mixed'} carries `mixed`, the papers' institute, for the review file)
  */
-export function placePerson(rec, { topic = null, total, instOf, same }) {
+export function placePerson(rec, { topic = null, total, instOf, same, ownProfile = true }) {
   if (!listedPositions(rec).length) return { skip: 'position' };
   const isCompany = (pos) => instOf(pos)?.type === COMPANY;
   const cur = current(rec);
@@ -280,7 +292,10 @@ export function placePerson(rec, { topic = null, total, instOf, same }) {
       const verdicts = known.map((k) => same(k, topic.inst));
       if (verdicts.includes(true)) moved = topic.inst;
       // No judgement when a record's name is unknown (null): nothing moved, nothing flagged.
-      else if (verdicts.length && verdicts.every((v) => v === false)) mixed = topic.inst;
+      else if (verdicts.length && verdicts.every((v) => v === false)) {
+        if (!ownProfile) return { skip: 'mixed', mixed: topic.inst };
+        moved = mixed = topic.inst;
+      }
     }
   }
   const inst = moved ? instOf({ inst: moved }) : instOf(base.pos);
