@@ -69,6 +69,67 @@
    "metadata": {
     "positions": [
      {
+      "institution": "IMSc, Chennai",
+      "current": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/902994"
+      },
+      "rank": "SENIOR"
+     },
+     {
+      "institution": "Perimeter Inst. Theor. Phys.",
+      "current": false,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/908474"
+      },
+      "rank": "POSTDOC"
+     },
+     {
+      "institution": "Rutgers U., Piscataway",
+      "current": false,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/903404"
+      },
+      "rank": "PHD"
+     }
+    ],
+    "arxiv_categories": [
+     "hep-th"
+    ],
+    "urls": [
+     {
+      "value": "http://www.imsc.res.in/users/sashok"
+     }
+    ],
+    "name": {
+     "value": "Ashok, Sujay K.",
+     "preferred_name": "Sujay K. Ashok"
+    },
+    "control_number": 1025881,
+    "ids": [
+     {
+      "schema": "ORCID",
+      "value": "0000-0002-5744-4839"
+     },
+     {
+      "schema": "INSPIRE BAI",
+      "value": "S.K.Ashok.1"
+     },
+     {
+      "schema": "INSPIRE ID",
+      "value": "INSPIRE-00438869"
+     },
+     {
+      "schema": "SPIRES",
+      "value": "HEPNAMES-493759"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "positions": [
+     {
       "institution": "Nagoya U. (main)",
       "current": true,
       "record": {
@@ -5439,6 +5500,796 @@
       }
      ],
      "earliest_date": "2021-12-03"
+    }
+   }
+  ],
+  "1025881": [
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1025881"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902994"
+         },
+         "value": "IMSc, Chennai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1232545"
+         },
+         "value": "HBNI, Mumbai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903297"
+         },
+         "value": "Turin U."
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1851088"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/986507"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "The ODE/IM correspondence relates ordinary differential equations to integrable quantum field theories in the continuum. We ask whether it extends to integrable spin chains of finite length $N$. We analyse the twisted XXZ chain at a special anisotropy and twist, focusing on states in its Lee--Yang scaling sector. Their finite-size corrections are expected to come from the Lee--Yang conformal field theory deformed by irrelevant operators, and with the help of the ODE/IM correspondence we make this deformation explicit for the energy and the local conserved charges. Near each of the two edges of"
+      }
+     ],
+     "control_number": 3233446,
+     "titles": [
+      {
+       "title": "A spin chain as a deformed conformal field theory: an ODE/IM approach"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "earliest_date": "2026-11-23"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1025881"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902994"
+         },
+         "value": "IMSc, Chennai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1232545"
+         },
+         "value": "HBNI, Mumbai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903297"
+         },
+         "value": "Turin U."
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902889"
+         },
+         "value": "INFN, Turin"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2004231"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2838336"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2639563"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/986507"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We introduce a systematic scheme for constructing the ODE/IM counterpart of generalised Gibbs ensembles, and apply it to the chiral sector of the Lee--Yang conformal field theory. We encode the chemical potentials in a deformation of the cubic oscillator, fixed order by order by requiring that the large-energy WKB period reproduces exactly the driving term of the corresponding thermodynamic Bethe ansatz equation; the subleading WKB periods then yield, as predictions, the deformed eigenvalues of the local conserved charges. We work out the spin-5 ensemble in detail for two states of the model: "
+      }
+     ],
+     "control_number": 3212818,
+     "titles": [
+      {
+       "title": "Generalised Gibbs Ensembles from the ODE/IM Correspondence: the Lee--Yang Model"
+      }
+     ],
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "earliest_date": "2026-10-07"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1025881"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902994"
+         },
+         "value": "IMSc, Chennai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1232545"
+         },
+         "value": "HBNI, Mumbai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/903297"
+         },
+         "value": "Turin U."
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902889"
+         },
+         "value": "INFN, Turin"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2180310"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2639563"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/983969"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We study modular properties of conformal field theories perturbed by holomorphic fields. We prove an asymptotic formula for the modular S-transform of a generalized partition function that includes zero modes of higher spin holomorphic currents. The derivation makes use of general properties of torus correlation functions, in particular the Zhu recursion relation. The asymptotic expansion of the modular transformed partition function takes a universal form that is determined iteratively by the second order pole coefficients in the operator product expansion of the holomorphic currents. This pr"
+      }
+     ],
+     "control_number": 3137212,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Universal modular properties of generalized Gibbs ensembles and chiral deformations"
+      },
+      {
+       "title": "Universal Modular Properties of Generalized Gibbs Ensembles and Chiral Deformations"
+      }
+     ],
+     "earliest_date": "2026-03-30"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1025881"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902994"
+         },
+         "value": "IMSc, Chennai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1232545"
+         },
+         "value": "HBNI, Mumbai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1388778"
+         },
+         "value": "NISER, Jatni"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/985614"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We enlarge the set of explicit classical solutions to the Liouville equation with three singularities to the cases with mixed hyperbolic and elliptic monodromies. We analyze the large hyperbolic monodromy limit of the solutions and the farthest geodesics looping one hyperbolic singularity. These two-dimensional geometries describe a time-symmetric spatial slice of a solution to three-dimensional general relativity. The geodesics are reinterpreted as snapshots of horizons of evolving black holes. We study the spatial slice with three horizons of very heavy black holes in some detail. We use uni"
+      }
+     ],
+     "control_number": 2928731,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th",
+        "gr-qc"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Mixed solutions to the Liouville equation"
+      },
+      {
+       "title": "Mixed Solutions to the Liouville Equation"
+      }
+     ],
+     "earliest_date": "2025-06-02"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1025881"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902994"
+         },
+         "value": "IMSc, Chennai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1232545"
+         },
+         "value": "HBNI, Mumbai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1388778"
+         },
+         "value": "NISER, Jatni"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1925778"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2180310"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2639563"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/986507"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "Two dimensional conformal field theories with the extended $ {\\mathcal{W}}_3 $ symmetry algebra have an infinite number of mutually commuting conserved charges, which are referred to as the quantum Boussinesq charges. In this work we construct local operators whose zero modes are precisely these conserved charges. For this purpose we study the higher spin conformal field theory on the torus and compute thermal correlators involving the stress tensor and the spin-3 current in a higher spin module of the $ {\\mathcal{W}}_3 $ algebra. In addition we independently obtain the excited state eigenvalu"
+      }
+     ],
+     "control_number": 2840342,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Thermal correlators and currents of the $ {\\mathcal{W}}_3 $ algebra"
+      },
+      {
+       "title": "Thermal Correlators and Currents of the $\\mathcal{W}_3$ Algebra"
+      }
+     ],
+     "earliest_date": "2024-10-15"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1025881"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902994"
+         },
+         "value": "IMSc, Chennai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1232545"
+         },
+         "value": "HBNI, Mumbai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1388778"
+         },
+         "value": "NISER, Jatni"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1925778"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2180310"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2639563"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/986507"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We study two dimensional systems with extended conformal symmetry generated by the $ \\mathcal{W} _{3}$ algebra. These are expected to have an infinite number of commuting conserved charges, which we refer to as the quantum Boussinesq charges. We compute the eigenvalues of the quantum Boussinesq charges in both the vacuum and first excited states of the higher spin module through the ODE/IM correspondence. By studying the higher spin conformal field theory on the torus, we also calculate thermal correlators involving the energy-momentum tensor and the spin-3 current by making use of the Zhu rec"
+      }
+     ],
+     "control_number": 2788816,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Integrable structure of higher spin CFT and the ODE/IM correspondence"
+      },
+      {
+       "title": "Integrable Structure of Higher Spin CFT and the ODE/IM Correspondence"
+      }
+     ],
+     "earliest_date": "2024-05-21"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1025881"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902994"
+         },
+         "value": "IMSc, Chennai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1232545"
+         },
+         "value": "HBNI, Mumbai"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/985614"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We revisit the flavored elliptic genus of the N=2 superconformal cigar model and generalize the analysis of the path integral result to the case of real central charge. It gives rise to a non-holomorphic modular covariant function generalizing completed mock modular forms. We also compute the genus for angular orbifolds of the cigar and Liouville theory and decompose it in terms of discrete and continuous contributions. The orbifolded elliptic genus at fractional level is a completed mock modular form with a shadow related to U(1) modular invariants at rational radius squared. We take the limi"
+      }
+     ],
+     "control_number": 2786605,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Orbifolded elliptic genera of non-compact models"
+      },
+      {
+       "title": "Orbifolded Elliptic Genera of Non-Compact Models"
+      }
+     ],
+     "earliest_date": "2024-05-14"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1025881"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902994"
+         },
+         "value": "IMSc, Chennai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1232545"
+         },
+         "value": "HBNI, Mumbai"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/985614"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We compute the structure constants of topological symmetric orbifold theories up to third order in the large N expansion. The leading order structure constants are dominated by topological metric contractions. The first order interactions are single cycles joining while at second order we can have double joining as well as splitting. At third order, single cycle joining obtains genus one contributions. We also compute illustrative small N structure constants. Our analysis applies to all second quantized Frobenius algebras, a large class of algebras that includes the cohomology ring of the Hilb"
+      }
+     ],
+     "control_number": 2704881,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "The operator rings of topological symmetric orbifolds and their large N limit"
+      },
+      {
+       "title": "The Operator Rings of Topological Symmetric Orbifolds and their Large N Limit"
+      }
+     ],
+     "earliest_date": "2023-09-29"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1025881"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902994"
+         },
+         "value": "IMSc, Chennai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1232545"
+         },
+         "value": "HBNI, Mumbai"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1453971"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/2667182"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1809342"
+       }
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1386436"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We study the effective gravitational couplings of four-dimensional gauge theories with eight supercharges. The class of theories we analyse are arrived at via Kaluza-Klein compactification of five-dimensional gauge theories. We consider both pure SU(N) Yang-Mills theories with Chern-Simons couplings and the conformal gauge theories with 2N fundamental flavours. The resolvent of the gauge theory plays a crucial role in the calculation of these gravitational couplings. The results obtained from the Seiberg-Witten geometry are matched against independent computations using localisation."
+      }
+     ],
+     "control_number": 2667181,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Effective gravitational couplings of Kaluza-Klein gauge theories"
+      },
+      {
+       "title": "Effective Gravitational Couplings of Kaluza-Klein Gauge Theories"
+      }
+     ],
+     "earliest_date": "2023-06-08"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1025881"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902994"
+         },
+         "value": "IMSc, Chennai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1232545"
+         },
+         "value": "HBNI, Mumbai"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/985614"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We analyze the chiral operator ring of the symmetric orbifold conformal field theory on the complex two-plane ℂ$^{2}$. We compute the large N limit of the ring and exhibit its factorized leading order behaviour. We moreover calculate all structure constants at the subleading and sub-subleading order. These features are coded as properties of the symmetric group and we review the relevant mathematical theorems on the product of conjugacy classes in the center of the group algebra. We illustrate the efficiency of the formalism by iteratively computing broad classes of higher point extremal corre"
+      }
+     ],
+     "control_number": 2643071,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "The chiral ring of a symmetric orbifold and its large N limit"
+      },
+      {
+       "title": "The Chiral Ring of a Symmetric Orbifold and its Large N Limit"
+      }
+     ],
+     "earliest_date": "2023-03-16"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1025881"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902994"
+         },
+         "value": "IMSc, Chennai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1232545"
+         },
+         "value": "HBNI, Mumbai"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/985614"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We compute the path integral for a particle on the covering group of SL(2, ℝ) using a decomposition of the Lie algebra into adjoint orbits. We thus intuitively derive the Hilbert space of the particle on the group including discrete and continuous representations. Next, we perform a Lorentzian hyperbolic orbifold of the partition function and relate it to the Euclidean BTZ partition function. We use the particle model to inform further discussion of the spectral content of the one loop vacuum amplitude for strings on BTZ black hole backgrounds. We argue that the poles in the loop integrand cod"
+      }
+     ],
+     "control_number": 2110895,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Long strings and quasinormal winding modes"
+      },
+      {
+       "title": "Long Strings and Quasinormal Winding Modes"
+      }
+     ],
+     "earliest_date": "2022-07-12"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1025881"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902994"
+         },
+         "value": "IMSc, Chennai"
+        },
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/1232545"
+         },
+         "value": "HBNI, Mumbai"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/985614"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We quantise orbits of the adjoint group action on elements of the sl Lie algebra. The path integration along elliptic slices is akin to the coadjoint orbit quantization of compact Lie groups, and the calculation of the characters of elliptic group elements proceeds along the same lines as in compact groups. The computation of the trace of hyperbolic group elements in a diagonal basis as well as the calculation of the full group action on a hyperbolic basis requires considerably more technique. We determine the action of hyperbolic one-parameter subgroups of PSL on the adjoint orbits and discus"
+      }
+     ],
+     "control_number": 2061443,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Path integrals on sl(2, R) orbits"
+      },
+      {
+       "title": "Path Integrals on sl(2,R) Orbits"
+      }
+     ],
+     "earliest_date": "2022-04-01"
+    }
+   },
+   {
+    "metadata": {
+     "authors": [
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/1025881"
+       },
+       "affiliations": [
+        {
+         "record": {
+          "$ref": "https://inspirehep.net/api/institutions/902994"
+         },
+         "value": "IMSc, Chennai"
+        }
+       ]
+      },
+      {
+       "record": {
+        "$ref": "https://inspirehep.net/api/authors/985614"
+       }
+      }
+     ],
+     "abstracts": [
+      {
+       "value": "We revisit the classical dynamics of fundamental strings in BTZ black holes with NSNS flux. We analyze probe strings in the black hole background and determine their classical energy using a Nambu–Goto action. Three-dimensional gravity has a non-local effect on the metric surrounding a massive object which can be measured by winding strings. We also study the behaviour of short and long strings in the Wess–Zumino–Witten orbifold and show that their energy matches the long string probe analysis. In the process, we fix subtleties in the Lorentzian choice of NSNS flux. In Euclidean signature, we "
+      }
+     ],
+     "control_number": 1992030,
+     "arxiv_eprints": [
+      {
+       "categories": [
+        "hep-th"
+       ]
+      }
+     ],
+     "titles": [
+      {
+       "title": "Twisted strings in three-dimensional black holes"
+      },
+      {
+       "title": "Twisted Strings in Three-dimensional Black Holes"
+      }
+     ],
+     "earliest_date": "2021-12-16"
     }
    }
   ],
@@ -12029,6 +12880,30 @@
    "metadata": {
     "addresses": [
      {
+      "country_code": "IN",
+      "cities": [
+       "Chennai"
+      ],
+      "country": "India"
+     }
+    ],
+    "institution_type": [
+     "Research Center"
+    ],
+    "legacy_ICN": "IMSc, Chennai",
+    "control_number": 902994,
+    "institution_hierarchy": [
+     {
+      "acronym": "IMSc",
+      "name": "Institute of Mathematical Sciences"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
       "country_code": "JP",
       "cities": [
        "Nagoya-shi"
@@ -12044,6 +12919,39 @@
     "institution_hierarchy": [
      {
       "name": "Nagoya University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "IN",
+      "cities": [
+       "Jatni"
+      ],
+      "country": "India"
+     }
+    ],
+    "institution_type": [
+     "Research Center"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/911617"
+      },
+      "relation": "predecessor"
+     }
+    ],
+    "legacy_ICN": "NISER, Jatni",
+    "control_number": 1388778,
+    "institution_hierarchy": [
+     {
+      "acronym": "NISER",
+      "name": "National Institute of Science Education and Research"
      }
     ]
    }
@@ -12068,6 +12976,30 @@
      {
       "acronym": "Fudan",
       "name": "Fudan University"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "IN",
+      "cities": [
+       "Mumbai"
+      ],
+      "country": "India"
+     }
+    ],
+    "institution_type": [
+     "Research Center"
+    ],
+    "legacy_ICN": "HBNI, Mumbai",
+    "control_number": 1232545,
+    "institution_hierarchy": [
+     {
+      "acronym": "HBNI",
+      "name": "Homi Bhabha National Institute"
      }
     ]
    }
@@ -12305,6 +13237,41 @@
      },
      {
       "name": "Queen Mary University of London"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "US",
+      "cities": [
+       "Piscataway"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/1269377"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Rutgers U., Piscataway",
+    "control_number": 903404,
+    "institution_hierarchy": [
+     {
+      "name": "Department of Physics and Astronomy"
+     },
+     {
+      "name": "Rutgers University"
      }
     ]
    }
@@ -12793,6 +13760,41 @@
    "metadata": {
     "addresses": [
      {
+      "country_code": "IT",
+      "cities": [
+       "Turin"
+      ],
+      "country": "Italy"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/922847"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "Turin U.",
+    "control_number": 903297,
+    "institution_hierarchy": [
+     {
+      "name": "Dipartimento di Fisica Teorica"
+     },
+     {
+      "name": "Università degli Studi di Torino"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
       "country_code": "US",
       "cities": [
        "Cambridge"
@@ -13047,6 +14049,42 @@
      {
       "country_code": "IT",
       "cities": [
+       "Turin"
+      ],
+      "country": "Italy"
+     }
+    ],
+    "institution_type": [
+     "Research Center"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/922207"
+      },
+      "relation": "parent"
+     }
+    ],
+    "legacy_ICN": "INFN, Turin",
+    "control_number": 902889,
+    "institution_hierarchy": [
+     {
+      "name": "Sezione di Torino"
+     },
+     {
+      "acronym": "INFN",
+      "name": "Istituto Nazionale di Fisica Nucleare"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "IT",
+      "cities": [
        "Trieste"
       ],
       "country": "Italy"
@@ -13209,6 +14247,47 @@
    "metadata": {
     "addresses": [
      {
+      "country_code": "IT",
+      "cities": [
+       "Rome",
+       "Frascati"
+      ],
+      "country": "Italy"
+     }
+    ],
+    "institution_type": [
+     "Research Center"
+    ],
+    "related_records": [
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/912022"
+      },
+      "relation_freetext": "obsolete"
+     },
+     {
+      "curated_relation": true,
+      "record": {
+       "$ref": "https://inspirehep.net/api/institutions/910190"
+      },
+      "relation_freetext": "obsolete"
+     }
+    ],
+    "legacy_ICN": "INFN, Italy",
+    "control_number": 922207,
+    "institution_hierarchy": [
+     {
+      "acronym": "INFN",
+      "name": "Istituto Nazionale di Fisica Nucleare"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
       "country_code": "JP",
       "cities": [
        "Saitama"
@@ -13278,6 +14357,29 @@
    "metadata": {
     "addresses": [
      {
+      "country_code": "US",
+      "cities": [
+       "New Brunswick"
+      ],
+      "country": "United States"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "Rutgers U., Piscataway (main)",
+    "control_number": 1269377,
+    "institution_hierarchy": [
+     {
+      "name": "Rutgers, The State University of New Jersey"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
       "country_code": "GB",
       "cities": [
        "London"
@@ -13293,47 +14395,6 @@
     "institution_hierarchy": [
      {
       "name": "Queen Mary University of London"
-     }
-    ]
-   }
-  },
-  {
-   "metadata": {
-    "addresses": [
-     {
-      "country_code": "IT",
-      "cities": [
-       "Rome",
-       "Frascati"
-      ],
-      "country": "Italy"
-     }
-    ],
-    "institution_type": [
-     "Research Center"
-    ],
-    "related_records": [
-     {
-      "curated_relation": true,
-      "record": {
-       "$ref": "https://inspirehep.net/api/institutions/912022"
-      },
-      "relation_freetext": "obsolete"
-     },
-     {
-      "curated_relation": true,
-      "record": {
-       "$ref": "https://inspirehep.net/api/institutions/910190"
-      },
-      "relation_freetext": "obsolete"
-     }
-    ],
-    "legacy_ICN": "INFN, Italy",
-    "control_number": 922207,
-    "institution_hierarchy": [
-     {
-      "acronym": "INFN",
-      "name": "Istituto Nazionale di Fisica Nucleare"
      }
     ]
    }
@@ -13696,6 +14757,29 @@
     "institution_hierarchy": [
      {
       "name": "University of Oxford"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "addresses": [
+     {
+      "country_code": "IT",
+      "cities": [
+       "Turin"
+      ],
+      "country": "Italy"
+     }
+    ],
+    "institution_type": [
+     "University"
+    ],
+    "legacy_ICN": "U. Turin (main)",
+    "control_number": 922847,
+    "institution_hierarchy": [
+     {
+      "name": "Università degli Studi di Torino"
      }
     ]
    }

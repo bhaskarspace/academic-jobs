@@ -702,7 +702,11 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
          affiliations, a university or institute counts over a section of an umbrella (INFN Trieste gives way to
          SISSA). The umbrella list now carries INSPIRE's full names ("Istituto Nazionale di Fisica Nucleare", CNRS,
          CSIC, Max-Planck-Gesellschaft): before, two INFN sections counted as one institute. UC's La Jolla record
-         shows "University of California, San Diego".
+         shows "University of California, San Diego". Also umbrellas (your answer, 2026-12-06): INAF, CNR (CNR-SPIN,
+         whose record has no parent link, counts as a part of CNR by its name), CEA, and the degree-granting bodies
+         HBNI (DAE institutes: IMSc, HRI, IOP, SINP) and AcSIR (CSIR labs), which ranked as a "university" would
+         replace the institute (Sujay Ashok shows IMSc). `displayNames` in `config/supervisors.yaml` shortens a name on
+         the page after the open positions are joined: "SISSA, Trieste".
       - The smoke test's source checks warn on one bad run of any kind ("Returned nothing", "Suspect drop", as well as
         a failed fetch): one zero-item run of nit-meghalaya-jobs failed the NIT check on 2026-12-05.
     - Acceptance: strict fixture tests for each rule on those real records and postings; a branch run on quantum chaos

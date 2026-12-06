@@ -31,11 +31,30 @@ umbrellas:
   - Consejo Superior de Investigaciones Científicas
   - INFN
   - Istituto Nazionale di Fisica Nucleare
+  # Added 2026-12-06 (your answer on #49): national bodies of separate institutes, and the degree-granting bodies that
+  # people list beside their own institute (HBNI for IMSc, HRI, IOP, SINP and the other DAE institutes; AcSIR for the
+  # CSIR labs), which would otherwise win as a "university" and replace the institute on the page.
+  - INAF
+  - Istituto Nazionale di Astrofisica
+  - CNR
+  - Consiglio Nazionale delle Ricerche
+  - CEA
+  - Commissariat à l’Energie Atomique
+  - Commissariat à l'Energie Atomique
+  - HBNI
+  - Homi Bhabha National Institute
+  - AcSIR
+  - Academy of Scientific and Innovative Research
   - Russian Academy of Sciences
   - Polish Academy of Sciences
   - Helmholtz Association
   - State University of New York
   - University of Texas System
+
+# displayNames: a shorter name shown on the page for an INSPIRE institution record (applied at build time, after the open
+# positions are joined, so matching is unchanged).
+displayNames:
+  Scuola Internazionale Superiore di Studi Avanzati: SISSA, Trieste
 
 # Per-concept arXiv categories for the supervisor lists only (the job search keeps concepts/physics.yaml's fields).
 # A paper counts for a concept when its primary category starts with one of these (cross-lists never count).

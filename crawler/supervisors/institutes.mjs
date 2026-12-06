@@ -49,7 +49,13 @@ export function makeInstitutionMatch(aliases = {}, umbrellas = []) {
     const all = String(s ?? '').split(';').map((x) => x.trim()).filter(Boolean).map(one);
     return all.some((x) => umbrella.has(x.key)) && !all.some((x) => x.key && !umbrella.has(x.key));
   };
-  return { sig, umbrellaOnly, same: (sa, sb) => sa.some((a) => sb.some((b) => close(a, b))) };
+  // A part of an umbrella: some comma part names an umbrella beside other parts ("Istituto SPIN, Consiglio Nazionale
+  // delle Ricerche", "Istituto Nazionale di Fisica Nucleare, Sezione di Trieste").
+  const underUmbrella = (s) => {
+    const parts = String(s ?? '').split(',').map((x) => x.trim()).filter((x) => x && !isUnit(x));
+    return parts.length > 1 && parts.some((x) => umbrella.has(alias.get(norm(x)) ?? norm(x)));
+  };
+  return { sig, umbrellaOnly, underUmbrella, same: (sa, sb) => sa.some((a) => sb.some((b) => close(a, b))) };
 }
 
 /**
@@ -82,7 +88,8 @@ export function makeSameInstitute(insts, im) {
 
 /**
  * How much a paper affiliation says where a person is (decided 2026-12-06): a record under an umbrella body (an INFN
- * section, a CNRS lab: its parent chain reaches an umbrella) or a company ranks 0; a university or institute 1. On a
+ * section, a CNRS lab: its parent chain reaches an umbrella, or its name has an umbrella part: CNR-SPIN), an umbrella
+ * itself (HBNI, AcSIR: listed beside IMSc or a CSIR lab) or a company ranks 0; a university or institute 1. On a
  * paper giving one person several affiliations, the best ranked counts (Calabrese: SISSA over INFN Trieste).
  * `insts`: id -> {name, type, parent}; im: makeInstitutionMatch(aliases, umbrellas).
  */
@@ -91,7 +98,9 @@ export function makeAffiliationRank(insts, im) {
   return (id) => {
     if (memo.has(id)) return memo.get(id);
     let r = 1;
-    if (insts.get(id)?.type === 'Company') r = 0;
+    const name = insts.get(id)?.name;
+    // A company; an umbrella itself (HBNI beside IMSc, AcSIR beside a CSIR lab); a part of one by its name (CNR-SPIN).
+    if (insts.get(id)?.type === 'Company' || im.umbrellaOnly(name) || im.underUmbrella(name)) r = 0;
     const chain = [];
     for (let x = insts.get(id)?.parent; x && insts.has(x) && !chain.includes(x) && chain.length < 6; x = insts.get(x).parent) chain.push(x);
     if (chain.some((x) => im.umbrellaOnly(insts.get(x)?.name))) r = 0;

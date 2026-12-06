@@ -37,7 +37,7 @@ export function topicJob(d, { gate = [], general = false } = {}) {
 }
 
 /** The shipped list for one concept. Pure: tested with fixtures. */
-export function shipConcept(raw, { docs, built, exclude = [], overrides = [], regions = {}, aliases = {}, umbrellas = [], openalex = true, topics = {} }) {
+export function shipConcept(raw, { docs, built, exclude = [], overrides = [], regions = {}, aliases = {}, umbrellas = [], openalex = true, topics = {}, names = {} }) {
   const regionOf = makeRegionMapper(regions);
   const ex = new Set(exclude.map(String));
   const hidden = new Set(overrides.filter((o) => o.concept === raw.id).map((o) => String(o.inspire)));
@@ -58,6 +58,8 @@ export function shipConcept(raw, { docs, built, exclude = [], overrides = [], re
     const rn = regionOf({ country: p.country });
     people.push({
       ...p,
+      // config/supervisors.yaml displayNames: a shorter name on the page, after the open positions are joined.
+      inst: (p.inst && names[p.inst]) || p.inst,
       rn: rn.length ? rn : undefined,
       jobs: jobs.slice(0, MAX_JOBS).map((d) => ({ t: d.t, u: d.u, d: d.d ?? undefined, roll: d.roll ? 1 : undefined })),
       nJobs: jobs.length || undefined,

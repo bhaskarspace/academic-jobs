@@ -696,3 +696,27 @@ test('2026-12-06: Calabrese at SISSA, Yang Qi at Fudan, Devoret at Yale; Hays st
   const infn = new Map([['1', { name: 'Istituto Nazionale di Fisica Nucleare', country: 'IT' }], ['2', { name: 'Istituto Nazionale di Fisica Nucleare, Sezione di Trieste', country: 'IT', parent: '1' }], ['3', { name: 'Istituto Nazionale di Fisica Nucleare, Sezione di Pisa', country: 'IT', parent: '1' }]]);
   assert.equal(makeSameInstitute(infn, im)('2', '3'), false);
 });
+
+test('2026-12-06: HBNI and AcSIR never replace the institute; INAF, CNR (CNR-SPIN), CEA are umbrellas; SISSA, Trieste', async () => {
+  const { authors, im, rank, same, aff, place } = await institutionsFixture();
+  // Sujay K. Ashok (1025881): SENIOR at IMSc; his papers give IMSc and HBNI (and Turin, INFN Torino on some).
+  assert.deepEqual(authors['1025881'].positions.filter((p) => p.current).map((p) => p.inst), ['902994']);
+  assert.ok(aff.get('1025881').cft.every((p) => p.ids.includes('902994') && p.ids.includes('1232545')));
+  assert.deepEqual([rank('902994'), rank('1232545')], [1, 0], 'IMSc 1, HBNI 0');
+  const ash = place('1025881', 'cft');
+  assert.deepEqual([ash.moved, ash.rank, ash.inst.name], [null, 'SENIOR', 'Institute of Mathematical Sciences']);
+  // HBNI listed first on every paper: IMSc still counts.
+  const flipped = aff.get('1025881').cft.map((p) => ({ ...p, ids: ['1232545', ...p.ids.filter((x) => x !== '1232545')] }));
+  assert.equal(A.topicInstitute(flipped, same, rank).inst, '902994');
+  // The new umbrellas, by INSPIRE's names; a part of one by its name (CNR-SPIN has no parent link).
+  for (const n of ['Homi Bhabha National Institute', 'Academy of Scientific and Innovative Research', 'Istituto Nazionale di Astrofisica', 'Consiglio Nazionale delle Ricerche', 'Commissariat à l’Energie Atomique']) assert.equal(im.umbrellaOnly(n), true, n);
+  assert.equal(im.underUmbrella('Istituto SPIN, Consiglio Nazionale delle Ricerche'), true);
+  const spin = makeAffiliationRank(new Map([['1', { name: 'Istituto SPIN, Consiglio Nazionale delle Ricerche', type: 'Research Center' }], ['2', { name: 'Università degli Studi di Salerno', type: 'University' }]]), im);
+  assert.deepEqual([spin('1'), spin('2')], [0, 1]);
+  assert.equal(im.underUmbrella('The Institute of Mathematical Sciences'), false);
+  // Display override (config/supervisors.yaml displayNames), applied after the open positions are joined.
+  const names = (await loadYaml('config/supervisors.yaml')).displayNames;
+  assert.equal(names['Scuola Internazionale Superiore di Studi Avanzati'], 'SISSA, Trieste');
+  const out = shipConcept({ id: 'x', label: 'x', built: '2026-12-06T00:00:00Z', since: '2021-12-06', people: [{ key: 'inspire:1021231', src: 'inspire', name: 'Pasquale Calabrese', inst: 'Scuola Internazionale Superiore di Studi Avanzati', country: 'IT', n: 2, total: 5, share: 'partly', latest: '2026-01-01' }] }, { docs: [], built: '2026-12-06T00:00:00Z', names });
+  assert.equal(out.people[0].inst, 'SISSA, Trieste');
+});
