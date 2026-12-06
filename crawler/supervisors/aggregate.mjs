@@ -211,11 +211,12 @@ export function topicAffiliations(papers, who) {
 }
 
 /**
- * The most frequent institute on a list of topic papers ({id, date, ids}, newest first), whenever there is one
- * (corrected 2026-12-06: no minimum; Calabrese's one affiliated superconductivity paper on a branch read left his
- * stale profile in charge). Each paper counts once, for its best-ranked affiliation (`rank`: an INFN section gives way
- * to SISSA on the same paper; ties to the first listed); records that are one institute (`same`) count together.
- * Ties go to the institute of the newer paper. Returns {inst: a record id, n} or null when no paper has an affiliation.
+ * The most frequent institute on a person's topic papers ({id, date, ids}, newest first), whenever there is one
+ * (corrected 2026-12-06: no minimum). Each paper counts once, for the person's first-listed affiliation among the
+ * best ranked (`rank`: an INFN section, HBNI or AcSIR gives way to the university or institute on the same paper).
+ * Authors list their main institute first: Pasquale Calabrese's papers give SISSA first on 35, ICTP on 13 (counting
+ * every affiliation would put him at ICTP). Records of one institute (`same`) count together; a tie goes to the
+ * institute of the newer paper. Returns {inst, n} or null when no paper has an affiliation.
  */
 export function topicInstitute(list = [], same = (a, b) => a === b, rank = () => 1) {
   const reps = []; // {inst, n, first}
@@ -233,10 +234,13 @@ export function topicInstitute(list = [], same = (a, b) => a === b, rank = () =>
   return best ? { inst: best.inst, n: best.n } : null;
 }
 
-/** For one person and concept: the concept's own topic papers, else all their topic papers together. */
+/**
+ * One institute per person: all their topic papers together, whatever the concept (corrected 2026-12-06: a concept's
+ * own few papers could be a mixed record's, Masatoshi Sato showed a RIKEN record for superconductivity and YITP for
+ * topological phases). `concept` is kept for the callers; it no longer narrows the papers.
+ */
 export function personInstitute(byConcept = {}, concept, same, rank) {
-  return topicInstitute(byConcept[concept] ?? [], same, rank)
-    ?? topicInstitute(Object.values(byConcept).flat().sort((x, y) => y.date.localeCompare(x.date)), same, rank);
+  return topicInstitute(Object.values(byConcept).flat().sort((x, y) => y.date.localeCompare(x.date)), same, rank);
 }
 
 /** The positions a person may be listed with, most to least preferred (kept ranks first, then "rank not recorded"). */

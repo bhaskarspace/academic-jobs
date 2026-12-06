@@ -698,9 +698,13 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
          showed Pisa, his papers say SISSA; Yang Qi showed Tsinghua, his papers all say Fudan, which his profile never
          names). The profile's current institution is used only when the topic papers carry no affiliation for them.
          An institute the profile never names only adds the person to the review file, and drops those who pass the
-         profile check solely as "mainly" (Hays, Kulikov, Cheng Li, Cochran). When one paper gives several
-         affiliations, a university or institute counts over a section of an umbrella (INFN Trieste gives way to
-         SISSA). The umbrella list now carries INSPIRE's full names ("Istituto Nazionale di Fisica Nucleare", CNRS,
+         profile check solely as "mainly" (Hays, Kulikov, Cheng Li, Cochran). One institute per person: all their
+         topic papers together, whatever the concept (a concept's own few papers can be a mixed record's: Sato showed a
+         RIKEN record for superconductivity). Each paper counts once, for the first-listed of the person's best
+         affiliations: a section of an umbrella, the umbrella itself (HBNI, AcSIR) or a company gives way to a
+         university or institute on the same paper, and authors list their main institute first (Calabrese: SISSA
+         first on 35 papers, ICTP on 13; counting every affiliation would show ICTP). A UC campus record is a
+         university, not an umbrella part (Zaletel showed LBNL). The umbrella list now carries INSPIRE's full names ("Istituto Nazionale di Fisica Nucleare", CNRS,
          CSIC, Max-Planck-Gesellschaft): before, two INFN sections counted as one institute. UC's La Jolla record
          shows "University of California, San Diego". Also umbrellas (your answer, 2026-12-06): INAF, CNR (CNR-SPIN,
          whose record has no parent link, counts as a part of CNR by its name), CEA, and the degree-granting bodies

@@ -87,23 +87,23 @@ export function makeSameInstitute(insts, im) {
 }
 
 /**
- * How much a paper affiliation says where a person is (decided 2026-12-06): a record under an umbrella body (an INFN
- * section, a CNRS lab: its parent chain reaches an umbrella, or its name has an umbrella part: CNR-SPIN), an umbrella
- * itself (HBNI, AcSIR: listed beside IMSc or a CSIR lab) or a company ranks 0; a university or institute 1. On a
- * paper giving one person several affiliations, the best ranked counts (Calabrese: SISSA over INFN Trieste).
+ * How much a paper affiliation says where a person is (decided 2026-12-06): 0 for an umbrella body itself (INFN, HBNI
+ * beside IMSc, AcSIR beside a CSIR lab: a top record named only as an umbrella), for a part of one that is not a
+ * university (an INFN section, a CNRS lab, CNR-SPIN: its parent chain reaches an umbrella, or its name has an umbrella
+ * part), and for a company; else 1. A campus under a university system ("University of California, Department of
+ * Physics", city Berkeley: type University) is an institute: 1 (Zaletel showed LBNL when it ranked 0).
  * `insts`: id -> {name, type, parent}; im: makeInstitutionMatch(aliases, umbrellas).
  */
 export function makeAffiliationRank(insts, im) {
   const memo = new Map();
   return (id) => {
     if (memo.has(id)) return memo.get(id);
-    let r = 1;
-    const name = insts.get(id)?.name;
-    // A company; an umbrella itself (HBNI beside IMSc, AcSIR beside a CSIR lab); a part of one by its name (CNR-SPIN).
-    if (insts.get(id)?.type === 'Company' || im.umbrellaOnly(name) || im.underUmbrella(name)) r = 0;
+    const rec = insts.get(id);
     const chain = [];
-    for (let x = insts.get(id)?.parent; x && insts.has(x) && !chain.includes(x) && chain.length < 6; x = insts.get(x).parent) chain.push(x);
-    if (chain.some((x) => im.umbrellaOnly(insts.get(x)?.name))) r = 0;
+    for (let x = rec?.parent; x && insts.has(x) && !chain.includes(x) && chain.length < 6; x = insts.get(x).parent) chain.push(x);
+    const top = im.umbrellaOnly(rec?.name) && !chain.length;
+    const part = (chain.some((x) => im.umbrellaOnly(insts.get(x)?.name)) || im.underUmbrella(rec?.name) || im.umbrellaOnly(rec?.name)) && rec?.type !== 'University';
+    const r = rec?.type === 'Company' || top || part ? 0 : 1;
     memo.set(id, r);
     return r;
   };

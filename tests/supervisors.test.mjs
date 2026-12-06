@@ -473,9 +473,8 @@ test('follow-up 3 (corrected 2026-12-05): the institute on the topic papers; one
   const ta = A.topicAffiliations(papers, new Set(['1062363'])).get('1062363');
   assert.deepEqual(Object.fromEntries(Object.entries(ta).map(([k, l]) => [k, l.map((x) => x.id)])), { localization: ['i:2', 'i:1'], chaos: ['i:2'] });
   assert.deepEqual(A.personInstitute(ta, 'localization', same), { inst: '1080831', n: 2 });
-  // chaos has one such paper, which is enough (corrected 2026-12-06); a concept with none falls back to all topic
-  // papers together (i:2 counted once).
-  assert.deepEqual(A.personInstitute(ta, 'chaos', same), { inst: '1080831', n: 1 });
+  // One institute per person (corrected 2026-12-06): every concept uses all their topic papers together (i:2 once).
+  assert.deepEqual(A.personInstitute(ta, 'chaos', same), { inst: '1080831', n: 2 });
   assert.deepEqual(A.personInstitute(ta, 'cft', same), { inst: '1080831', n: 2 });
   // INSPIRE's literature response -> the paper's aff map (Unlisted left out).
   assert.deepEqual(inspirePaper({ metadata: { control_number: 1, authors: [{ record: { $ref: 'https://inspirehep.net/api/authors/1062363' }, affiliations: [{ value: 'Unlisted, DE', record: { $ref: 'https://inspirehep.net/api/institutions/912239' } }, { value: 'Freie U., Berlin (main)', record: { $ref: 'https://inspirehep.net/api/institutions/1080831' } }] }] } }).aff, { 1062363: ['1080831'] });
@@ -671,6 +670,10 @@ test('2026-12-06: Calabrese at SISSA, Yang Qi at Fudan, Devoret at Yale; Hays st
   // "from recent papers", flagged for review; his profile passes on its own (cond-mat), so he stays listed.
   assert.equal(insts.get('902888').parent, '922207');
   assert.deepEqual([rank('902888'), rank('904416'), rank('902861')], [0, 1, 1]);
+  // His topic papers list SISSA first far more often than ICTP: SISSA (counting every affiliation, ICTP would win).
+  assert.deepEqual(A.personInstitute(aff.get('1021231'), 'superconductivity', same, rank).inst, '904416');
+  // A UC campus record (named by the system, type University) is an institute, never ranked as an umbrella part.
+  assert.equal(makeAffiliationRank(new Map([['u', { name: 'University of California', type: 'University' }], ['b', { name: 'University of California, Department of Physics', type: 'University', city: 'Berkeley', parent: 'u' }], ['l', { name: 'Lawrence Berkeley National Laboratory', type: 'Research Center' }]]), im)('b'), 1);
   assert.equal(same('902888', '903129'), false, 'INFN Trieste is not Pisa');
   const cal = place('1021231', 'superconductivity', A.profileOwnPass(authors['1021231'], matcher.fields.superconductivity, 20));
   assert.deepEqual([cal.moved, cal.mixed, cal.rank, cal.norank], ['904416', '904416', null, true]);

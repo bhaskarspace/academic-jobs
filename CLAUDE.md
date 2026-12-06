@@ -75,8 +75,9 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   windows + author records; OpenAlex condensed-matter and mathematical-physics works + authors), `aggregate.mjs` the
   pure part (concept matching with the site's matcher, on the paper's primary arXiv category only, counts, "mainly" from one third, ≥ 2 topic papers, current
   SENIOR/JUNIOR/STAFF and no current student position, or an unranked current position after a postdoc ("rank not recorded": a University or
-  Research Center, ≥ 5 recent papers); the institution from the person's topic papers whenever they give one (the most frequent, one paper enough, each paper's
-  best affiliation: a section of an umbrella gives way to a university or institute; a current position there is used, any other is shown
+  Research Center, ≥ 5 recent papers); the institution from the person's topic papers whenever they give one (all their topic papers together, one institute per person;
+  the most frequent, one paper enough, each paper once for its first-listed best affiliation: an umbrella or a section of one gives way to a
+  university or institute; a current position there is used, any other is shown
   "from recent papers" with the rank not recorded; one the profile never names also goes to `out/review.json` as `mixed`, and the person
   is not listed for the topic when the profile passes it only as "mainly"; the profile's institution only when no topic paper has an affiliation); never an umbrella body on the page (`displayInstitution`: the umbrella plus the record's city), never
   a company-only person (`crawler/supervisors/institutes.mjs`, `aggregate.mjs` `placePerson`); the profile's arXiv categories, when listed, must include one of the topic's fields
