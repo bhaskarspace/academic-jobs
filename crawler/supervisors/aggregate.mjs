@@ -217,10 +217,19 @@ export function topicAffiliations(papers, who) {
  * Authors list their main institute first: Pasquale Calabrese's papers give SISSA first on 35, ICTP on 13 (counting
  * every affiliation would put him at ICTP). A paper that gives both a Max Planck or CAS institute (`rank.peer`) and
  * another institute of the same rank counts for both, so the more frequent of the two wins (decided 2026-12-07: MPQ and
- * LMU). Records of one institute (`same`) count together; a tie goes to the institute listed first more often, then to
- * that of the newer paper. Returns {inst, n} or null when no paper has an affiliation.
+ * LMU). Records of one institute (`same`) count together; a tie goes to the institute with more papers in `wide` (the
+ * 5 years, when `list` is the last 2), then to the one listed first more often, then to that of the newer paper. Returns {inst, n} or null when no paper has an affiliation.
  */
-export function topicInstitute(list = [], same = (a, b) => a === b, rank = () => 1) {
+export function topicInstitute(list = [], same = (a, b) => a === b, rank = () => 1, wide = []) {
+  const all = countInstitutes(wide, same, rank);
+  const over = (x) => all.find((y) => same(y.inst, x.inst) === true)?.n ?? 0;
+  const best = countInstitutes(list, same, rank).map((x) => ({ ...x, wide: over(x) }))
+    .sort((a, b) => b.n - a.n || b.wide - a.wide || b.lead - a.lead || a.first - b.first)[0];
+  return best ? { inst: best.inst, n: best.n } : null;
+}
+
+/** topicInstitute's counts: [{inst, n, lead (papers listing it first), first (index of its newest paper)}]. */
+function countInstitutes(list, same, rank) {
   const reps = []; // {inst, n, lead, first}
   const seen = new Set();
   list.forEach((p, i) => {
@@ -241,8 +250,7 @@ export function topicInstitute(list = [], same = (a, b) => a === b, rank = () =>
       if (id === ids[0]) r.lead++;
     }
   });
-  const best = reps.sort((a, b) => b.n - a.n || b.lead - a.lead || a.first - b.first)[0];
-  return best ? { inst: best.inst, n: best.n } : null;
+  return reps;
 }
 
 /**
@@ -251,11 +259,12 @@ export function topicInstitute(list = [], same = (a, b) => a === b, rank = () =>
  * topological phases). `concept` is kept for the callers; it no longer narrows the papers.
  * The papers since `recentFrom` (recentFrom(now): the last 2 years) decide when any of them has an affiliation, else
  * the whole 5 years (decided 2026-12-07: David Schuster moved from Chicago to Stanford in 2023, and five years of papers
- * still gave Chicago).
+ * still gave Chicago). A tie within the 2 years goes to the institute with more papers over the 5 (Masaki Oshikawa: one
+ * recent paper at ISSP, one at Ohio State, eight at ISSP in all).
  */
 export function personInstitute(byConcept = {}, concept, same, rank, from = '') {
   const all = Object.values(byConcept).flat().sort((x, y) => y.date.localeCompare(x.date));
-  return topicInstitute(all.filter((p) => p.date >= from), same, rank) ?? topicInstitute(all, same, rank);
+  return topicInstitute(all.filter((p) => p.date >= from), same, rank, all) ?? topicInstitute(all, same, rank);
 }
 export const RECENT_YEARS = 2;
 /** The day RECENT_YEARS before `now`, YYYY-MM-DD. */

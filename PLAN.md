@@ -713,10 +713,11 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
          the page after the open positions are joined: "SISSA, Trieste".
       5. **Decided 2026-12-07 (your answers on #49).** Topic papers of the last 2 years decide first; all 5 years only
          when those carry no affiliation (David Schuster moved from Chicago to Stanford in 2023; 5 years still gave
-         Chicago). Known cost: on a mixed record whose recent topic papers are scattered, the newest wins (Sato: one
+         Chicago). A tie within the 2 years goes to the institute with more papers over the 5 (Masaki Oshikawa: ISSP, not
+         Ohio State on one paper). Known cost: on a mixed record whose recent topic papers are scattered, the newest wins (Sato: one
          paper each at four places since December 2024, so a RIKEN record instead of YITP; he is in the review file).
          Max Planck and CAS institutes rank equal to universities (`peerBodies`): a paper that gives both counts for
-         both and the more frequent wins; a tie goes to the one listed first more often. UCAS beside a CAS institute
+         both and the more frequent wins; a tie goes to the more frequent over 5 years, then the one listed first more often. UCAS beside a CAS institute
          stays an umbrella, as HBNI does. New umbrellas: IBS, IN2P3, the Czech and Austrian Academies of Sciences, RIKEN,
          CONICET, UNESP, Academia Sinica (`umbrellaRecords` names the three whose INSPIRE record has no full name); two
          IN2P3 labs (IN2P3 is itself under CNRS) are two institutes. A "Center for ..." directly under RIKEN or IBS is the

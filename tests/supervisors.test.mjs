@@ -741,6 +741,8 @@ test('2026-12-07: the last 2 years of topic papers decide, the 5 years only when
   assert.deepEqual(A.personInstitute({ x: papers }, 'x', eq, () => 1, '2024-12-07'), { inst: 'stanford', n: 3 });
   assert.deepEqual(A.personInstitute({ x: old }, 'x', eq, () => 1, '2024-12-07'), { inst: 'chicago', n: 6 });
   assert.equal(A.personInstitute({}, 'x', eq, () => 1, '2024-12-07'), null);
+  // One recent paper each at two places: the one with more papers over the 5 years, not the newer.
+  assert.deepEqual(A.personInstitute({ x: [...at('issp', '2022-01-01', '2023-01-01', '2025-02-01'), ...at('osu', '2026-02-01')] }, 'x', eq, () => 1, '2024-12-07'), { inst: 'issp', n: 1 });
 });
 
 test('2026-12-07: Max Planck and CAS institutes rank with universities, the more frequent wins; the new umbrellas', async () => {
