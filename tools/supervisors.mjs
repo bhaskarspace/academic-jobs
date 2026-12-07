@@ -37,21 +37,24 @@ export function topicJob(d, { gate = [], general = false } = {}) {
 }
 
 /** The shipped list for one concept. Pure: tested with fixtures. */
-export function shipConcept(raw, { docs, built, exclude = [], overrides = [], regions = {}, aliases = {}, umbrellas = [], openalex = true, topics = {}, names = {} }) {
+export function shipConcept(raw, { docs, built, exclude = [], overrides = [], regions = {}, aliases = {}, umbrellas = [], openalex = true, topics = {}, names = {}, bodyPostings = [] }) {
   const regionOf = makeRegionMapper(regions);
   const ex = new Set(exclude.map(String));
   const hidden = new Set(overrides.filter((o) => o.concept === raw.id).map((o) => String(o.inspire)));
   const im = makeInstitutionMatch(aliases, umbrellas);
   const day = built.slice(0, 10);
-  const open = docs.filter((d) => d.i && !isExpired(d, day) && topicJob(d, topics[raw.id])).map((d) => ({ d, s: im.sig(d.i) }));
+  const open = docs.filter((d) => d.i && !isExpired(d, day) && topicJob(d, topics[raw.id])).map((d) => ({ d, s: im.sig(d.i), body: im.bareBody(d.i) }));
+  // Bodies whose own postings are open at every centre (RIKEN's SPDR): matched by the body named in the person's institution.
+  const whole = new Set(bodyPostings.map(im.key));
   const people = [];
   for (const p of raw.people ?? []) {
     if (ex.has(p.key) || (p.inspire && ex.has(`inspire:${p.inspire}`)) || (p.openalex && ex.has(`openalex:${p.openalex}`))) continue;
     if (p.src === 'openalex' && !(openalex && raw.openalexShipped)) continue;
     if (p.inspire && hidden.has(String(p.inspire))) continue;
     const s = im.sig(p.inst);
+    const bodies = im.bodies(p.inst);
     // Same institute, and the same country when both are known (IHEP Protvino is not IHEP Beijing).
-    const jobs = p.inst ? open.filter((o) => im.same(s, o.s) && (!p.country || !o.d.c || p.country === o.d.c)).map((o) => o.d) : [];
+    const jobs = p.inst ? open.filter((o) => (im.same(s, o.s) || (whole.has(o.body) && bodies.has(o.body))) && (!p.country || !o.d.c || p.country === o.d.c)).map((o) => o.d) : [];
     // Physics and maths posts first (the people listed are physicists), then the soonest deadline.
     const field = (d) => ((d.f ?? []).some((f) => isPhysicsField(f) || f.startsWith('math')) ? 0 : 1);
     jobs.sort((a, b) => field(a) - field(b) || (a.d ?? '9999').localeCompare(b.d ?? '9999'));

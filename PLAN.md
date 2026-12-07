@@ -711,6 +711,17 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
          HBNI (DAE institutes: IMSc, HRI, IOP, SINP) and AcSIR (CSIR labs), which ranked as a "university" would
          replace the institute (Sujay Ashok shows IMSc). `displayNames` in `config/supervisors.yaml` shortens a name on
          the page after the open positions are joined: "SISSA, Trieste".
+      5. **Decided 2026-12-07 (your answers on #49).** Topic papers of the last 2 years decide first; all 5 years only
+         when those carry no affiliation (David Schuster moved from Chicago to Stanford in 2023; 5 years still gave
+         Chicago). Known cost: on a mixed record whose recent topic papers are scattered, the newest wins (Sato: one
+         paper each at four places since December 2024, so a RIKEN record instead of YITP; he is in the review file).
+         Max Planck and CAS institutes rank equal to universities (`peerBodies`): a paper that gives both counts for
+         both and the more frequent wins; a tie goes to the one listed first more often. UCAS beside a CAS institute
+         stays an umbrella, as HBNI does. New umbrellas: IBS, IN2P3, the Czech and Austrian Academies of Sciences, RIKEN,
+         CONICET, UNESP, Academia Sinica (`umbrellaRecords` names the three whose INSPIRE record has no full name); two
+         IN2P3 labs (IN2P3 is itself under CNRS) are two institutes. A "Center for ..." directly under RIKEN or IBS is the
+         institute, not a unit. `bodyPostings`: a posting by RIKEN itself (SPDR) matches people at any RIKEN centre in
+         Japan; a centre's own posting only that centre.
       - The smoke test's source checks warn on one bad run of any kind ("Returned nothing", "Suspect drop", as well as
         a failed fetch): one zero-item run of nit-meghalaya-jobs failed the NIT check on 2026-12-05.
     - Acceptance: strict fixture tests for each rule on those real records and postings; a branch run on quantum chaos

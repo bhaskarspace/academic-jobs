@@ -25,6 +25,7 @@ umbrellas:
   - University of Chinese Academy of Sciences
   - Max Planck Society
   - Max-Planck-Gesellschaft zur Förderung der Wissenschaften e.V.
+  - Max-Planck-Gesellschaft
   - CNRS
   - Centre National de la Recherche Scientifique
   - CSIC
@@ -45,11 +46,53 @@ umbrellas:
   - Homi Bhabha National Institute
   - AcSIR
   - Academy of Scientific and Innovative Research
+  # Added 2026-12-07 (your answer on #49), with INSPIRE's own names.
+  - IBS
+  - Institute for Basic Science
+  - Institute for Basic Science (IBS)
+  - IN2P3
+  - Institut National de Physique Nucléaire et de Physique des Particules
+  - Czech Academy of Sciences
+  - Academy of Sciences of the Czech Republic
+  - The Academy of Sciences of the Czech Republic
+  - Academy Sciences of the Czech Republic
+  - Austrian Academy of Sciences
+  - Österreichische Akademie der Wissenschaften
+  - Österreichische Akademie der Wissenschaft
+  - RIKEN
+  - CONICET
+  - Consejo Nacional de Investigaciones Cientificas y Tecnicas
+  - UNESP
+  - Universidade Estadual Paulista
+  - Sao Paulo State University
+  - Academia Sinica
+  # UCAS under its old name: people at a CAS institute list it as their degree-granting university.
+  - Chinese Academy of Sciences, Graduate University of Chinese Academy of Sciences
   - Russian Academy of Sciences
   - Polish Academy of Sciences
   - Helmholtz Association
   - State University of New York
   - University of Texas System
+
+# umbrellaRecords: umbrella bodies whose INSPIRE institution record has no full name, by record id, so that the records
+# under them (parent links) are recognised.
+umbrellaRecords:
+  '1297569': Institute for Basic Science
+  '909218': Universidade Estadual Paulista
+  '911949': Academia Sinica
+
+# peerBodies: umbrellas whose institutes rank equal to a university (decided 2026-12-07). A paper that gives both (MPQ
+# and LMU) counts for both, and the more frequent affiliation wins. The institutes of every other umbrella give way.
+peerBodies:
+  - Max Planck Society
+  - Max-Planck-Gesellschaft zur Förderung der Wissenschaften e.V.
+  - Max-Planck-Gesellschaft
+  - Chinese Academy of Sciences
+
+# bodyPostings: umbrellas whose own postings are open at every centre. A posting by "RIKEN" alone (SPDR) is shown to
+# people at any RIKEN centre in the same country; a posting by one centre only at that centre.
+bodyPostings:
+  - RIKEN
 
 # displayNames: a shorter name shown on the page for an INSPIRE institution record (applied at build time, after the open
 # positions are joined, so matching is unchanged).

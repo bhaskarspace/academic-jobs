@@ -215,22 +215,33 @@ export function topicAffiliations(papers, who) {
  * (corrected 2026-12-06: no minimum). Each paper counts once, for the person's first-listed affiliation among the
  * best ranked (`rank`: an INFN section, HBNI or AcSIR gives way to the university or institute on the same paper).
  * Authors list their main institute first: Pasquale Calabrese's papers give SISSA first on 35, ICTP on 13 (counting
- * every affiliation would put him at ICTP). Records of one institute (`same`) count together; a tie goes to the
- * institute of the newer paper. Returns {inst, n} or null when no paper has an affiliation.
+ * every affiliation would put him at ICTP). A paper that gives both a Max Planck or CAS institute (`rank.peer`) and
+ * another institute of the same rank counts for both, so the more frequent of the two wins (decided 2026-12-07: MPQ and
+ * LMU). Records of one institute (`same`) count together; a tie goes to the institute listed first more often, then to
+ * that of the newer paper. Returns {inst, n} or null when no paper has an affiliation.
  */
 export function topicInstitute(list = [], same = (a, b) => a === b, rank = () => 1) {
-  const reps = []; // {inst, n, first}
+  const reps = []; // {inst, n, lead, first}
   const seen = new Set();
   list.forEach((p, i) => {
     if (p.id && seen.has(p.id)) return;
     if (p.id) seen.add(p.id);
     if (!p.ids?.length) return;
-    const best = p.ids.reduce((b, id) => (rank(id) > rank(b) ? id : b), p.ids[0]);
-    let r = reps.find((x) => same(x.inst, best) === true);
-    if (!r) reps.push(r = { inst: best, n: 0, first: i });
-    r.n++;
+    const top = Math.max(...p.ids.map(rank));
+    const ids = p.ids.filter((id) => rank(id) === top);
+    const isPeer = (id) => Boolean(rank.peer?.(id));
+    const other = ids.find((id) => isPeer(id) !== isPeer(ids[0]));
+    const counted = new Set();
+    for (const id of other ? [ids[0], other] : [ids[0]]) {
+      let r = reps.find((x) => same(x.inst, id) === true);
+      if (!r) reps.push(r = { inst: id, n: 0, lead: 0, first: i });
+      if (counted.has(r)) continue;
+      counted.add(r);
+      r.n++;
+      if (id === ids[0]) r.lead++;
+    }
   });
-  const best = reps.sort((a, b) => b.n - a.n || a.first - b.first)[0];
+  const best = reps.sort((a, b) => b.n - a.n || b.lead - a.lead || a.first - b.first)[0];
   return best ? { inst: best.inst, n: best.n } : null;
 }
 
@@ -238,10 +249,21 @@ export function topicInstitute(list = [], same = (a, b) => a === b, rank = () =>
  * One institute per person: all their topic papers together, whatever the concept (corrected 2026-12-06: a concept's
  * own few papers could be a mixed record's, Masatoshi Sato showed a RIKEN record for superconductivity and YITP for
  * topological phases). `concept` is kept for the callers; it no longer narrows the papers.
+ * The papers since `recentFrom` (recentFrom(now): the last 2 years) decide when any of them has an affiliation, else
+ * the whole 5 years (decided 2026-12-07: David Schuster moved from Chicago to Stanford in 2023, and five years of papers
+ * still gave Chicago).
  */
-export function personInstitute(byConcept = {}, concept, same, rank) {
-  return topicInstitute(Object.values(byConcept).flat().sort((x, y) => y.date.localeCompare(x.date)), same, rank);
+export function personInstitute(byConcept = {}, concept, same, rank, from = '') {
+  const all = Object.values(byConcept).flat().sort((x, y) => y.date.localeCompare(x.date));
+  return topicInstitute(all.filter((p) => p.date >= from), same, rank) ?? topicInstitute(all, same, rank);
 }
+export const RECENT_YEARS = 2;
+/** The day RECENT_YEARS before `now`, YYYY-MM-DD. */
+export const recentFrom = (now = new Date()) => {
+  const d = new Date(now);
+  d.setUTCFullYear(d.getUTCFullYear() - RECENT_YEARS);
+  return d.toISOString().slice(0, 10);
+};
 
 /** The positions a person may be listed with, most to least preferred (kept ranks first, then "rank not recorded"). */
 export function listedPositions(rec) {
@@ -260,7 +282,8 @@ export const COMPANY = 'Company';
  * Where and how a person is listed for one concept (Phase 16, corrected 2026-12-05):
  *  - company: when every current position is at a company (Rigetti), the person is not listed, whatever the rank; a
  *    company post beside an academic or research one is passed over;
- *  - the institution: the most frequent one on their topic papers (`topic`, from personInstitute), whenever they give
+ *  - the institution: the most frequent one on their topic papers (`topic`, from personInstitute: the last 2 years
+ *    first), whenever they give
  *    one (corrected 2026-12-06: Calabrese at SISSA, not his profile's Pisa; Yang Qi at Fudan). When it is one of
  *    the current positions, that position is used (Devoret: Yale and UC Santa Barbara, papers at Yale). When the
  *    profile names it only in the past, the person has moved back or the profile is stale: it is shown "from recent

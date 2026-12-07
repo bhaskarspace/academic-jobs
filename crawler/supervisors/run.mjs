@@ -150,6 +150,8 @@ for (let level = 0; level < 4; level++) {
   if (!up.length) break;
   for (const [k, v] of await I.institutions(http, up, cache, log)) insts.set(k, v);
 }
+// Umbrella records INSPIRE gives no name (IBS, UNESP, Academia Sinica): named from config, so their parts are recognised.
+for (const [k, name] of Object.entries(cfg.umbrellaRecords ?? {})) if (insts.has(k) && !insts.get(k).name) insts.set(k, { ...insts.get(k), name });
 // Positions typed in without a record link, or whose record has no country: by name.
 const unlinked = [...new Set(listable.flatMap(positionsOf).filter((p) => !p.inst || !insts.get(p.inst)?.country).map((p) => p.institution).filter(Boolean))];
 const byName = await I.institutionsByName(http, unlinked, cache, log);
@@ -159,7 +161,8 @@ const instKeys = await loadYaml('config/institutions.yaml');
 const im = makeInstitutionMatch(instKeys?.aliases ?? {}, cfg.umbrellas ?? []);
 // One institute: the same record, or the matcher on names (unit parts dropped) in the same country.
 const sameInst = makeSameInstitute(insts, im);
-const affRank = makeAffiliationRank(insts, im);
+const affRank = makeAffiliationRank(insts, im, cfg.peerBodies ?? []);
+const instFrom = A.recentFrom(now);
 
 const people = Object.fromEntries(matcher.ids.map((id) => [id, []]));
 const orcidToInspire = new Map();
@@ -169,7 +172,7 @@ for (const [a, rec] of Object.entries(authors)) if (rec.orcid) orcidToInspire.se
 // (not a university or research center, or under 5 recent papers); moved to their topic papers' institution; only a
 // company position (2026-12-05); topic papers at an institute the profile never names (kept, for review).
 const accuracy = Object.fromEntries(matcher.ids.map((id) => [id, { profile: 0, profileKept: 0, student: 0, norank: 0, norankType: 0, norankPapers: 0, moved: 0, company: 0, mixed: 0 }]));
-const place = (a, id, ownProfile) => A.placePerson(authors[a], { topic: A.personInstitute(topicAff.get(a) ?? {}, id, sameInst, affRank), total: totalsMap.get(a) ?? 0, instOf, same: sameInst, ownProfile });
+const place = (a, id, ownProfile) => A.placePerson(authors[a], { topic: A.personInstitute(topicAff.get(a) ?? {}, id, sameInst, affRank, instFrom), total: totalsMap.get(a) ?? 0, instOf, same: sameInst, ownProfile });
 const mixed = [];
 for (const id of matcher.ids) {
   for (const [a, e] of topicBy[id]) {

@@ -74,7 +74,7 @@ const supCfg = (await (await import('../crawler/lib/config.mjs')).loadYaml('conf
 const sup = await writeSupervisors({
   dataDir: supervisorsDir, outDir: path.join(out, 'supervisors'), docs: idx.docs, built,
   config: {
-    exclude: supCfg.exclude ?? [], overrides: supCfg.overrides ?? [], regions: cfg.regions, aliases: cfgAll.institutions?.aliases ?? {}, umbrellas: supCfg.umbrellas ?? [], names: supCfg.displayNames ?? {},
+    exclude: supCfg.exclude ?? [], overrides: supCfg.overrides ?? [], regions: cfg.regions, aliases: cfgAll.institutions?.aliases ?? {}, umbrellas: supCfg.umbrellas ?? [], names: supCfg.displayNames ?? {}, bodyPostings: supCfg.bodyPostings ?? [],
     openalex: supCfg.openalex?.ship === true, topics: topicFields(conceptsYaml.concepts ?? {}, supCfg.concepts ?? {}),
   },
 });

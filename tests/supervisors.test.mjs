@@ -588,10 +588,10 @@ const institutionsFixture = async () => {
   const papers = Object.values(f.papers).flat().map((h) => { const p = inspirePaper(h); return { ...p, concepts: matcher.match(p) }; });
   const im = makeInstitutionMatch((await loadYaml('config/institutions.yaml')).aliases, (await loadYaml('config/supervisors.yaml')).umbrellas);
   const same = makeSameInstitute(insts, im);
-  const rank = makeAffiliationRank(insts, im);
+  const rank = makeAffiliationRank(insts, im, (await loadYaml('config/supervisors.yaml')).peerBodies);
   const instOf = (pos) => insts.get(pos.inst) ?? null;
   const aff = A.topicAffiliations(papers, new Set(Object.keys(authors)));
-  const place = (a, concept, ownProfile = true) => A.placePerson(authors[a], { topic: A.personInstitute(aff.get(a) ?? {}, concept, same, rank), total: 20, instOf, same, ownProfile });
+  const place = (a, concept, ownProfile = true, from = A.recentFrom(NOW)) => A.placePerson(authors[a], { topic: A.personInstitute(aff.get(a) ?? {}, concept, same, rank, from), total: 20, instOf, same, ownProfile });
   return { authors, insts, im, same, rank, instOf, aff, place };
 };
 
@@ -605,11 +605,15 @@ test('2026-12-05: the institution comes from the topic papers; never an umbrella
   assert.deepEqual(authors['1048035'].pastInst, ['905071', '902941']);
   assert.deepEqual(A.topicInstitute(aff.get('1048035')['topological-phases'], same), { inst: '902943', n: 4 });
   assert.equal(same('902943', '902941'), true, 'YITP and Kyoto U. share the parent Kyoto University');
-  const sato = place('1048035', 'topological-phases');
+  const sato = place('1048035', 'topological-phases', true, ''); // all 5 years
   assert.deepEqual([sato.moved, sato.mixed, sato.norank, sato.rank], ['902943', null, true, null]);
   assert.equal(shown(sato), 'Kyoto University, Yukawa Institute for Theoretical Physics');
   // His superconductivity papers carry no affiliation: all his topic papers together decide, the same institute.
-  assert.equal(place('1048035', 'superconductivity').moved, '902943');
+  assert.equal(place('1048035', 'superconductivity', true, '').moved, '902943');
+  // Known cost of "the last 2 years first" (2026-12-07): his YITP papers are from 2021-23, and since December 2024 the
+  // mixed record has one topic paper each at four places, so the newest (RIKEN, someone else's) is shown and he goes to
+  // the review file.
+  assert.deepEqual([place('1048035', 'topological-phases').moved, place('1048035', 'topological-phases').mixed], ['1185693', '1185693']);
 
   // Jonathan Hays (1055572): QMUL hep-ex (SENIOR; past Imperial, Northwestern). The superconductivity papers on his
   // record are at MIT LNS, someone else's: MIT is nowhere in his profile, and his hep-ex profile passes the topic only
@@ -722,4 +726,78 @@ test('2026-12-06: HBNI and AcSIR never replace the institute; INAF, CNR (CNR-SPI
   assert.equal(names['Scuola Internazionale Superiore di Studi Avanzati'], 'SISSA, Trieste');
   const out = shipConcept({ id: 'x', label: 'x', built: '2026-12-06T00:00:00Z', since: '2021-12-06', people: [{ key: 'inspire:1021231', src: 'inspire', name: 'Pasquale Calabrese', inst: 'Scuola Internazionale Superiore di Studi Avanzati', country: 'IT', n: 2, total: 5, share: 'partly', latest: '2026-01-01' }] }, { docs: [], built: '2026-12-06T00:00:00Z', names });
   assert.equal(out.people[0].inst, 'SISSA, Trieste');
+});
+
+// ---- Decided 2026-12-07 (#49): the last 2 years of topic papers first; Max Planck and CAS institutes equal to a
+// university; eight more umbrellas; a posting by RIKEN as a whole. ----
+test('2026-12-07: the last 2 years of topic papers decide, the 5 years only when those have no affiliation', () => {
+  assert.equal(A.recentFrom(new Date('2026-12-07T00:00:00Z')), '2024-12-07');
+  const at = (inst, ...dates) => dates.map((date) => ({ id: `${inst}${date}`, date, ids: [inst] }));
+  // David Schuster's pattern: Chicago on more papers over 5 years, Stanford on more since December 2024.
+  const old = at('chicago', '2022-01-01', '2022-03-01', '2022-06-01', '2023-01-01', '2023-05-01', '2023-09-01');
+  const papers = [...old, ...at('stanford', '2023-10-01', '2024-01-01', '2024-06-01'), ...at('chicago', '2025-01-10'), ...at('stanford', '2025-02-01', '2025-08-01', '2026-03-01')];
+  const eq = (a, b) => a === b;
+  assert.deepEqual(A.personInstitute({ x: papers }, 'x', eq, () => 1), { inst: 'chicago', n: 7 });
+  assert.deepEqual(A.personInstitute({ x: papers }, 'x', eq, () => 1, '2024-12-07'), { inst: 'stanford', n: 3 });
+  assert.deepEqual(A.personInstitute({ x: old }, 'x', eq, () => 1, '2024-12-07'), { inst: 'chicago', n: 6 });
+  assert.equal(A.personInstitute({}, 'x', eq, () => 1, '2024-12-07'), null);
+});
+
+test('2026-12-07: Max Planck and CAS institutes rank with universities, the more frequent wins; the new umbrellas', async () => {
+  const cfg = await loadYaml('config/supervisors.yaml');
+  const im = makeInstitutionMatch((await loadYaml('config/institutions.yaml')).aliases, cfg.umbrellas);
+  const R = 'Research Center', U = 'University';
+  // INSPIRE's own names, types and parent links.
+  const insts = new Map(Object.entries({
+    921767: { name: 'Max-Planck-Gesellschaft zur Förderung der Wissenschaften e.V.', type: R, country: 'DE' },
+    905027: { name: 'Max-Planck-Institut für Quantenoptik', type: R, country: 'DE', parent: '921767' },
+    1225707: { name: 'Max-Planck-Gesellschaft, Max-Planck-Institut für die Physik des Lichts', type: U, country: 'DE' },
+    lmu: { name: 'Ludwig-Maximilians-Universität München', type: U, country: 'DE' },
+    1280832: { name: 'Chinese Academy of Sciences', type: R, country: 'CN' },
+    903895: { name: 'Chinese Academy of Sciences, Institute of Theoretical Physics', type: R, country: 'CN', parent: '1280832' },
+    904492: { name: 'Chinese Academy of Sciences, Institute of Physics', type: R, country: 'CN', parent: '1280832' },
+    2694363: { name: 'University of Chinese Academy of Sciences', type: U, country: 'CN', parent: '1280832' },
+    904611: { name: 'Chinese Academy of Sciences, Graduate University of Chinese Academy of Sciences', type: U, country: 'CN', parent: '1280832' },
+    926589: { name: 'Centre National de la Recherche Scientifique', type: R, country: 'FR' },
+    903118: { name: 'Institut National de Physique Nucléaire et de Physique des Particules', type: R, country: 'FR', parent: '926589' },
+    902974: { name: 'Institut de Physique Nucléaire de Lyon', type: R, country: 'FR', parent: '903118' },
+    902828: { name: 'Laboratoire de Physique Subatomique et de Cosmologie', type: R, country: 'FR', parent: '903118' },
+    1297569: { name: cfg.umbrellaRecords['1297569'], type: R, country: 'KR' },
+    1850876: { name: 'IBS Center for Theoretical Physics of the Universe', type: null, country: 'KR', parent: '1297569' },
+    909218: { name: cfg.umbrellaRecords['909218'], type: U, country: 'BR' },
+    903185: { name: 'Universidade Estadual Paulista, Instituto de Fisica Teorica', type: U, country: 'BR', parent: '909218' },
+    1225445: { name: 'RIKEN', type: R, country: 'JP', city: 'Saitama' },
+    911022: { name: 'RIKEN, Nishina Center for Accelerator-Based Science', type: R, country: 'JP', parent: '1225445' },
+  }));
+  const rank = makeAffiliationRank(insts, im, cfg.peerBodies);
+  const same = makeSameInstitute(insts, im);
+  assert.deepEqual(['905027', '1225707', '903895', '904492', 'lmu', '903185'].map(rank), [1, 1, 1, 1, 1, 1]);
+  assert.deepEqual(['905027', '1225707', '903895', 'lmu', '903185'].map(rank.peer), [true, true, true, false, false]);
+  assert.deepEqual(['921767', '1280832', '2694363', '904611', '902974', '1850876', '911022', '1225445'].map(rank), [0, 0, 0, 0, 0, 0, 0, 0], 'bodies, UCAS, and parts of the other umbrellas');
+  // MPQ and LMU on one paper: both count, whichever is listed first; the more frequent wins.
+  const P = (...l) => l.map((ids, i) => ({ id: `p${i}`, date: `2026-0${9 - i}-01`, ids }));
+  assert.deepEqual(A.topicInstitute(P(['lmu', '905027'], ['lmu', '905027'], ['905027']), same, rank), { inst: '905027', n: 3 });
+  assert.deepEqual(A.topicInstitute(P(['905027', 'lmu'], ['905027', 'lmu'], ['lmu']), same, rank), { inst: 'lmu', n: 3 });
+  // Always both: the one listed first more often.
+  assert.deepEqual(A.topicInstitute(P(['lmu', '905027'], ['905027', 'lmu'], ['905027', 'lmu']), same, rank), { inst: '905027', n: 3 });
+  // UCAS beside a CAS institute never replaces it.
+  assert.deepEqual(A.topicInstitute(P(['2694363', '903895'], ['2694363', '903895'], ['2694363']), same, rank), { inst: '903895', n: 2 });
+  // Two labs of IN2P3 (itself under CNRS), and two CAS institutes, are different institutes.
+  assert.equal(same('902974', '902828'), false);
+  assert.equal(same('903895', '904492'), false);
+  for (const n of ['IBS', 'IN2P3', 'Czech Academy of Sciences', 'The Academy of Sciences of the Czech Republic', 'Austrian Academy of Sciences', 'Österreichische Akademie der Wissenschaft', 'RIKEN', 'CONICET', 'UNESP', 'Academia Sinica']) assert.equal(im.umbrellaOnly(n), true, n);
+  // A centre directly under RIKEN is the institute, not a unit; a department of UC still is a unit.
+  assert.equal(im.umbrellaOnly('RIKEN, Center for Emergent Matter Science'), false);
+  assert.equal(im.umbrellaOnly('University of California, Center for Cosmology'), true);
+  assert.equal(displayInstitution(insts.get('1225445'), null, im), 'RIKEN, Saitama');
+});
+
+test('2026-12-07: a posting by RIKEN itself matches every RIKEN centre; a centre\'s posting only that centre', async () => {
+  const cfg = await loadYaml('config/supervisors.yaml');
+  const doc = (t, i) => ({ t, i, u: `https://example.org/${t}`, c: 'JP', cat: ['pd:h'], f: ['cond-mat'], d: '2027-03-01' });
+  const docs = [doc('SPDR', 'RIKEN'), doc('CEMS', 'RIKEN, Center for Emergent Matter Science'), doc('Programme', 'RIKEN, Fundamental Quantum Science Program'), doc('CAS', 'Chinese Academy of Sciences')];
+  const who = (name, inst, country = 'JP') => ({ key: `inspire:${name}`, src: 'inspire', name, inst, country, n: 2, total: 5, share: 'partly', latest: '2026-01-01' });
+  const people = [who('cems', 'RIKEN, Center for Emergent Matter Science'), who('nishina', 'RIKEN, Nishina Center for Accelerator-Based Science'), who('asi', 'Advanced Science Institute, RIKEN'), who('bare', 'RIKEN, Saitama'), who('rbrc', 'RIKEN, BNL Research Center', 'US'), who('tokyo', 'University of Tokyo'), who('itp', 'Chinese Academy of Sciences, Institute of Theoretical Physics', 'JP')];
+  const out = shipConcept({ id: 'x', label: 'x', built: '2026-12-07T00:00:00Z', since: '2021-12-07', people }, { docs, built: '2026-12-07T00:00:00Z', umbrellas: cfg.umbrellas, bodyPostings: cfg.bodyPostings });
+  assert.deepEqual(Object.fromEntries(out.people.map((p) => [p.name, p.jobs.map((j) => j.t).sort()])), { cems: ['CEMS', 'SPDR'], nishina: ['SPDR'], asi: ['SPDR'], bare: ['SPDR'], rbrc: [], tokyo: [], itp: [] });
 });

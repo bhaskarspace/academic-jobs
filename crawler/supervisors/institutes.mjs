@@ -25,12 +25,21 @@ export function makeInstitutionMatch(aliases = {}, umbrellas = []) {
   const umbrella = new Set(umbrellas.map(norm));
   const alias = new Map();
   for (const [canon, vs] of Object.entries(aliases)) for (const v of [canon, ...vs]) alias.set(norm(v), norm(canon));
+  const isUmbrella = (part) => umbrella.has(alias.get(norm(part)) ?? norm(part));
+  // The comma parts that name the institute: unit parts dropped, except a "Center for …" directly under a body that is
+  // not a university ("RIKEN, Center for Emergent Matter Science"): there the centre is the institute (2026-12-07).
+  const partsOf = (name) => {
+    const raw = name.split(',').map((x) => x.trim()).filter(Boolean);
+    const parts = raw.filter((x) => !isUnit(x));
+    if (!parts.length || !parts.every((x) => isUmbrella(x) && !/universi/i.test(x))) return parts;
+    return raw.filter((x) => !isUnit(x) || /^cent(er|re) for\b/i.test(x));
+  };
   const one = (name) => {
-    const parts = name.split(',').map((x) => x.trim()).filter((x) => x && !isUnit(x));
+    const parts = partsOf(name);
     const whole = norm(parts.join(', '));
     // The words of an umbrella part ("Istituto Nazionale di Fisica Nucleare, Sezione di Trieste") say nothing about
     // which institute: two INFN sections share them all (2026-12-06). Left out when anything else is named.
-    const own = parts.filter((x) => !umbrella.has(alias.get(norm(x)) ?? norm(x)));
+    const own = parts.filter((x) => !isUmbrella(x));
     const w = new Set(words((own.length ? own : parts).join(' ')).filter((x) => x.length >= 4 && !DULL.has(x)));
     return { key: alias.get(whole) ?? alias.get(norm(name)) ?? whole, parts: new Set(parts.map((x) => alias.get(norm(x)) ?? norm(x))), w };
   };
@@ -45,24 +54,32 @@ export function makeInstitutionMatch(aliases = {}, umbrellas = []) {
   };
   // Shown at an umbrella body alone: some part names an umbrella and nothing more specific is left. A name made only
   // of unit words ("Colorado School of Mines", "Center for Free-Electron Laser Science") is not an umbrella.
-  const umbrellaOnly = (s) => {
-    const all = String(s ?? '').split(';').map((x) => x.trim()).filter(Boolean).map(one);
-    return all.some((x) => umbrella.has(x.key)) && !all.some((x) => x.key && !umbrella.has(x.key));
+  // umbrellaOf: which umbrella (its normalized name), or null.
+  const umbrellaOf = (s) => {
+    const all = String(s ?? '').split(';').map((x) => x.trim()).filter(Boolean).map(one).filter((x) => x.key);
+    return all.length && all.every((x) => umbrella.has(x.key)) ? all[0].key : null;
   };
+  const umbrellaOnly = (s) => umbrellaOf(s) !== null;
   // A part of an umbrella: some comma part names an umbrella beside other parts ("Istituto SPIN, Consiglio Nazionale
   // delle Ricerche", "Istituto Nazionale di Fisica Nucleare, Sezione di Trieste").
   const underUmbrella = (s) => {
-    const parts = String(s ?? '').split(',').map((x) => x.trim()).filter((x) => x && !isUnit(x));
-    return parts.length > 1 && parts.some((x) => umbrella.has(alias.get(norm(x)) ?? norm(x)));
+    const parts = partsOf(String(s ?? ''));
+    return parts.length > 1 && parts.some(isUmbrella);
   };
-  return { sig, umbrellaOnly, underUmbrella, same: (sa, sb) => sa.some((a) => sb.some((b) => close(a, b))) };
+  // For postings by a body as a whole (config/supervisors.yaml bodyPostings: RIKEN's SPDR): `bareBody` is the umbrella a
+  // posting's institution names with nothing beside it, `bodies` the umbrellas named in a person's institution.
+  const key = (x) => alias.get(norm(x)) ?? norm(x);
+  const bareBody = (s) => (s && isUmbrella(s) ? key(s) : null);
+  const bodies = (s) => new Set(String(s ?? '').split(/[,;]/).filter((x) => x.trim() && isUmbrella(x)).map(key));
+  return { sig, key, umbrellaOnly, umbrellaOf, underUmbrella, bareBody, bodies, same: (sa, sb) => sa.some((a) => sb.some((b) => close(a, b))) };
 }
 
 /**
  * Same institute, by INSPIRE institution record id (the stale-profile check). `insts`: id -> {name, country, parent}.
  * Each record is followed up its curated parent links to the top ("Cornell U., Phys. Dept." -> "Cornell U."); two
  * records with the same top are one institute. When the top is an umbrella body (config/supervisors.yaml umbrellas:
- * the Chinese Academy of Sciences), the level below it is compared instead, so two CAS institutes stay apart. Records
+ * the Chinese Academy of Sciences), the level below it is compared instead, so two CAS institutes stay apart; the same
+ * again when that level is itself an umbrella (IN2P3 under CNRS), unless it is a university campus. Records
  * without a link fall back to the name matcher (unit parts dropped) in the same country.
  * Returns true, false, or null when a record's name is unknown (no judgement).
  */
@@ -73,8 +90,10 @@ export function makeSameInstitute(insts, im) {
   const top = (id) => {
     const chain = [id];
     for (let x = insts.get(id)?.parent; x && insts.has(x) && !chain.includes(x) && chain.length < 6; x = insts.get(x).parent) chain.push(x);
-    const root = chain.at(-1);
-    return umbrella(root) && chain.length >= 2 ? chain.at(-2) : root;
+    let i = chain.length - 1;
+    if (i > 0 && umbrella(chain[i])) i--;
+    while (i > 0 && umbrella(chain[i]) && insts.get(chain[i])?.type !== 'University') i--;
+    return chain[i];
   };
   return (x, y) => {
     if (x === y) return true;
@@ -92,21 +111,29 @@ export function makeSameInstitute(insts, im) {
  * university (an INFN section, a CNRS lab, CNR-SPIN: its parent chain reaches an umbrella, or its name has an umbrella
  * part), and for a company; else 1. A campus under a university system ("University of California, Department of
  * Physics", city Berkeley: type University) is an institute: 1 (Zaletel showed LBNL when it ranked 0).
+ * The institutes of the bodies in `peers` (config/supervisors.yaml peerBodies: Max Planck, the Chinese Academy of
+ * Sciences) are institutes in their own right: 1, and `rank.peer(id)` is true (decided 2026-12-07; see topicInstitute).
+ * The body itself, and its degree-granting university (UCAS beside a CAS institute, as HBNI beside IMSc), stay 0.
  * `insts`: id -> {name, type, parent}; im: makeInstitutionMatch(aliases, umbrellas).
  */
-export function makeAffiliationRank(insts, im) {
+export function makeAffiliationRank(insts, im, peers = []) {
+  const peerKeys = new Set(peers.map(im.key));
   const memo = new Map();
-  return (id) => {
+  const judge = (id) => {
     if (memo.has(id)) return memo.get(id);
     const rec = insts.get(id);
     const chain = [];
     for (let x = rec?.parent; x && insts.has(x) && !chain.includes(x) && chain.length < 6; x = insts.get(x).parent) chain.push(x);
-    const top = im.umbrellaOnly(rec?.name) && !chain.length;
+    // The body itself: named as an umbrella, and not a campus or unit record of that same umbrella.
+    const self = im.umbrellaOf(rec?.name);
+    const top = self !== null && !chain.some((x) => im.umbrellaOf(insts.get(x)?.name) === self);
+    const peer = !top && rec?.type !== 'Company' && (chain.some((x) => peerKeys.has(im.umbrellaOf(insts.get(x)?.name))) || (im.underUmbrella(rec?.name) && [...im.bodies(rec.name)].some((b) => peerKeys.has(b))));
     const part = (chain.some((x) => im.umbrellaOnly(insts.get(x)?.name)) || im.underUmbrella(rec?.name) || im.umbrellaOnly(rec?.name)) && rec?.type !== 'University';
-    const r = rec?.type === 'Company' || top || part ? 0 : 1;
+    const r = { rank: rec?.type === 'Company' || top || (part && !peer) ? 0 : 1, peer };
     memo.set(id, r);
     return r;
   };
+  return Object.assign((id) => judge(id).rank, { peer: (id) => judge(id).peer });
 }
 
 /** Campus records INSPIRE names by their system and a city that is not the campus's name. */
