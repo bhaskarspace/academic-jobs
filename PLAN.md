@@ -750,6 +750,14 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       - where the categories don't decide (cond-mat, quant-ph, or both kinds listed), the jobs side's approach cues
         (`config/approach.yaml`, `search/approach.mjs`) on the titles of their recent topic papers;
       - each entry shows "theory", "experiment" or both; Any is the default.
+    - **A person's institution** (your decision, 2026-12-07; simulated on everyone in the 7 December read):
+      1. every affiliation on a paper counts, not only the first-listed (parts of an umbrella still give way);
+      2. the profile's current institute wins when it is on as many of the deciding papers as the winner, also where it gave
+         way to a university (Millis: Columbia; Marquardt: the Max Planck institute; Nucciotti: his INFN section, listed
+         again). Between two current positions the papers still choose (Devoret: Yale);
+      3. other ties: on two papers or more, the institute on the newer papers (Thomas Iadecola: Ames and Penn State 7 each of
+         11, Penn State); on one paper each, the one with more over the 5 years, as before.
+      Sen, Neupert, Nam and Finley get no rule of their own: one or two papers, or a possibly mixed record.
     - **Display override** (your decision, 2026-12-07): Masatoshi Sato (1048035) is shown at "YITP, Kyoto University" in
       every topic, because his INSPIRE record mixes several people of that name and no general rule can place him. It is an
       `overrides:` entry with `institution`; the build warns when the record changes, so it can be removed once INSPIRE

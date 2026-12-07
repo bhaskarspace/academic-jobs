@@ -217,25 +217,38 @@ export function topicAffiliations(papers, who) {
 
 /**
  * The most frequent institute on a person's topic papers ({id, date, ids}, newest first), whenever there is one
- * (corrected 2026-12-06: no minimum). Each paper counts once, for the person's first-listed affiliation among the
- * best ranked (`rank`: an INFN section, HBNI or AcSIR gives way to the university or institute on the same paper).
- * Authors list their main institute first: Pasquale Calabrese's papers give SISSA first on 35, ICTP on 13 (counting
- * every affiliation would put him at ICTP). A paper that gives both a Max Planck or CAS institute (`rank.peer`) and
- * another institute of the same rank counts for both, so the more frequent of the two wins (decided 2026-12-07: MPQ and
- * LMU). Records of one institute (`same`) count together; a tie goes to the institute with more papers in `wide` (the
- * 5 years, when `list` is the last 2), then to the one listed first more often, then to that of the newer paper. Returns {inst, n} or null when no paper has an affiliation.
+ * (corrected 2026-12-06: no minimum). Each paper counts for every institute the person gives on it (decided 2026-12-07:
+ * Iadecola's papers list Ames Laboratory before Penn State), except that an INFN section, HBNI or AcSIR gives way to a
+ * university or institute on the same paper (`rank`). Records of one institute (`same`) count together.
+ * The profile wins a tie (`profile`: the current positions' institutes, see profileInstitutes): when the winner is not one
+ * of them and one of them is on as many of the papers, counted even where it gave way (Millis: Columbia, not NYU;
+ * Marquardt: the Max Planck institute, not Erlangen; Nucciotti: his INFN section).
+ * Other ties: on two papers or more, the institute on the newer papers (Iadecola: 7 each, Penn State); on one paper, or
+ * between two current positions, the one with more papers in `wide` (the 5 years, when `list` is the last 2), then the one
+ * listed first more often, then the newer. Returns {inst, n} or null when no paper has an affiliation.
  */
-export function topicInstitute(list = [], same = (a, b) => a === b, rank = () => 1, wide = []) {
+export function topicInstitute(list = [], same = (a, b) => a === b, rank = () => 1, wide = [], profile = []) {
   const all = countInstitutes(wide, same, rank);
   const over = (x) => all.find((y) => same(y.inst, x.inst) === true)?.n ?? 0;
-  const best = countInstitutes(list, same, rank).map((x) => ({ ...x, wide: over(x) }))
-    .sort((a, b) => b.n - a.n || b.wide - a.wide || b.lead - a.lead || a.first - b.first)[0];
-  return best ? { inst: best.inst, n: best.n } : null;
+  const best = countInstitutes(list, same, rank).map((x) => ({ ...x, wide: over(x), cur: profile.some((inst) => same(inst, x.inst) === true) }))
+    .sort((a, b) => b.n - a.n || b.cur - a.cur || (a.n > 1 && !a.cur ? newer(a.at, b.at) : 0) || b.wide - a.wide || b.lead - a.lead || a.first - b.first)[0];
+  if (!best) return null;
+  if (best.cur) return { inst: best.inst, n: best.n };
+  const papers = [...new Map(list.filter((p) => p.ids?.length).map((p, i) => [p.id ?? i, p])).values()];
+  const mine = profile.map((inst) => ({ inst, n: papers.filter((p) => p.ids.some((id) => same(id, inst) === true)).length }))
+    .sort((a, b) => b.n - a.n || rank(b.inst) - rank(a.inst))[0];
+  return mine && mine.n >= best.n ? mine : { inst: best.inst, n: best.n };
 }
 
-/** topicInstitute's counts: [{inst, n, lead (papers listing it first), first (index of its newest paper)}]. */
+/** Of two equal-sized lists of paper indices (0 the newest), the one holding the newest paper the other lacks is first. */
+const newer = (a, b) => {
+  const i = a.findIndex((x, k) => x !== b[k]);
+  return i < 0 ? 0 : a[i] - b[i];
+};
+
+/** topicInstitute's counts: [{inst, n, at (its papers' indices), lead (papers listing it first), first (its newest paper)}]. */
 function countInstitutes(list, same, rank) {
-  const reps = []; // {inst, n, lead, first}
+  const reps = [];
   const seen = new Set();
   list.forEach((p, i) => {
     if (p.id && seen.has(p.id)) return;
@@ -243,15 +256,14 @@ function countInstitutes(list, same, rank) {
     if (!p.ids?.length) return;
     const top = Math.max(...p.ids.map(rank));
     const ids = p.ids.filter((id) => rank(id) === top);
-    const isPeer = (id) => Boolean(rank.peer?.(id));
-    const other = ids.find((id) => isPeer(id) !== isPeer(ids[0]));
     const counted = new Set();
-    for (const id of other ? [ids[0], other] : [ids[0]]) {
+    for (const id of ids) {
       let r = reps.find((x) => same(x.inst, id) === true);
-      if (!r) reps.push(r = { inst: id, n: 0, lead: 0, first: i });
+      if (!r) reps.push(r = { inst: id, n: 0, at: [], lead: 0, first: i });
       if (counted.has(r)) continue;
       counted.add(r);
       r.n++;
+      r.at.push(i);
       if (id === ids[0]) r.lead++;
     }
   });
@@ -264,12 +276,12 @@ function countInstitutes(list, same, rank) {
  * topological phases). `concept` is kept for the callers; it no longer narrows the papers.
  * The papers since `recentFrom` (recentFrom(now): the last 2 years) decide when any of them has an affiliation, else
  * the whole 5 years (decided 2026-12-07: David Schuster moved from Chicago to Stanford in 2023, and five years of papers
- * still gave Chicago). A tie within the 2 years goes to the institute with more papers over the 5 (Masaki Oshikawa: one
- * recent paper at ISSP, one at Ohio State, eight at ISSP in all).
+ * still gave Chicago). One recent paper each at two places: the one with more over the 5 years (Masaki Oshikawa: ISSP, not
+ * Ohio State).
  */
-export function personInstitute(byConcept = {}, concept, same, rank, from = '') {
+export function personInstitute(byConcept = {}, concept, same, rank, from = '', profile = []) {
   const all = Object.values(byConcept).flat().sort((x, y) => y.date.localeCompare(x.date));
-  return topicInstitute(all.filter((p) => p.date >= from), same, rank, all) ?? topicInstitute(all, same, rank);
+  return topicInstitute(all.filter((p) => p.date >= from), same, rank, all, profile) ?? topicInstitute(all, same, rank, [], profile);
 }
 export const RECENT_YEARS = 2;
 /** The day RECENT_YEARS before `now`, YYYY-MM-DD. */
@@ -288,6 +300,14 @@ export function listedPositions(rec) {
   if (cur.some((p) => p.rank === 'POSTDOC') || !(rec.past ?? []).includes('POSTDOC')) return [];
   return cur.filter((p) => !p.rank).map((pos) => ({ pos, norank: true }));
 }
+
+/**
+ * The institutes of the positions a person may be listed with, for the tie rule in topicInstitute: record ids, without
+ * companies and without a body that is no institute (an umbrella itself, ranked 0).
+ */
+export const profileInstitutes = (rec, { instOf, rank, umbrellaOnly }) => listedPositions(rec).map((x) => x.pos)
+  .filter((p) => p.inst && instOf(p)?.type !== COMPANY && !(rank(p.inst) === 0 && umbrellaOnly(instOf(p)?.name)))
+  .map((p) => p.inst);
 
 /** INSPIRE institution type of a company (decided 2026-12-05: a company-only current position is not listed). */
 export const COMPANY = 'Company';

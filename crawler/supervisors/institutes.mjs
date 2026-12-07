@@ -112,14 +112,14 @@ export function makeSameInstitute(insts, im) {
  * part), and for a company; else 1. A campus under a university system ("University of California, Department of
  * Physics", city Berkeley: type University) is an institute: 1 (Zaletel showed LBNL when it ranked 0).
  * The institutes of the bodies in `peers` (config/supervisors.yaml peerBodies: Max Planck, the Chinese Academy of
- * Sciences) are institutes in their own right: 1, and `rank.peer(id)` is true (decided 2026-12-07; see topicInstitute).
+ * Sciences) are institutes in their own right: 1 (decided 2026-12-07).
  * The body itself, and its degree-granting university (UCAS beside a CAS institute, as HBNI beside IMSc), stay 0.
  * `insts`: id -> {name, type, parent}; im: makeInstitutionMatch(aliases, umbrellas).
  */
 export function makeAffiliationRank(insts, im, peers = []) {
   const peerKeys = new Set(peers.map(im.key));
   const memo = new Map();
-  const judge = (id) => {
+  return (id) => {
     if (memo.has(id)) return memo.get(id);
     const rec = insts.get(id);
     const chain = [];
@@ -129,11 +129,10 @@ export function makeAffiliationRank(insts, im, peers = []) {
     const top = self !== null && !chain.some((x) => im.umbrellaOf(insts.get(x)?.name) === self);
     const peer = !top && rec?.type !== 'Company' && (chain.some((x) => peerKeys.has(im.umbrellaOf(insts.get(x)?.name))) || (im.underUmbrella(rec?.name) && [...im.bodies(rec.name)].some((b) => peerKeys.has(b))));
     const part = (chain.some((x) => im.umbrellaOnly(insts.get(x)?.name)) || im.underUmbrella(rec?.name) || im.umbrellaOnly(rec?.name)) && rec?.type !== 'University';
-    const r = { rank: rec?.type === 'Company' || top || (part && !peer) ? 0 : 1, peer };
+    const r = rec?.type === 'Company' || top || (part && !peer) ? 0 : 1;
     memo.set(id, r);
     return r;
   };
-  return Object.assign((id) => judge(id).rank, { peer: (id) => judge(id).peer });
 }
 
 /** Campus records INSPIRE names by their system and a city that is not the campus's name. */

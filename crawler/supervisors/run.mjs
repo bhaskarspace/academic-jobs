@@ -195,7 +195,7 @@ for (const [a, rec] of Object.entries(authors)) if (rec.orcid) orcidToInspire.se
 // (not a university or research center, or under 5 recent papers); moved to their topic papers' institution; only a
 // company position (2026-12-05); topic papers at an institute the profile never names (kept, for review).
 const accuracy = Object.fromEntries(matcher.ids.map((id) => [id, { profile: 0, profileKept: 0, student: 0, norank: 0, norankType: 0, norankPapers: 0, moved: 0, company: 0, mixed: 0 }]));
-const place = (a, id, ownProfile) => A.placePerson(authors[a], { topic: A.personInstitute(topicAff.get(a) ?? {}, id, sameInst, affRank, instFrom), total: totalsMap.get(a) ?? 0, instOf, same: sameInst, ownProfile });
+const place = (a, id, ownProfile) => A.placePerson(authors[a], { topic: A.personInstitute(topicAff.get(a) ?? {}, id, sameInst, affRank, instFrom, A.profileInstitutes(authors[a], { instOf, rank: affRank, umbrellaOnly: im.umbrellaOnly })), total: totalsMap.get(a) ?? 0, instOf, same: sameInst, ownProfile });
 const mixed = [];
 for (const id of matcher.ids) {
   for (const [a, e] of topicBy[id]) {
