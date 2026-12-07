@@ -3,6 +3,8 @@
 // saves screenshots. Usage: node tools/smoke.mjs [--url https://codebpr.com/academic-jobs/] [--shots DIR]
 import { loadYaml } from '../crawler/lib/config.mjs';
 import { findEmails } from './check-emails.mjs';
+import { sortStates } from './smoke-states.mjs';
+import { makeInstitutionMatch } from '../crawler/supervisors/institutes.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -267,6 +269,12 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
       // No open position joined at an umbrella body: "University of California" with no campus shows none.
       const ucs = lists.flat().filter((p) => /^University of California(, Department of [A-Za-z ]+)?$/.test(p.inst ?? ''));
       check('Phase 16: "University of California" with no campus shows no open positions (an umbrella, not an institute)', ucs.every((p) => !p.nJobs), `${ucs.length} such entries`);
+      // 2026-12-05: no entry is shown at an umbrella body (Devoret was "University of California"): code behaviour.
+      const sup = (await loadYaml('config/supervisors.yaml')) ?? {};
+      const im = makeInstitutionMatch((await loadYaml('config/institutions.yaml'))?.aliases ?? {}, sup.umbrellas ?? []);
+      const bare = lists.flat().filter((p) => !p.inst || im.umbrellaOnly(p.inst));
+      check('no supervisor is shown at an umbrella body alone or with no institution (the campus or institute is named)', bare.length === 0, bare.slice(0, 3).map((p) => `${p.name}: ${p.inst}`).join('; ') || `${lists.flat().length} entries`);
+      posted('Michel Devoret (1967411) is not shown at "University of California"', !lists.flat().some((p) => String(p.inspire) === '1967411' && /^University of California(,|$)/.test(p.inst ?? '') && !/Santa Barbara/.test(p.inst)));
     }
     check('… every entry has a "Request removal" link to the issue form', ps.every((p) => /issues\/new\?template=supervisor-removal\.yml/.test(p.removal)));
     const shares = ps.map((p) => /(\d+) of (\d+) recent papers on this topic · (mainly|partly)/.exec(p.counts)).filter(Boolean);
@@ -506,10 +514,6 @@ check('status page lists every Phase 7 institute source (crawled, partial or lin
 
 // A row may also read "Warning": one failed run (a host timeout; the previous postings are kept). That is the host, not
 // the code, so it is listed but doesn't fail; "Failed" (three runs in a row) does.
-function sortStates(ids, states) {
-  const fine = (st) => /^(OK|Link-out|Backfilling, \d+ waiting)$/.test(st ?? '');
-  return { bad: ids.filter((id) => !fine(states[id]) && states[id] !== 'Warning'), warned: ids.filter((id) => states[id] === 'Warning') };
-}
 
 // Phase 8: every IIT source (config/sources.yaml ids iit-*) is on the status page, green, backfilling,
 // or a link-out: never failing or "not crawled". Code behaviour: strict on the live site too.
@@ -518,7 +522,7 @@ function sortStates(ids, states) {
   const states = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#sources tbody tr')]
     .map((tr) => [tr.querySelector('.id')?.textContent, tr.querySelector('.pill')?.textContent]).filter(([id]) => id)));
   const { bad, warned } = sortStates(iitIds, states);
-  check('every IIT source on the status page is OK, backfilling or a link-out (one failed run: Warning)', iitIds.length >= 70 && bad.length === 0,
+  check('every IIT source on the status page is OK, backfilling or a link-out (one bad run warns)', iitIds.length >= 70 && bad.length === 0,
     `${iitIds.length} IIT sources${bad.length ? `; ${bad.map((id) => `${id}: ${states[id] ?? 'missing'}`).join(', ')}` : ''}${warned.length ? `; warning: ${warned.join(', ')}` : ''}`);
 }
 
@@ -533,7 +537,7 @@ function sortStates(ids, states) {
     .map((tr) => [tr.querySelector('.id')?.textContent, tr.querySelector('.pill')?.textContent]).filter(([id]) => id)));
   const { bad, warned } = sortStates(nitIds, states);
   const missing = NITS.filter((k) => !nitIds.some((id) => id === `nit-${k}` || id.startsWith(`nit-${k}-`)));
-  check('every NIT source on the status page is OK, backfilling or a link-out (one failed run: Warning); all 31 NITs listed', nitIds.length >= 55 && bad.length === 0 && missing.length === 0,
+  check('every NIT source on the status page is OK, backfilling or a link-out (one bad run warns); all 31 NITs listed', nitIds.length >= 55 && bad.length === 0 && missing.length === 0,
     `${nitIds.length} NIT sources${bad.length ? `; ${bad.map((id) => `${id}: ${states[id] ?? 'missing'}`).join(', ')}` : ''}${missing.length ? `; no source: ${missing.join(', ')}` : ''}${warned.length ? `; warning: ${warned.join(', ')}` : ''}`);
 }
 

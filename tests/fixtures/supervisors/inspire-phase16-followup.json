@@ -1774,6 +1774,41 @@
      },
      "updated": "2021-06-26T01:16:14.198016+00:00",
      "id": "902725"
+    },
+    {
+     "metadata": {
+      "addresses": [
+       {
+        "country_code": "NL",
+        "cities": [
+         "Leiden"
+        ],
+        "country": "Netherlands"
+       }
+      ],
+      "institution_type": [
+       "University"
+      ],
+      "related_records": [
+       {
+        "curated_relation": true,
+        "record": {
+         "$ref": "https://inspirehep.net/api/institutions/944648"
+        },
+        "relation": "parent"
+       }
+      ],
+      "legacy_ICN": "Leiden U.",
+      "control_number": 902958,
+      "institution_hierarchy": [
+       {
+        "name": "Instituut Lorentz for Theoretical Physics"
+       },
+       {
+        "name": "Universiteit Leiden"
+       }
+      ]
+     }
     }
    ],
    "total": 13

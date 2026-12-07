@@ -22,7 +22,7 @@ import { loadYaml } from '../lib/config.mjs';
 import { buildVariants } from '../../search/tokenize.js';
 import * as A from './aggregate.mjs';
 import * as I from './inspire.mjs';
-import { makeInstitutionMatch, makeSameInstitute } from './institutes.mjs';
+import { makeInstitutionMatch, makeSameInstitute, makeAffiliationRank, displayInstitution } from './institutes.mjs';
 import { OpenAlex, paperOf as oaPaper, worksFilter, shortId, redact } from './openalex.mjs';
 
 const argv = process.argv.slice(2);
@@ -121,27 +121,28 @@ for (const [id, rec] of await I.authorRecords(http, stale, { now, log })) author
 for (const a of stale) if (!authors[a] || authors[a].v !== I.AUTHOR_VERSION) authors[a] = { name: null, positions: [], urls: [], orcid: null, at: today, missing: true, v: I.AUTHOR_VERSION };
 if (!SUBSET) await writeJson('inspire/authors.json', authors);
 
-// Subset read: the share's denominator, and the affiliations on the latest papers, from one query per listable person.
-const posOf = (a) => A.listedPosition(authors[a])?.pos ?? null;
+// Subset read: the share's denominator from one query per listable person.
+const positionsOf = (a) => A.listedPositions(authors[a]).map((x) => x.pos);
+const posOf = (a) => positionsOf(a)[0] ?? null;
 const listable = [...candidates].filter((a) => posOf(a) && !excluded.has(`inspire:${a}`));
 const subsetTotals = new Map();
-let latestAff = new Map();
 if (SUBSET) {
-  for (const a of listable) {
-    const r = await I.recentOf(http, a, since);
-    subsetTotals.set(a, r.total);
-    if (r.latest.length) latestAff.set(a, r.latest);
-  }
+  for (const a of listable) subsetTotals.set(a, (await I.recentOf(http, a, since)).total);
   log(`inspire: ${subsetTotals.size} recent-paper counts`);
-} else {
-  latestAff = A.latestAffiliations(inspirePapers, new Set(listable));
 }
+// The affiliations on each listable person's topic papers, per concept (2026-12-05: the institution shown is the most
+// frequent one there, not the one on their latest papers overall).
+const listableSet = new Set(listable);
+const topicAff = A.topicAffiliations(inspirePapers, listableSet);
 const totalsMap = new Map([...candidates].map((a) => [a, (SUBSET ? subsetTotals.get(a) : inspireTotals.get(a)) ?? 0]));
 
-// Institutions: the profiles' current ones and those on the latest papers (name, country, type).
-const instCache = await readJson('institutions.json', {});
+// Institutions: the profiles' current and past ones and those on the topic papers (name, country, type, city).
+const instCache = Object.fromEntries(Object.entries(await readJson('institutions.json', {})).filter(([k]) => /^inspire-inst:v4:|^inspire-inst-name:v3:/.test(k)));
 const cache = { get: async (k) => instCache[k] ?? null, set: async (k, v) => { instCache[k] = v; } };
-const instIds = [...new Set([...listable.map((a) => posOf(a)?.inst), ...[...latestAff.values()].flatMap((l) => l.flatMap((x) => x.ids))].filter(Boolean))];
+const instIds = [...new Set([
+  ...listable.flatMap((a) => [...(authors[a].positions ?? []).map((p) => p.inst), ...(authors[a].pastInst ?? [])]),
+  ...[...topicAff.values()].flatMap((by) => Object.values(by).flat().flatMap((x) => x.ids)),
+].filter(Boolean))];
 const insts = await I.institutions(http, instIds, cache, log);
 // Their parents, up the curated links (a few levels at most), for "same institute".
 for (let level = 0; level < 4; level++) {
@@ -149,8 +150,10 @@ for (let level = 0; level < 4; level++) {
   if (!up.length) break;
   for (const [k, v] of await I.institutions(http, up, cache, log)) insts.set(k, v);
 }
+// Umbrella records INSPIRE gives no name (IBS, UNESP, Academia Sinica): named from config, so their parts are recognised.
+for (const [k, name] of Object.entries(cfg.umbrellaRecords ?? {})) if (insts.has(k) && !insts.get(k).name) insts.set(k, { ...insts.get(k), name });
 // Positions typed in without a record link, or whose record has no country: by name.
-const unlinked = [...new Set(listable.map(posOf).filter((p) => p && (!p.inst || !insts.get(p.inst)?.country)).map((p) => p.institution).filter(Boolean))];
+const unlinked = [...new Set(listable.flatMap(positionsOf).filter((p) => !p.inst || !insts.get(p.inst)?.country).map((p) => p.institution).filter(Boolean))];
 const byName = await I.institutionsByName(http, unlinked, cache, log);
 await writeJson('institutions.json', instCache);
 const instOf = (pos) => (pos.inst && insts.get(pos.inst)?.country ? insts.get(pos.inst) : null) ?? byName.get(pos.institution) ?? insts.get(pos.inst) ?? null;
@@ -158,37 +161,54 @@ const instKeys = await loadYaml('config/institutions.yaml');
 const im = makeInstitutionMatch(instKeys?.aliases ?? {}, cfg.umbrellas ?? []);
 // One institute: the same record, or the matcher on names (unit parts dropped) in the same country.
 const sameInst = makeSameInstitute(insts, im);
+const affRank = makeAffiliationRank(insts, im, cfg.peerBodies ?? []);
+const instFrom = A.recentFrom(now);
 
 const people = Object.fromEntries(matcher.ids.map((id) => [id, []]));
 const orcidToInspire = new Map();
 for (const [a, rec] of Object.entries(authors)) if (rec.orcid) orcidToInspire.set(rec.orcid, a);
 // Phase 16 counts, per concept: dropped by the profile subject check; kept by its "mainly on the topic" exception;
 // dropped as a current student (a kept rank beside it); listed as "rank not recorded"; "rank not recorded" not listed
-// (not a university or research center, or under 5 recent papers); moved to their recent papers' institution.
-const accuracy = Object.fromEntries(matcher.ids.map((id) => [id, { profile: 0, profileKept: 0, student: 0, norank: 0, norankType: 0, norankPapers: 0, moved: 0 }]));
-const placed = new Map(listable.map((a) => [a, A.placePerson(authors[a], { latest: latestAff.get(a) ?? [], total: totalsMap.get(a) ?? 0, instOf, same: sameInst })]));
-report.moved = [...placed.values()].filter((x) => x.moved).length;
+// (not a university or research center, or under 5 recent papers); moved to their topic papers' institution; only a
+// company position (2026-12-05); topic papers at an institute the profile never names (kept, for review).
+const accuracy = Object.fromEntries(matcher.ids.map((id) => [id, { profile: 0, profileKept: 0, student: 0, norank: 0, norankType: 0, norankPapers: 0, moved: 0, company: 0, mixed: 0 }]));
+const place = (a, id, ownProfile) => A.placePerson(authors[a], { topic: A.personInstitute(topicAff.get(a) ?? {}, id, sameInst, affRank, instFrom), total: totalsMap.get(a) ?? 0, instOf, same: sameInst, ownProfile });
+const mixed = [];
 for (const id of matcher.ids) {
   for (const [a, e] of topicBy[id]) {
     if (e.n < A.MIN_TOPIC || excluded.has(`inspire:${a}`)) continue;
     const rec = authors[a];
     if (!rec?.name) continue;
     if (A.currentStudent(rec) && (rec.positions ?? []).some((p) => p.current && A.KEEP_RANKS.has(p.rank))) accuracy[id].student++;
-    const place = placed.get(a);
-    if (!place || place.skip === 'position') continue;
+    if (!listableSet.has(a)) continue;
     const total = Math.max(e.n, totalsMap.get(a) ?? 0);
+    const pl = place(a, id, A.profileOwnPass(rec, matcher.fields[id], total));
+    if (pl.skip === 'position') continue;
     if (!A.profileOk(rec, matcher.fields[id], e.n, total)) { accuracy[id].profile++; continue; }
     if (!A.profilePass(rec.cats, matcher.fields[id])) accuracy[id].profileKept++;
-    if (place.skip === 'type') { accuracy[id].norankType++; continue; }
-    if (place.skip === 'papers') { accuracy[id].norankPapers++; continue; }
-    const { pos, inst, rank, norank, moved } = place;
+    if (pl.skip === 'company') { accuracy[id].company++; continue; }
+    // Topic papers at an institute the profile never names, and a profile that passes only as "mainly" on the topic:
+    // probably someone else's papers. Not listed; for review.
+    if (pl.skip === 'mixed') {
+      accuracy[id].mixed++;
+      mixed.push({ inspire: a, name: rec.name, concept: id, papersAt: instOf({ inst: pl.mixed })?.name ?? pl.mixed, profile: displayInstitution(instOf(posOf(a)), posOf(a)?.institution, im), listed: false });
+      continue;
+    }
+    if (pl.skip === 'type') { accuracy[id].norankType++; continue; }
+    if (pl.skip === 'papers') { accuracy[id].norankPapers++; continue; }
+    const { pos, inst, rank, norank, moved } = pl;
     if (norank) accuracy[id].norank++;
     if (moved) accuracy[id].moved++;
+    if (pl.mixed) {
+      accuracy[id].mixed++;
+      mixed.push({ inspire: a, name: rec.name, concept: id, papersAt: instOf({ inst: pl.mixed })?.name ?? pl.mixed, profile: displayInstitution(instOf(pos), pos.institution, im), listed: true });
+    }
     people[id].push(A.scrubPerson({
       key: `inspire:${a}`, src: 'inspire', name: rec.name, rank, norank: norank || null,
-      inst: inst?.name ?? (moved ? null : pos.institution), country: inst?.country ?? null,
-      // The profile's institution was out of date: the one on their two latest papers is shown (and used for the
-      // region and the open positions).
+      // Never an umbrella body: a campus record named by its system is shown with its city (displayInstitution).
+      inst: displayInstitution(inst, moved ? null : pos.institution, im), country: inst?.country ?? null,
+      // Their topic papers give an institute the profile names only in the past (moved back, or a stale profile):
+      // that one is shown, and used for the region and the open positions.
       fromPapers: moved ? true : null,
       n: e.n, total, share: A.share(e.n, total), latest: e.latest.slice(0, 10),
       inspire: a, home: A.safeUrl(rec.urls?.[0]), orcid: rec.orcid ?? null,
@@ -200,6 +220,8 @@ for (const id of matcher.ids) {
 const review = A.reviewList({ authors, totals: totalsMap, topics: topicBy, fields: matcher.fields });
 report.accuracy = accuracy;
 report.review = review.length;
+report.mixed = new Set(mixed.map((m) => m.inspire)).size;
+report.moved = Object.values(accuracy).reduce((n, x) => n + x.moved, 0);
 report.inspire = { papers: inspirePapers.length, requests: http.stats.requests, authorRecords: Object.keys(authors).length };
 
 // ---- OpenAlex (condensed matter, mathematical physics): authors, once its works (read above) are in ----
@@ -262,6 +284,9 @@ for (const id of matcher.ids) {
   };
   await writeJson(`out/${id}.json`, { id, label: c.label, built: now.toISOString(), since, openalexShipped: ship, people: list });
 }
-await writeJson('out/review.json', { built: now.toISOString(), threshold: A.REVIEW_TOTAL, people: review });
+// mixed (2026-12-05/06): topic papers at an institute the profile never names, current or past. `listed: true`: shown
+// at the papers' institute (the profile passes the topic on its own: an unrecorded move); `listed: false`: not listed
+// for the topic (the profile passes only as "mainly": probably someone else's papers, Jonathan Hays).
+await writeJson('out/review.json', { built: now.toISOString(), threshold: A.REVIEW_TOTAL, people: review, mixed });
 await writeJson('out/report.json', report);
 log(`done: ${JSON.stringify(report)}`);

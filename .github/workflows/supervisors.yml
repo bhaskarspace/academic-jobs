@@ -21,6 +21,10 @@ on:
         description: 'Space-separated concept ids for a subset read (branch tests); blank = all'
         type: string
         default: ''
+      openalex:
+        description: 'Read OpenAlex (off: INSPIRE only; the stored OpenAlex data is kept as it is, e.g. once the daily key budget is spent)'
+        type: boolean
+        default: true
 
 concurrency:
   group: supervisors
@@ -66,10 +70,13 @@ jobs:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           FULL: ${{ inputs.full }}
           CONCEPTS: ${{ inputs.concepts }}
+          # Scheduled runs have no inputs (null == false is true in Actions expressions): only a dispatch can turn it off.
+          NO_OPENALEX: ${{ github.event_name == 'workflow_dispatch' && inputs.openalex == false && 'true' || 'false' }}
         run: |
           ARGS="--data .supervisors"
           if [ "$FULL" = "true" ]; then ARGS="$ARGS --full"; fi
           if [ -n "$CONCEPTS" ]; then ARGS="$ARGS --concepts $(echo $CONCEPTS | tr ' ' ',')"; fi
+          if [ "$NO_OPENALEX" = "true" ]; then ARGS="$ARGS --no-openalex"; fi
           node crawler/supervisors/run.mjs $ARGS
 
       - name: No email addresses, no key
@@ -90,7 +97,7 @@ jobs:
             echo
             echo '```'
             # Phase 16: likely merged INSPIRE records (more than 150 recent papers), for review only.
-            node -e 'const r=JSON.parse(require("fs").readFileSync(".supervisors/out/review.json","utf8"));console.log(`#### Likely merged records (${r.people.length}, over ${r.threshold} recent papers): review only`);for(const p of r.people)console.log(`- [${p.name}](https://inspirehep.net/authors/${p.inspire}): ${p.total} papers; ${p.concepts.join(", ")}${p.removedByProfile.length?`; removed by the profile check from ${p.removedByProfile.join(", ")}`:""}`)' 2>/dev/null || true
+            node -e 'const r=JSON.parse(require("fs").readFileSync(".supervisors/out/review.json","utf8"));console.log(`#### Likely merged records (${r.people.length}, over ${r.threshold} recent papers): review only`);for(const p of r.people)console.log(`- [${p.name}](https://inspirehep.net/authors/${p.inspire}): ${p.total} papers; ${p.concepts.join(", ")}${p.removedByProfile.length?`; removed by the profile check from ${p.removedByProfile.join(", ")}`:""}`);const m=r.mixed??[];console.log(`#### Possibly mixed records (${m.length}): topic papers at an institute the profile never names`);for(const p of m)console.log(`- [${p.name}](https://inspirehep.net/authors/${p.inspire}), ${p.concept}: papers at ${p.papersAt}; profile ${p.profile}; ${p.listed?"listed at the papers institute":"not listed (profile passes only as mainly)"}`)' 2>/dev/null || true
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the output (branch runs)

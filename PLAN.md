@@ -670,6 +670,61 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       recent papers. The concept file's new `except:` key (supervisor lists only) stops "superconducting qubit(s)" and
       "superconducting quantum processor/computer/device/circuit/hardware/chip" counting for superconductivity; those
       papers still count for quantum information.
+    - **Corrected 2026-12-05** (after the first read with #42 and #43; you checked the superconductivity and strongly
+      correlated top 20s):
+      1. **Never an umbrella body on the page.** INSPIRE names some campus records by their system only ("UC, Santa
+         Barbara": "University of California, Department of Physics"). Parent links still decide "same institute"; the
+         page shows the umbrella with the record's city ("University of California, Santa Barbara"), else the
+         position's ICN. Michel Devoret (1967411, SENIOR at UCSB and Yale) showed as "University of California".
+      2. **The institution comes from the topic papers**, not the two latest papers overall: the most frequent
+         institute on the person's topic papers for that concept (at least 2; else all their topic papers together),
+         records of one institute counted together. A current position there is used as it is (Devoret: Yale). An
+         institute the profile names only in the past is shown "from recent papers", rank not recorded (Masatoshi Sato,
+         1048035: Nagoya in the profile, topic papers at YITP, Kyoto U. his PhD; his latest papers overall are a mixed
+         record's). An institute the profile never names, current or past, goes to `out/review.json` (`mixed`),
+         and (decided 2026-12-06, after the branch run flagged 25 such people): when the profile's categories pass the
+         topic on their own, it is a move INSPIRE hasn't recorded and is shown "from recent papers" (David Schuster:
+         Chicago in the profile, Stanford on his papers; Piet Brouwer: Cornell, Freie Universität Berlin); when they pass
+         only through the "mainly" exception, the topic papers are probably someone else's and the person is not listed
+         for that topic (Jonathan Hays, 1055572: QMUL hep-ex, superconductivity papers at MIT; on the branch run also
+         Shanahan, Kulikov, Cheng Li, Laird, Cochran, all hep-ex or nucl-ex profiles). Author records
+         keep past institutions (`AUTHOR_VERSION` 3) and institution records their city (cache `inspire-inst:v4`).
+      3. **No company-only people.** Anyone whose only current positions are at companies (INSPIRE type Company) is not
+         listed, whatever the rank (Silvia Zorzetti, Rigetti). A company post beside an academic or research one is set
+         aside and the person listed with the other.
+      4. **Corrected again 2026-12-06 (your review of #49): the topic papers always win.** The most frequent
+         affiliation on the person's own author entry in their recent topic papers is shown whenever there is one, in
+         the profile or not; one paper is enough (the "at least 2" let stale profiles through: Pasquale Calabrese
+         showed Pisa, his papers say SISSA; Yang Qi showed Tsinghua, his papers all say Fudan, which his profile never
+         names). The profile's current institution is used only when the topic papers carry no affiliation for them.
+         An institute the profile never names only adds the person to the review file, and drops those who pass the
+         profile check solely as "mainly" (Hays, Kulikov, Cheng Li, Cochran). One institute per person: all their
+         topic papers together, whatever the concept (a concept's own few papers can be a mixed record's: Sato showed a
+         RIKEN record for superconductivity). Each paper counts once, for the first-listed of the person's best
+         affiliations: a section of an umbrella, the umbrella itself (HBNI, AcSIR) or a company gives way to a
+         university or institute on the same paper, and authors list their main institute first (Calabrese: SISSA
+         first on 35 papers, ICTP on 13; counting every affiliation would show ICTP). A UC campus record is a
+         university, not an umbrella part (Zaletel showed LBNL). The umbrella list now carries INSPIRE's full names ("Istituto Nazionale di Fisica Nucleare", CNRS,
+         CSIC, Max-Planck-Gesellschaft): before, two INFN sections counted as one institute. UC's La Jolla record
+         shows "University of California, San Diego". Also umbrellas (your answer, 2026-12-06): INAF, CNR (CNR-SPIN,
+         whose record has no parent link, counts as a part of CNR by its name), CEA, and the degree-granting bodies
+         HBNI (DAE institutes: IMSc, HRI, IOP, SINP) and AcSIR (CSIR labs), which ranked as a "university" would
+         replace the institute (Sujay Ashok shows IMSc). `displayNames` in `config/supervisors.yaml` shortens a name on
+         the page after the open positions are joined: "SISSA, Trieste".
+      5. **Decided 2026-12-07 (your answers on #49).** Topic papers of the last 2 years decide first; all 5 years only
+         when those carry no affiliation (David Schuster moved from Chicago to Stanford in 2023; 5 years still gave
+         Chicago). A tie within the 2 years goes to the institute with more papers over the 5 (Masaki Oshikawa: ISSP, not
+         Ohio State on one paper). Known cost: on a mixed record whose recent topic papers are scattered, the newest wins (Sato: one
+         paper each at four places since December 2024, so a RIKEN record instead of YITP; he is in the review file).
+         Max Planck and CAS institutes rank equal to universities (`peerBodies`): a paper that gives both counts for
+         both and the more frequent wins; a tie goes to the more frequent over 5 years, then the one listed first more often. UCAS beside a CAS institute
+         stays an umbrella, as HBNI does. New umbrellas: IBS, IN2P3, the Czech and Austrian Academies of Sciences, RIKEN,
+         CONICET, UNESP, Academia Sinica (`umbrellaRecords` names the three whose INSPIRE record has no full name); two
+         IN2P3 labs (IN2P3 is itself under CNRS) are two institutes. A "Center for ..." directly under RIKEN or IBS is the
+         institute, not a unit. `bodyPostings`: a posting by RIKEN itself (SPDR) matches people at any RIKEN centre in
+         Japan; a centre's own posting only that centre.
+      - The smoke test's source checks warn on one bad run of any kind ("Returned nothing", "Suspect drop", as well as
+        a failed fetch): one zero-item run of nit-meghalaya-jobs failed the NIT check on 2026-12-05.
     - Acceptance: strict fixture tests for each rule on those real records and postings; a branch run on quantum chaos
       and localization with the list changes in the PR; live smoke checks that Wang, Tang and Basu are not listed and
       that "University of California" without a campus shows no open positions.

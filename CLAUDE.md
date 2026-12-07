@@ -75,11 +75,15 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   windows + author records; OpenAlex condensed-matter and mathematical-physics works + authors), `aggregate.mjs` the
   pure part (concept matching with the site's matcher, on the paper's primary arXiv category only, counts, "mainly" from one third, ≥ 2 topic papers, current
   SENIOR/JUNIOR/STAFF and no current student position, or an unranked current position after a postdoc ("rank not recorded": a University or
-  Research Center, ≥ 5 recent papers); the institution on both latest papers when it differs from the profile's ("from recent papers", rank then
-  not recorded; `crawler/supervisors/institutes.mjs`); the profile's arXiv categories, when listed, must include one of the topic's fields
+  Research Center, ≥ 5 recent papers); the institution from the person's topic papers whenever they give one (all their topic papers together, one institute per person;
+  the last 2 years' papers first, all 5 years only when those give none; the most frequent, one paper enough, each paper once for its first-listed best affiliation: an umbrella or a section of one gives way to a
+  university or institute, except that `peerBodies:` institutes (Max Planck, CAS) rank equal and a paper giving both counts for both; a current position there is used, any other is shown
+  "from recent papers" with the rank not recorded; one the profile never names also goes to `out/review.json` as `mixed`, and the person
+  is not listed for the topic when the profile passes it only as "mainly"; the profile's institution only when no topic paper has an affiliation); never an umbrella body on the page (`displayInstitution`: the umbrella plus the record's city), never
+  a company-only person (`crawler/supervisors/institutes.mjs`, `aggregate.mjs` `placePerson`); the profile's arXiv categories, when listed, must include one of the topic's fields
   or a neighbouring theory field (hep-th, gr-qc, math-ph, nucl-th, quant-ph; physics.* counts under "physics"; over 150 recent papers the topic's own fields only, without ins-det/acc-ph; skipped for
   ≤ 150 recent papers, a third or more on the topic); more than 150 recent papers goes to `out/review.json`, report only; OpenAlex "estimated faculty"). "Open positions here": PhD/postdoc/faculty/fellowship
-  posts in the topic's fields at the person's own institute (`umbrellas:` never match). `.github/workflows/supervisors.yml` (weekly, Sunday 01:17 UTC;
+  posts in the topic's fields at the person's own institute (`umbrellas:` never match, except a posting by a `bodyPostings:` body itself, RIKEN, at any of its centres). `.github/workflows/supervisors.yml` (weekly, Sunday 01:17 UTC;
   first full read by dispatch with `full`; on a branch it writes `supervisors-test/<branch>` and takes `concepts` for
   a subset read) keeps its data on the orphan `supervisors-data` branch (one force-pushed commit; never main).
   `crawl.yml` reads that branch and `tools/supervisors.mjs` joins it with the open positions into

@@ -11,7 +11,7 @@ import { loadYaml } from '../crawler/lib/config.mjs';
 import { buildVariants } from '../search/tokenize.js';
 import * as A from '../crawler/supervisors/aggregate.mjs';
 import { paperOf as inspirePaper, authorOf, months, recentOf, institutionOf } from '../crawler/supervisors/inspire.mjs';
-import { makeSameInstitute } from '../crawler/supervisors/institutes.mjs';
+import { makeSameInstitute, makeAffiliationRank, displayInstitution } from '../crawler/supervisors/institutes.mjs';
 import { paperOf as oaPaper, abstractText, redact, OpenAlex, worksFilter } from '../crawler/supervisors/openalex.mjs';
 import { shipConcept, makeInstitutionMatch, staleOverrides, topicJob, topicFields } from '../tools/supervisors.mjs';
 import { supervisorLeaks } from '../tools/check-emails.mjs';
@@ -185,14 +185,14 @@ test('a position typed in without an institution record: the ICN, else only the 
     const q = decodeURIComponent(new URL(url).searchParams.get('q'));
     asked.push(q);
     const hit = (m) => ({ data: { hits: { hits: m ? [{ metadata: m }] : [] } } });
-    if (q === 'legacy_ICN:"Princeton U."') return hit({ institution_hierarchy: [{ name: 'Department of Physics' }, { name: 'Princeton University' }], institution_type: ['University'], addresses: [{ country_code: 'US' }] });
+    if (q === 'legacy_ICN:"Princeton U."') return hit({ institution_hierarchy: [{ name: 'Department of Physics' }, { name: 'Princeton University' }], institution_type: ['University'], addresses: [{ country_code: 'US', cities: ['Princeton'] }] });
     if (q === 'Niels Bohr Institute') return hit({ institution_hierarchy: [{ name: 'Niels Bohr Institute' }], addresses: [{ country_code: 'DK' }] });
     return hit(null);
   } };
   const m = {};
   const cache = { get: async (k) => m[k], set: async (k, v) => { m[k] = v; } };
   const out = await institutionsByName(http, ['Princeton U.', 'Niels Bohr Institute', 'Nowhere'], cache);
-  assert.deepEqual(out.get('Princeton U.'), { name: 'Princeton University, Department of Physics', country: 'US', type: 'University' });
+  assert.deepEqual(out.get('Princeton U.'), { name: 'Princeton University, Department of Physics', country: 'US', type: 'University', city: 'Princeton' });
   // A free-text hit gives the country only: its type may be another institution's.
   assert.deepEqual(out.get('Niels Bohr Institute'), { name: 'Niels Bohr Institute', country: 'DK', type: null });
   assert.deepEqual(out.get('Nowhere'), { name: 'Nowhere', country: null, type: null });
@@ -393,72 +393,94 @@ test('follow-up 2: "rank not recorded" only at a university or research center, 
   insts.set('1252948', insts.get('1252948'));
   // Shunyu Yao: unranked current position at Anthropic, which has no INSPIRE institution record (type unknown).
   assert.deepEqual(authors['1889548'].positions.map((p) => [p.rank, p.institution, p.inst]), [[null, 'Anthropic', null]]);
-  assert.deepEqual(A.placePerson(authors['1889548'], { latest: [], total: 9, instOf, same }), { skip: 'type' });
+  assert.deepEqual(A.placePerson(authors['1889548'], { topic: null, total: 9, instOf, same }), { skip: 'type' });
   // Pranjal Nayak: CERN is a Research Center, but 2 recent papers in all.
   assert.equal(insts.get('902725').type, 'Research Center');
-  assert.deepEqual(A.placePerson(authors['1480795'], { latest: [], total: 2, instOf, same }), { skip: 'papers' });
-  assert.equal(A.placePerson(authors['1480795'], { latest: [], total: 5, instOf, same }).norank, true, '5 papers: listed');
+  assert.deepEqual(A.placePerson(authors['1480795'], { topic: null, total: 2, instOf, same }), { skip: 'papers' });
+  assert.equal(A.placePerson(authors['1480795'], { topic: null, total: 5, instOf, same }).norank, true, '5 papers: listed');
   // Mahapatra: NIT Rourkela is a University; 20 recent papers, all at NIT Rourkela.
-  const m = A.placePerson(r['1078082'], { latest: latest['1078082'].latest, total: latest['1078082'].total, instOf, same });
+  const topicOf = (l) => A.topicInstitute(l.map((x, i) => ({ id: `p${i}`, date: x.date, ids: x.ids })), same);
+  const m = A.placePerson(r['1078082'], { topic: topicOf(latest['1078082'].latest), total: latest['1078082'].total, instOf, same });
   assert.equal(latest['1078082'].total, 20);
   assert.deepEqual([m.norank, m.moved, m.rank, m.inst.type, m.inst.country], [true, null, null, 'University', 'IN']);
-  // A kept rank needs neither limit (Basu, SENIOR, 30 papers; a SENIOR at a company would be listed too).
-  assert.equal(A.placePerson(r['1067459'], { latest: [], total: 3, instOf: () => ({ type: 'Company' }), same }).rank, 'SENIOR');
+  // A kept rank needs neither limit (Basu, SENIOR, 3 papers).
+  assert.equal(A.placePerson(r['1067459'], { topic: null, total: 3, instOf: () => ({ type: 'University' }), same }).rank, 'SENIOR');
+  // ... but a company is never listed, whatever the rank (decided 2026-12-05; see the Zorzetti test).
+  assert.deepEqual(A.placePerson(r['1067459'], { topic: null, total: 3, instOf: () => ({ type: 'Company' }), same }), { skip: 'company' });
 });
 
-test('follow-up 3: a stale profile: both latest papers name another institute, which is shown, with the rank not recorded', async () => {
+test('follow-up 3 (corrected 2026-12-05): the institute on the topic papers; one the profile never names is flagged, not shown', async () => {
   const { authors, latest, same, instOf, insts } = await followup();
-  // Piet Brouwer: the profile says Cornell (unranked); his two latest papers with an affiliation say Freie Universitat
-  // Berlin, under two different records ("Freie U., Berlin (main)", "Freie U., Berlin"); "Unlisted, DE" is ignored.
+  // Piet Brouwer: the profile says Cornell (unranked; past: Harvard postdoc, Leiden PhD). His topic papers say Freie
+  // Universitat Berlin, under two different records; "Unlisted, DE" is ignored.
   const b = latest['1062363'];
   assert.equal(b.total, 9);
   assert.deepEqual(b.latest.map((x) => x.ids), [['1080831'], ['902809']]);
   assert.equal(authors['1062363'].positions[0].inst, '907520');
+  assert.deepEqual(authors['1062363'].pastInst, ['902835', '902958']);
   assert.equal(same('1080831', '902809'), true, 'Fachbereich Physik -> its parent, Freie Universitat Berlin');
   assert.equal(same('1080831', '907520'), false);
-  // One institute through INSPIRE's parent links: Harvard's particle physics laboratory and its physics department
-  // (Jordan Cotler moved to "Harvard" on the first try, by name); Cornell's physics department and Cornell.
+  // One institute through INSPIRE's parent links: Harvard's particle physics laboratory and its physics department;
+  // Cornell's physics department and Cornell.
   assert.equal(insts.get('902835').parent, '921401');
   assert.equal(same('902835', '908519'), true);
   assert.equal(same('907520', '911819'), true);
-  // A record whose name is unknown: no judgement, so nobody is moved on it.
+  // A record whose name is unknown: no judgement.
   assert.equal(same('907520', '999999999'), null);
-  assert.equal(A.paperAffiliation({ inst: '999999999' }, b.latest, same), null);
   // Two institutes under an umbrella body stay apart (the level below the umbrella is compared).
   const cas = new Map([['1', { name: 'Chinese Academy of Sciences', country: 'CN' }], ['2', { name: 'Institute of High Energy Physics', country: 'CN', parent: '1' }], ['3', { name: 'Institute of Theoretical Physics', country: 'CN', parent: '1' }], ['4', { name: 'Theory Division', country: 'CN', parent: '2' }]]);
   const sameCas = makeSameInstitute(cas, makeInstitutionMatch({}, ['Chinese Academy of Sciences']));
   assert.deepEqual([sameCas('2', '3'), sameCas('2', '4')], [false, true]);
-  const p = A.placePerson(authors['1062363'], { latest: b.latest, total: b.total, instOf, same });
-  assert.equal(p.moved, '1080831');
-  assert.equal(p.norank, true);
-  assert.equal(p.rank, null);
-  assert.equal(p.inst.country, 'DE', 'region and open positions follow the papers');
+  // The topic papers' institute: Berlin's two records count together.
+  const tp = b.latest.map((x, i) => ({ id: `p${i}`, date: x.date, ids: x.ids }));
+  const topic = A.topicInstitute(tp, same);
+  assert.deepEqual(topic, { inst: '1080831', n: 2 });
+  // Berlin is in neither his current nor his past positions. His profile passes the topic on its own (cond-mat): a
+  // move INSPIRE hasn't recorded, so Berlin is shown "from recent papers", and he goes to the review file
+  // (decided 2026-12-06, after the branch run).
+  assert.equal(A.profileOwnPass(authors['1062363'], ['cond-mat', 'quant-ph'], 9), true);
+  const p = A.placePerson(authors['1062363'], { topic, total: b.total, instOf, same, ownProfile: true });
+  assert.deepEqual([p.moved, p.mixed, p.norank, p.rank, p.inst.country], ['1080831', '1080831', true, null, 'DE']);
   assert.match(p.inst.name, /Freie Universit/);
-  // A kept rank at the old institution is not carried over: SENIOR at Cornell, papers at Berlin -> rank not recorded.
-  const senior = { ...authors['1062363'], positions: [{ ...authors['1062363'].positions[0], rank: 'SENIOR' }] };
-  assert.deepEqual([A.placePerson(senior, { latest: b.latest, total: 9, instOf, same }).rank, A.placePerson(senior, { latest: b.latest, total: 9, instOf, same }).norank], [null, true]);
-  // ... and then the "rank not recorded" limits apply: 4 recent papers is too few.
-  assert.deepEqual(A.placePerson(senior, { latest: b.latest, total: 4, instOf, same }), { skip: 'papers' });
-  // Julian Sonner: his latest paper with an affiliation gives the profile's own record: not moved.
-  const s = latest['1039421'];
-  assert.equal(A.paperAffiliation({ inst: '910394' }, s.latest, same), null);
-  assert.ok(same('910394', '913279'), '"Geneva U., Dept. Theor. Phys." and "U. Geneva (main)" are one institute');
-  // No judgement: fewer than two papers with an affiliation; the two papers disagree; no institution record.
-  assert.equal(A.paperAffiliation({ inst: '907520' }, b.latest.slice(0, 1), same), null);
-  assert.equal(A.paperAffiliation({ inst: '907520' }, [{ ids: ['1080831'] }, { ids: ['902725'] }], same), null);
-  assert.equal(A.paperAffiliation({ inst: null, institution: 'Cornell U.' }, b.latest, same), null);
-  // The full read's papers carry the same affiliations: latestAffiliations keeps the two newest per author.
+  // The same papers on a profile that passes only as "mainly" on the topic: probably someone else's; not listed.
+  assert.deepEqual(A.placePerson(authors['1062363'], { topic, total: b.total, instOf, same, ownProfile: false }), { skip: 'mixed', mixed: '1080831' });
+  // A past position at the papers' institute: moved, "from recent papers", the rank not recorded (INSPIRE's rank was
+  // for the other institution), and the "rank not recorded" limits apply.
+  const was = { ...authors['1062363'], positions: [{ ...authors['1062363'].positions[0], rank: 'SENIOR' }], pastInst: ['902809'] };
+  const q = A.placePerson(was, { topic, total: 9, instOf, same });
+  assert.deepEqual([q.moved, q.mixed, q.rank, q.norank, q.inst.country], ['1080831', null, null, true, 'DE']);
+  assert.match(q.inst.name, /Freie Universit/);
+  assert.deepEqual(A.placePerson(was, { topic, total: 4, instOf, same }), { skip: 'papers' });
+  // No judgement when one of the profile's records is unknown: neither moved nor flagged.
+  const unknown = { ...was, pastInst: ['999999999'] };
+  assert.deepEqual(['moved', 'mixed'].map((k) => A.placePerson(unknown, { topic, total: 9, instOf, same })[k]), [null, null]);
+  // Corrected 2026-12-06: one topic paper is enough (the papers win whenever they name anyone); a tie goes to the
+  // newer paper; only papers with no affiliation at all leave the profile in charge.
+  assert.deepEqual(A.topicInstitute(tp.slice(0, 1), same), { inst: '1080831', n: 1 });
+  assert.deepEqual(A.topicInstitute([{ id: 'a', date: '2026-01-01', ids: ['1080831'] }, { id: 'b', date: '2025-01-01', ids: ['902725'] }], same), { inst: '1080831', n: 1 });
+  assert.equal(A.topicInstitute([{ id: 'a', date: '2026-01-01', ids: [] }], same), null);
+  // The same paper counted once (it can be listed under two concepts).
+  assert.deepEqual(A.topicInstitute([tp[0], tp[0]], same), { inst: '1080831', n: 1 });
+  // Julian Sonner: his papers give the profile's own institute ("Geneva U., Dept. Theor. Phys." = "U. Geneva (main)").
+  assert.ok(same('910394', '913279'));
+  // The full read's papers carry the same affiliations: topicAffiliations, per concept, newest first.
   const papers = [
-    { date: '2025-01-07', aff: { 1062363: ['902809'] } }, { date: '2026-06-02', aff: { 1062363: ['1080831'] } },
-    { date: '2023-08-24', aff: { 1062363: ['1080831'] } }, { date: '2026-07-06', authors: ['1062363'] },
+    { id: 'i:1', date: '2025-01-07', aff: { 1062363: ['902809'] }, concepts: ['localization'] },
+    { id: 'i:2', date: '2026-06-02', aff: { 1062363: ['1080831'] }, concepts: ['localization', 'chaos'] },
+    { id: 'i:3', date: '2023-08-24', aff: { 1062363: ['1080831'] }, concepts: [] },
+    { id: 'i:4', date: '2026-07-06', authors: ['1062363'], concepts: ['localization'] },
   ];
-  assert.deepEqual(A.latestAffiliations(papers, new Set(['1062363'])).get('1062363').map((x) => x.ids), [['1080831'], ['902809']]);
+  const ta = A.topicAffiliations(papers, new Set(['1062363'])).get('1062363');
+  assert.deepEqual(Object.fromEntries(Object.entries(ta).map(([k, l]) => [k, l.map((x) => x.id)])), { localization: ['i:2', 'i:1'], chaos: ['i:2'] });
+  assert.deepEqual(A.personInstitute(ta, 'localization', same), { inst: '1080831', n: 2 });
+  // One institute per person (corrected 2026-12-06): every concept uses all their topic papers together (i:2 once).
+  assert.deepEqual(A.personInstitute(ta, 'chaos', same), { inst: '1080831', n: 2 });
+  assert.deepEqual(A.personInstitute(ta, 'cft', same), { inst: '1080831', n: 2 });
   // INSPIRE's literature response -> the paper's aff map (Unlisted left out).
   assert.deepEqual(inspirePaper({ metadata: { control_number: 1, authors: [{ record: { $ref: 'https://inspirehep.net/api/authors/1062363' }, affiliations: [{ value: 'Unlisted, DE', record: { $ref: 'https://inspirehep.net/api/institutions/912239' } }, { value: 'Freie U., Berlin (main)', record: { $ref: 'https://inspirehep.net/api/institutions/1080831' } }] }] } }).aff, { 1062363: ['1080831'] });
   // The page says where the affiliation came from.
   const js = await readFile(new URL('../site/supervisors.js', import.meta.url), 'utf8');
   assert.match(js, /p\.fromPapers \?[^\n]*from recent papers/);
-  void insts;
 });
 
 // ---- Correction to Phase 16 (decided 2026-12-03): neighbouring theory fields pass the profile check, except for
@@ -554,4 +576,230 @@ test('superconductivity: "superconducting" as quantum hardware does not count; t
   const c = (await loadYaml('concepts/physics.yaml')).concepts;
   assert.equal(compileConcepts(c).superconductivity.except, undefined);
   assert.ok(c.superconductivity.except.includes('superconducting qubit'));
+});
+
+// ---- Corrections of 2026-12-05 (after the first read with #42 and #43): the institution shown comes from the topic
+// papers, never an umbrella body, and never a company alone. Real INSPIRE records (CC0), fetched with fields= (no email
+// addresses), abstracts trimmed; co-authors keep only their record link. ----
+const institutionsFixture = async () => {
+  const f = await fx('inspire-institutions.json');
+  const authors = Object.fromEntries(f.authors.map((h) => [String(h.metadata.control_number), authorOf(h.metadata, NOW)]));
+  const insts = new Map(f.institutions.map((h) => [String(h.metadata.control_number), institutionOf(h.metadata, NOW)]));
+  const papers = Object.values(f.papers).flat().map((h) => { const p = inspirePaper(h); return { ...p, concepts: matcher.match(p) }; });
+  const im = makeInstitutionMatch((await loadYaml('config/institutions.yaml')).aliases, (await loadYaml('config/supervisors.yaml')).umbrellas);
+  const same = makeSameInstitute(insts, im);
+  const rank = makeAffiliationRank(insts, im, (await loadYaml('config/supervisors.yaml')).peerBodies);
+  const instOf = (pos) => insts.get(pos.inst) ?? null;
+  const aff = A.topicAffiliations(papers, new Set(Object.keys(authors)));
+  const place = (a, concept, ownProfile = true, from = A.recentFrom(NOW)) => A.placePerson(authors[a], { topic: A.personInstitute(aff.get(a) ?? {}, concept, same, rank, from), total: 20, instOf, same, ownProfile });
+  return { authors, insts, im, same, rank, instOf, aff, place };
+};
+
+test('2026-12-05: the institution comes from the topic papers; never an umbrella body; never a company alone', async () => {
+  const { authors, insts, im, same, instOf, aff, place } = await institutionsFixture();
+  const shown = (pl, pos) => displayInstitution(pl.inst, pl.moved ? null : pos?.institution, im);
+
+  // Masatoshi Sato (1048035): profile Nagoya (SENIOR). His latest papers overall are a mixed record's (RIKEN quantum
+  // diagonalization, a supernova, "Attention as Lattice Gauge Theory"); his topological-phases papers say YITP Kyoto,
+  // part of Kyoto U., where his profile has his PhD: moved there, "from recent papers", rank not recorded.
+  assert.deepEqual(authors['1048035'].pastInst, ['905071', '902941']);
+  assert.deepEqual(A.topicInstitute(aff.get('1048035')['topological-phases'], same), { inst: '902943', n: 4 });
+  assert.equal(same('902943', '902941'), true, 'YITP and Kyoto U. share the parent Kyoto University');
+  const sato = place('1048035', 'topological-phases', true, ''); // all 5 years
+  assert.deepEqual([sato.moved, sato.mixed, sato.norank, sato.rank], ['902943', null, true, null]);
+  assert.equal(shown(sato), 'Kyoto University, Yukawa Institute for Theoretical Physics');
+  // His superconductivity papers carry no affiliation: all his topic papers together decide, the same institute.
+  assert.equal(place('1048035', 'superconductivity', true, '').moved, '902943');
+  // Known cost of "the last 2 years first" (2026-12-07): his YITP papers are from 2021-23, and since December 2024 the
+  // mixed record has one topic paper each at four places, so the newest (RIKEN, someone else's) is shown and he goes to
+  // the review file.
+  assert.deepEqual([place('1048035', 'topological-phases').moved, place('1048035', 'topological-phases').mixed], ['1185693', '1185693']);
+
+  // Jonathan Hays (1055572): QMUL hep-ex (SENIOR; past Imperial, Northwestern). The superconductivity papers on his
+  // record are at MIT LNS, someone else's: MIT is nowhere in his profile, and his hep-ex profile passes the topic only
+  // as "mainly" (7 of 13): not listed for superconductivity, and flagged for review (decided 2026-12-06).
+  assert.deepEqual(A.topicInstitute(aff.get('1055572').superconductivity, same), { inst: '903016', n: 5 });
+  const scFields = matcher.fields.superconductivity;
+  assert.deepEqual([A.profileOwnPass(authors['1055572'], scFields, 13), A.profileOk(authors['1055572'], scFields, 7, 13)], [false, true]);
+  assert.deepEqual(place('1055572', 'superconductivity', false), { skip: 'mixed', mixed: '903016' });
+
+  // Michel Devoret (1967411): current SENIOR at UC Santa Barbara and at Yale. INSPIRE names the UCSB record by its
+  // system only ("University of California, Department of Physics"); it was shown as "University of California".
+  // His superconductivity papers are at Yale: that position is used, rank kept.
+  const dev = place('1967411', 'superconductivity');
+  assert.deepEqual([dev.pos.institution, dev.moved, dev.mixed, dev.rank], ['Yale U.', null, null, 'SENIOR']);
+  assert.equal(shown(dev, dev.pos), 'Yale University, Department of Physics');
+  // Never an umbrella body: the UCSB record is shown with its city; with no city, the position's ICN.
+  const ucsb = insts.get('903307');
+  assert.deepEqual([ucsb.name, ucsb.city], ['University of California, Department of Physics', 'Santa Barbara']);
+  assert.equal(im.sig(ucsb.name).length, 0, 'the record name alone is the umbrella');
+  assert.equal(displayInstitution(ucsb, 'UC, Santa Barbara', im), 'University of California, Santa Barbara');
+  assert.equal(displayInstitution({ ...ucsb, city: null }, 'UC, Santa Barbara', im), 'UC, Santa Barbara');
+  assert.equal(displayInstitution({ ...ucsb, city: null }, null, im), null);
+  // A record whose whole name reads as a unit names a specific place (INSPIRE 1646177, Chang-Pu Sun's papers): shown
+  // as it is, never blank.
+  const gs = { name: 'Graduate School of China Academy of Engineering Physics', country: 'CN', type: 'University', city: 'Beijing' };
+  assert.equal(im.sig(gs.name).length, 0);
+  assert.deepEqual(['University of California', 'University of California, Department of Physics', 'University of California, Santa Barbara', 'Colorado School of Mines', gs.name].map(im.umbrellaOnly), [true, true, false, false, false]);
+  assert.equal(displayInstitution(gs, null, im), 'Graduate School of China Academy of Engineering Physics');
+  assert.equal(displayInstitution({ ...gs, city: null }, null, im), 'Graduate School of China Academy of Engineering Physics');
+  // ... and with no topic papers to go by, the first listed position, UCSB, still shows the campus.
+  const noTopic = A.placePerson(authors['1967411'], { topic: null, total: 20, instOf, same });
+  assert.equal(shown(noTopic, noTopic.pos), 'University of California, Santa Barbara');
+  assert.ok(im.sig(shown(noTopic, noTopic.pos)).length, 'a campus, not the umbrella: open positions can match it');
+
+  // Silvia Zorzetti (1246650): current SENIOR at Rigetti Computing, a company (Fermilab is a past position): not listed.
+  assert.equal(insts.get('2101692').type, 'Company');
+  assert.deepEqual(A.placePerson(authors['1246650'], { topic: null, total: 30, instOf, same }), { skip: 'company' });
+  // A company post beside an academic or research one: listed with the other one.
+  const both = { ...authors['1246650'], positions: [...authors['1246650'].positions, { rank: 'SENIOR', current: true, institution: 'Fermilab', inst: '902796' }] };
+  const z = A.placePerson(both, { topic: null, total: 30, instOf, same });
+  assert.deepEqual([z.pos.institution, z.rank], ['Fermilab', 'SENIOR']);
+  // ... including an unranked research post after a postdoc ("rank not recorded"), the company's SENIOR set aside.
+  const bare = { ...authors['1246650'], past: ['POSTDOC'], positions: [...authors['1246650'].positions, { rank: null, current: true, institution: 'Fermilab', inst: '902796' }] };
+  const zb = A.placePerson(bare, { topic: null, total: 30, instOf, same });
+  assert.deepEqual([zb.pos.institution, zb.norank], ['Fermilab', true]);
+
+  // The fixture keeps no email addresses.
+  assert.ok(!JSON.stringify(await fx('inspire-institutions.json')).includes('@'));
+});
+
+// ---- Corrected 2026-12-06 (review of #49): the topic papers' institute is shown whenever they name one, profile or
+// not; one paper is enough; a section under an umbrella gives way to a university or institute on the same paper. ----
+test('2026-12-06: Calabrese at SISSA, Yang Qi at Fudan, Devoret at Yale; Hays still not listed', async () => {
+  const { authors, insts, im, same, rank, aff, place } = await institutionsFixture();
+  const shown = (pl) => displayInstitution(pl.inst, pl.moved ? null : pl.pos?.institution, im);
+  // Pasquale Calabrese (1021231): profile current Pisa (JUNIOR); his topic papers give INFN Trieste with SISSA (and
+  // ICTP). INFN Trieste is a section of INFN (an umbrella): SISSA counts. SISSA is nowhere in his profile: shown
+  // "from recent papers", flagged for review; his profile passes on its own (cond-mat), so he stays listed.
+  assert.equal(insts.get('902888').parent, '922207');
+  assert.deepEqual([rank('902888'), rank('904416'), rank('902861')], [0, 1, 1]);
+  // His topic papers list SISSA first far more often than ICTP: SISSA (counting every affiliation, ICTP would win).
+  assert.deepEqual(A.personInstitute(aff.get('1021231'), 'superconductivity', same, rank).inst, '904416');
+  // A UC campus record (named by the system, type University) is an institute, never ranked as an umbrella part.
+  assert.equal(makeAffiliationRank(new Map([['u', { name: 'University of California', type: 'University' }], ['b', { name: 'University of California, Department of Physics', type: 'University', city: 'Berkeley', parent: 'u' }], ['l', { name: 'Lawrence Berkeley National Laboratory', type: 'Research Center' }]]), im)('b'), 1);
+  assert.equal(same('902888', '903129'), false, 'INFN Trieste is not Pisa');
+  const cal = place('1021231', 'superconductivity', A.profileOwnPass(authors['1021231'], matcher.fields.superconductivity, 20));
+  assert.deepEqual([cal.moved, cal.mixed, cal.rank, cal.norank], ['904416', '904416', null, true]);
+  assert.equal(shown(cal), 'Scuola Internazionale Superiore di Studi Avanzati');
+  // Yang Qi (1056689): profile current Tsinghua (JUNIOR) and Perimeter (VISITOR); every topic paper gives Fudan, which
+  // the profile never names: shown at Fudan "from recent papers", flagged for review.
+  assert.ok(authors['1056689'].positions.some((p) => p.current && p.inst === '904826'));
+  const qi = place('1056689', 'strongly-correlated');
+  assert.deepEqual([qi.moved, qi.mixed, qi.rank], ['903628', '903628', null]);
+  assert.equal(shown(qi), 'Fudan University, Department of Physics');
+  // One affiliated superconductivity paper (a branch read sees only that one) is enough: still Fudan, not Tsinghua.
+  assert.equal(aff.get('1056689').superconductivity.length, 1);
+  assert.equal(place('1056689', 'superconductivity').moved, '903628');
+  // Michel Devoret: Yale, one of his current positions, rank kept.
+  const dev = place('1967411', 'superconductivity');
+  assert.deepEqual([dev.moved, dev.rank, shown(dev)], [null, 'SENIOR', 'Yale University, Department of Physics']);
+  // Jonathan Hays: MIT papers, a hep-ex profile passing only as "mainly": still not listed.
+  assert.deepEqual(place('1055572', 'superconductivity', false), { skip: 'mixed', mixed: '903016' });
+  // UC San Diego: INSPIRE's campus record is named by the system with the city La Jolla.
+  assert.equal(displayInstitution({ name: 'University of California, Department of Physics', city: 'La Jolla' }, null, im), 'University of California, San Diego');
+  // INSPIRE's full umbrella names count as umbrellas: two INFN sections are two institutes.
+  assert.equal(im.umbrellaOnly('Istituto Nazionale di Fisica Nucleare'), true);
+  const infn = new Map([['1', { name: 'Istituto Nazionale di Fisica Nucleare', country: 'IT' }], ['2', { name: 'Istituto Nazionale di Fisica Nucleare, Sezione di Trieste', country: 'IT', parent: '1' }], ['3', { name: 'Istituto Nazionale di Fisica Nucleare, Sezione di Pisa', country: 'IT', parent: '1' }]]);
+  assert.equal(makeSameInstitute(infn, im)('2', '3'), false);
+});
+
+test('2026-12-06: HBNI and AcSIR never replace the institute; INAF, CNR (CNR-SPIN), CEA are umbrellas; SISSA, Trieste', async () => {
+  const { authors, im, rank, same, aff, place } = await institutionsFixture();
+  // Sujay K. Ashok (1025881): SENIOR at IMSc; his papers give IMSc and HBNI (and Turin, INFN Torino on some).
+  assert.deepEqual(authors['1025881'].positions.filter((p) => p.current).map((p) => p.inst), ['902994']);
+  assert.ok(aff.get('1025881').cft.every((p) => p.ids.includes('902994') && p.ids.includes('1232545')));
+  assert.deepEqual([rank('902994'), rank('1232545')], [1, 0], 'IMSc 1, HBNI 0');
+  const ash = place('1025881', 'cft');
+  assert.deepEqual([ash.moved, ash.rank, ash.inst.name], [null, 'SENIOR', 'Institute of Mathematical Sciences']);
+  // HBNI listed first on every paper: IMSc still counts.
+  const flipped = aff.get('1025881').cft.map((p) => ({ ...p, ids: ['1232545', ...p.ids.filter((x) => x !== '1232545')] }));
+  assert.equal(A.topicInstitute(flipped, same, rank).inst, '902994');
+  // The new umbrellas, by INSPIRE's names; a part of one by its name (CNR-SPIN has no parent link).
+  for (const n of ['Homi Bhabha National Institute', 'Academy of Scientific and Innovative Research', 'Istituto Nazionale di Astrofisica', 'Consiglio Nazionale delle Ricerche', 'Commissariat à l’Energie Atomique']) assert.equal(im.umbrellaOnly(n), true, n);
+  assert.equal(im.underUmbrella('Istituto SPIN, Consiglio Nazionale delle Ricerche'), true);
+  const spin = makeAffiliationRank(new Map([['1', { name: 'Istituto SPIN, Consiglio Nazionale delle Ricerche', type: 'Research Center' }], ['2', { name: 'Università degli Studi di Salerno', type: 'University' }]]), im);
+  assert.deepEqual([spin('1'), spin('2')], [0, 1]);
+  assert.equal(im.underUmbrella('The Institute of Mathematical Sciences'), false);
+  // Display override (config/supervisors.yaml displayNames), applied after the open positions are joined.
+  const names = (await loadYaml('config/supervisors.yaml')).displayNames;
+  assert.equal(names['Scuola Internazionale Superiore di Studi Avanzati'], 'SISSA, Trieste');
+  const out = shipConcept({ id: 'x', label: 'x', built: '2026-12-06T00:00:00Z', since: '2021-12-06', people: [{ key: 'inspire:1021231', src: 'inspire', name: 'Pasquale Calabrese', inst: 'Scuola Internazionale Superiore di Studi Avanzati', country: 'IT', n: 2, total: 5, share: 'partly', latest: '2026-01-01' }] }, { docs: [], built: '2026-12-06T00:00:00Z', names });
+  assert.equal(out.people[0].inst, 'SISSA, Trieste');
+});
+
+// ---- Decided 2026-12-07 (#49): the last 2 years of topic papers first; Max Planck and CAS institutes equal to a
+// university; eight more umbrellas; a posting by RIKEN as a whole. ----
+test('2026-12-07: the last 2 years of topic papers decide, the 5 years only when those have no affiliation', () => {
+  assert.equal(A.recentFrom(new Date('2026-12-07T00:00:00Z')), '2024-12-07');
+  const at = (inst, ...dates) => dates.map((date) => ({ id: `${inst}${date}`, date, ids: [inst] }));
+  // David Schuster's pattern: Chicago on more papers over 5 years, Stanford on more since December 2024.
+  const old = at('chicago', '2022-01-01', '2022-03-01', '2022-06-01', '2023-01-01', '2023-05-01', '2023-09-01');
+  const papers = [...old, ...at('stanford', '2023-10-01', '2024-01-01', '2024-06-01'), ...at('chicago', '2025-01-10'), ...at('stanford', '2025-02-01', '2025-08-01', '2026-03-01')];
+  const eq = (a, b) => a === b;
+  assert.deepEqual(A.personInstitute({ x: papers }, 'x', eq, () => 1), { inst: 'chicago', n: 7 });
+  assert.deepEqual(A.personInstitute({ x: papers }, 'x', eq, () => 1, '2024-12-07'), { inst: 'stanford', n: 3 });
+  assert.deepEqual(A.personInstitute({ x: old }, 'x', eq, () => 1, '2024-12-07'), { inst: 'chicago', n: 6 });
+  assert.equal(A.personInstitute({}, 'x', eq, () => 1, '2024-12-07'), null);
+  // One recent paper each at two places: the one with more papers over the 5 years, not the newer.
+  assert.deepEqual(A.personInstitute({ x: [...at('issp', '2022-01-01', '2023-01-01', '2025-02-01'), ...at('osu', '2026-02-01')] }, 'x', eq, () => 1, '2024-12-07'), { inst: 'issp', n: 1 });
+});
+
+test('2026-12-07: Max Planck and CAS institutes rank with universities, the more frequent wins; the new umbrellas', async () => {
+  const cfg = await loadYaml('config/supervisors.yaml');
+  const im = makeInstitutionMatch((await loadYaml('config/institutions.yaml')).aliases, cfg.umbrellas);
+  const R = 'Research Center', U = 'University';
+  // INSPIRE's own names, types and parent links.
+  const insts = new Map(Object.entries({
+    921767: { name: 'Max-Planck-Gesellschaft zur Förderung der Wissenschaften e.V.', type: R, country: 'DE' },
+    905027: { name: 'Max-Planck-Institut für Quantenoptik', type: R, country: 'DE', parent: '921767' },
+    1225707: { name: 'Max-Planck-Gesellschaft, Max-Planck-Institut für die Physik des Lichts', type: U, country: 'DE' },
+    lmu: { name: 'Ludwig-Maximilians-Universität München', type: U, country: 'DE' },
+    1280832: { name: 'Chinese Academy of Sciences', type: R, country: 'CN' },
+    903895: { name: 'Chinese Academy of Sciences, Institute of Theoretical Physics', type: R, country: 'CN', parent: '1280832' },
+    904492: { name: 'Chinese Academy of Sciences, Institute of Physics', type: R, country: 'CN', parent: '1280832' },
+    2694363: { name: 'University of Chinese Academy of Sciences', type: U, country: 'CN', parent: '1280832' },
+    904611: { name: 'Chinese Academy of Sciences, Graduate University of Chinese Academy of Sciences', type: U, country: 'CN', parent: '1280832' },
+    926589: { name: 'Centre National de la Recherche Scientifique', type: R, country: 'FR' },
+    903118: { name: 'Institut National de Physique Nucléaire et de Physique des Particules', type: R, country: 'FR', parent: '926589' },
+    902974: { name: 'Institut de Physique Nucléaire de Lyon', type: R, country: 'FR', parent: '903118' },
+    902828: { name: 'Laboratoire de Physique Subatomique et de Cosmologie', type: R, country: 'FR', parent: '903118' },
+    1297569: { name: cfg.umbrellaRecords['1297569'], type: R, country: 'KR' },
+    1850876: { name: 'IBS Center for Theoretical Physics of the Universe', type: null, country: 'KR', parent: '1297569' },
+    909218: { name: cfg.umbrellaRecords['909218'], type: U, country: 'BR' },
+    903185: { name: 'Universidade Estadual Paulista, Instituto de Fisica Teorica', type: U, country: 'BR', parent: '909218' },
+    1225445: { name: 'RIKEN', type: R, country: 'JP', city: 'Saitama' },
+    911022: { name: 'RIKEN, Nishina Center for Accelerator-Based Science', type: R, country: 'JP', parent: '1225445' },
+  }));
+  const rank = makeAffiliationRank(insts, im, cfg.peerBodies);
+  const same = makeSameInstitute(insts, im);
+  assert.deepEqual(['905027', '1225707', '903895', '904492', 'lmu', '903185'].map(rank), [1, 1, 1, 1, 1, 1]);
+  assert.deepEqual(['905027', '1225707', '903895', 'lmu', '903185'].map(rank.peer), [true, true, true, false, false]);
+  assert.deepEqual(['921767', '1280832', '2694363', '904611', '902974', '1850876', '911022', '1225445'].map(rank), [0, 0, 0, 0, 0, 0, 0, 0], 'bodies, UCAS, and parts of the other umbrellas');
+  // MPQ and LMU on one paper: both count, whichever is listed first; the more frequent wins.
+  const P = (...l) => l.map((ids, i) => ({ id: `p${i}`, date: `2026-0${9 - i}-01`, ids }));
+  assert.deepEqual(A.topicInstitute(P(['lmu', '905027'], ['lmu', '905027'], ['905027']), same, rank), { inst: '905027', n: 3 });
+  assert.deepEqual(A.topicInstitute(P(['905027', 'lmu'], ['905027', 'lmu'], ['lmu']), same, rank), { inst: 'lmu', n: 3 });
+  // Always both: the one listed first more often.
+  assert.deepEqual(A.topicInstitute(P(['lmu', '905027'], ['905027', 'lmu'], ['905027', 'lmu']), same, rank), { inst: '905027', n: 3 });
+  // UCAS beside a CAS institute never replaces it.
+  assert.deepEqual(A.topicInstitute(P(['2694363', '903895'], ['2694363', '903895'], ['2694363']), same, rank), { inst: '903895', n: 2 });
+  // Two labs of IN2P3 (itself under CNRS), and two CAS institutes, are different institutes.
+  assert.equal(same('902974', '902828'), false);
+  assert.equal(same('903895', '904492'), false);
+  for (const n of ['IBS', 'IN2P3', 'Czech Academy of Sciences', 'The Academy of Sciences of the Czech Republic', 'Austrian Academy of Sciences', 'Österreichische Akademie der Wissenschaft', 'RIKEN', 'CONICET', 'UNESP', 'Academia Sinica']) assert.equal(im.umbrellaOnly(n), true, n);
+  // A centre directly under RIKEN is the institute, not a unit; a department of UC still is a unit.
+  assert.equal(im.umbrellaOnly('RIKEN, Center for Emergent Matter Science'), false);
+  assert.equal(im.umbrellaOnly('University of California, Center for Cosmology'), true);
+  assert.equal(displayInstitution(insts.get('1225445'), null, im), 'RIKEN, Saitama');
+});
+
+test('2026-12-07: a posting by RIKEN itself matches every RIKEN centre; a centre\'s posting only that centre', async () => {
+  const cfg = await loadYaml('config/supervisors.yaml');
+  const doc = (t, i) => ({ t, i, u: `https://example.org/${t}`, c: 'JP', cat: ['pd:h'], f: ['cond-mat'], d: '2027-03-01' });
+  const docs = [doc('SPDR', 'RIKEN'), doc('CEMS', 'RIKEN, Center for Emergent Matter Science'), doc('Programme', 'RIKEN, Fundamental Quantum Science Program'), doc('CAS', 'Chinese Academy of Sciences')];
+  const who = (name, inst, country = 'JP') => ({ key: `inspire:${name}`, src: 'inspire', name, inst, country, n: 2, total: 5, share: 'partly', latest: '2026-01-01' });
+  const people = [who('cems', 'RIKEN, Center for Emergent Matter Science'), who('nishina', 'RIKEN, Nishina Center for Accelerator-Based Science'), who('asi', 'Advanced Science Institute, RIKEN'), who('bare', 'RIKEN, Saitama'), who('rbrc', 'RIKEN, BNL Research Center', 'US'), who('tokyo', 'University of Tokyo'), who('itp', 'Chinese Academy of Sciences, Institute of Theoretical Physics', 'JP')];
+  const out = shipConcept({ id: 'x', label: 'x', built: '2026-12-07T00:00:00Z', since: '2021-12-07', people }, { docs, built: '2026-12-07T00:00:00Z', umbrellas: cfg.umbrellas, bodyPostings: cfg.bodyPostings });
+  assert.deepEqual(Object.fromEntries(out.people.map((p) => [p.name, p.jobs.map((j) => j.t).sort()])), { cems: ['CEMS', 'SPDR'], nishina: ['SPDR'], asi: ['SPDR'], bare: ['SPDR'], rbrc: [], tokyo: [], itp: [] });
 });
