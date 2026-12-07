@@ -42,13 +42,17 @@ export function shipConcept(raw, { docs, built, exclude = [], overrides = [], re
   const regionOf = makeRegionMapper(regions);
   const ex = new Set(exclude.map(String));
   const hidden = new Set(overrides.filter((o) => o.concept === raw.id).map((o) => String(o.inspire)));
+  // Display overrides (an `institution`, no `concept`): shown in every topic, and used for the region and open positions.
+  const shownAt = new Map(overrides.filter((o) => o.institution).map((o) => [String(o.inspire), o]));
   const im = makeInstitutionMatch(aliases, umbrellas);
   const day = built.slice(0, 10);
   const open = docs.filter((d) => d.i && !isExpired(d, day) && topicJob(d, topics[raw.id])).map((d) => ({ d, s: im.sig(d.i), body: im.bareBody(d.i) }));
   // Bodies whose own postings are open at every centre (RIKEN's SPDR): matched by the body named in the person's institution.
   const whole = new Set(bodyPostings.map(im.key));
   const people = [];
-  for (const p of raw.people ?? []) {
+  for (const weekly of raw.people ?? []) {
+    const ov = weekly.inspire ? shownAt.get(String(weekly.inspire)) : null;
+    const p = ov ? { ...weekly, inst: ov.match ?? ov.institution, country: ov.country ?? weekly.country, fromPapers: undefined } : weekly;
     if (ex.has(p.key) || (p.inspire && ex.has(`inspire:${p.inspire}`)) || (p.openalex && ex.has(`openalex:${p.openalex}`))) continue;
     if (p.src === 'openalex' && !oaShip) continue;
     if (p.inspire && hidden.has(String(p.inspire))) continue;
@@ -63,7 +67,7 @@ export function shipConcept(raw, { docs, built, exclude = [], overrides = [], re
     people.push({
       ...p,
       // config/supervisors.yaml displayNames: a shorter name on the page, after the open positions are joined.
-      inst: (p.inst && names[p.inst]) || p.inst,
+      inst: ov?.institution ?? ((p.inst && names[p.inst]) || p.inst),
       rn: rn.length ? rn : undefined,
       jobs: jobs.slice(0, MAX_JOBS).map((d) => ({ t: d.t, u: d.u, d: d.d ?? undefined, roll: d.roll ? 1 : undefined })),
       nJobs: jobs.length || undefined,
@@ -75,11 +79,23 @@ export function shipConcept(raw, { docs, built, exclude = [], overrides = [], re
 /**
  * Overrides whose INSPIRE record has changed since they were added: the person is no longer in the concept's weekly
  * data (fewer than 2 topic papers now, or no kept position: INSPIRE may have fixed the record), or their topic-paper
- * count differs from the one recorded. Also an override naming a concept with no data. Returns messages; pure.
+ * count differs from the one recorded. Also an override naming a concept with no data. A display override: the weekly
+ * institution differs from `was`, recent papers fell below half of `total`, or the person is in no list. Returns
+ * messages; pure.
  */
 export function staleOverrides(overrides = [], raws = {}) {
   const out = [];
   for (const o of overrides) {
+    if (o.institution) {
+      const me = `display override inspire:${o.inspire} (${o.institution})`;
+      const found = Object.values(raws).flatMap((r) => r.people ?? []).filter((x) => String(x.inspire) === String(o.inspire));
+      const insts = [...new Set(found.map((x) => x.inst))];
+      const total = Math.max(0, ...found.map((x) => x.total ?? 0));
+      if (!found.length) out.push(`${me}: in no topic's weekly data any more (INSPIRE may have split the record): check it and remove the override`);
+      else if (o.was && insts.some((x) => x !== o.was)) out.push(`${me}: the record changed (the weekly data gave "${o.was}" when added, "${insts.join('", "')}" now): check whether it is still needed`);
+      else if (o.total && total < o.total / 2) out.push(`${me}: the record changed (${o.total} recent papers when added, ${total} now; INSPIRE may have split it): check whether it is still needed`);
+      continue;
+    }
     const who = `inspire:${o.inspire} (${o.concept})`;
     const raw = raws[o.concept];
     if (!raw) { out.push(`override ${who}: no weekly data for concept "${o.concept}"`); continue; }
@@ -109,7 +125,7 @@ export async function writeSupervisors({ dataDir, outDir, docs, built, config })
   // after a full read, an override naming a concept with no data is a mistake and is reported.
   const report = JSON.parse(await readFile(path.join(dataDir, 'out', 'report.json'), 'utf8').catch(() => '{}'));
   const subset = /^subset/.test(report.mode ?? '');
-  const overrides = (config.overrides ?? []).filter((o) => !subset || raws[o.concept]);
+  const overrides = (config.overrides ?? []).filter((o) => !subset || raws[o.concept] || (o.institution && Object.values(raws).some((r) => (r.people ?? []).some((p) => String(p.inspire) === String(o.inspire)))));
   const warnings = files.length ? staleOverrides(overrides, raws) : [];
   return { ...index, warnings };
 }

@@ -929,3 +929,26 @@ test('Phase 17 hand check: precision per topic counts "can\'t tell" as not; only
   assert.ok(!b64.includes('cold-atoms') && !Buffer.from(b64, 'base64').toString('latin1').includes('cold-atoms'));
   assert.deepEqual(unpack(b64, key), plain);
 });
+
+test('display override: Masatoshi Sato at YITP in every topic; a warning once the INSPIRE record changes', async () => {
+  const { staleOverrides } = await import('../tools/supervisors.mjs');
+  const { overrides, umbrellas } = await loadYaml('config/supervisors.yaml');
+  const o = overrides.find((x) => x.inspire === 1048035);
+  assert.deepEqual([o.institution, o.reason], ['YITP, Kyoto University', 'INSPIRE record mixes several people named Masatoshi Sato']);
+  const sato = { key: 'inspire:1048035', src: 'inspire', inspire: '1048035', name: 'Masatoshi Sato', inst: o.was, country: 'JP', norank: true, fromPapers: true, n: 6, total: 51, share: 'partly', latest: '2026-01-01' };
+  const raw = (id, p) => ({ id, label: id, built: '2026-12-07T00:00:00Z', since: '2021-12-07', people: [p, { ...sato, key: 'inspire:1', inspire: '1', name: 'Someone Else' }] });
+  const doc = (t, i) => ({ t, i, u: `https://example.org/${t}`, c: 'JP', cat: ['pd:h'], f: ['cond-mat'], d: '2027-03-01' });
+  const docs = [doc('yitp', 'Kyoto University, Yukawa Institute for Theoretical Physics'), doc('aics', o.was)];
+  for (const id of ['superconductivity', 'topological-phases']) {
+    const { people: [me, other] } = shipConcept(raw(id, sato), { docs, built: '2026-12-07T00:00:00Z', overrides, umbrellas });
+    assert.deepEqual([me.inst, me.fromPapers, me.jobs.map((j) => j.t)], ['YITP, Kyoto University', undefined, ['yitp']]);
+    assert.deepEqual([other.inst, other.fromPapers, other.jobs.map((j) => j.t)], [o.was, true, ['aics']], 'nobody else changes');
+    assert.ok(!JSON.stringify(me).includes('mixes'), 'the reason is never shipped');
+  }
+  const stale = (p) => staleOverrides([o], { a: raw('a', p), b: raw('b', p) });
+  assert.deepEqual(stale(sato), []);
+  assert.deepEqual(stale({ ...sato, total: 60 }), [], 'ordinary new papers: no warning');
+  assert.match(stale({ ...sato, inst: 'Kyoto University' })[0], /the record changed .*"Kyoto University" now/);
+  assert.match(stale({ ...sato, total: 20 })[0], /51 recent papers when added, 20 now/);
+  assert.match(staleOverrides([o], { a: { people: [] } })[0], /in no topic's weekly data/);
+});

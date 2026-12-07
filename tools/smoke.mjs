@@ -252,6 +252,12 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
     // Per-concept overrides (config/supervisors.yaml): the person never appears in that concept's list.
     const { overrides = [] } = (await loadYaml('config/supervisors.yaml')) ?? {};
     for (const o of overrides) {
+      if (o.institution) { // a display override: that institution wherever the person is listed
+        const at = [];
+        for (const c of withPeople) at.push(...(await (await fetch(`${base}supervisors/${c.id}.json`)).json()).people.filter((p) => String(p.inspire) === String(o.inspire)).map((p) => p.inst));
+        check(`display override: inspire:${o.inspire} is shown at ${o.institution} wherever listed`, at.every((x) => x === o.institution), `${at.length} topics`);
+        continue;
+      }
       if (!withPeople.some((c) => c.id === o.concept)) continue;
       const list = await (await fetch(`${base}supervisors/${o.concept}.json`)).json();
       check(`override: inspire:${o.inspire} is not listed under ${o.concept}`, !list.people.some((p) => String(p.inspire) === String(o.inspire)));

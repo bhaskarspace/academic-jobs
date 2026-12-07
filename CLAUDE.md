@@ -89,7 +89,7 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   a subset read) keeps its data on the orphan `supervisors-data` branch (one force-pushed commit; never main).
   `crawl.yml` reads that branch and `tools/supervisors.mjs` joins it with the open positions into
   `dist/supervisors/`. `config/supervisors.yaml`: `exclude:` (removal requests only), `overrides:` (our per-concept corrections where an
-  INSPIRE record is wrong; never shown; the build warns when the record changes; listed in `docs/AUDIT.md`), per-concept `categories:`
+  INSPIRE record is wrong, or with `institution:` the institution shown for a person in every topic; the reason is never shown; the build warns when the record changes; listed in `docs/AUDIT.md`), per-concept `categories:`
   overrides, and `openalex:` (Phase 17): `concepts` (the six topics OpenAlex is read for), `precision` (per topic, only the
   sampled count and precision), `ship` (the topics at ≥ 80 %). OpenAlex people need the strict signals (`strictFaculty`:
   university/facility, ≥ 5 works in 5 years, first works ≥ 10 years ago, ≥ 3 topic papers, one of the last two or

@@ -9,7 +9,21 @@ exclude: []
 # record that has another author's papers mixed in. `papers` is the number of topic papers the record had for the
 # concept when the override was added: the daily build logs a warning when that number changes or the person drops
 # out of the weekly data, so the override can be removed once INSPIRE fixes the record. Listed in docs/AUDIT.md.
-overrides: []
+#
+# An entry with `institution` instead of `concept` is a display override: the person stays listed, and every topic shows
+# that institution in place of the weekly data's. `match` is the full name the open positions are joined on. `was` (the
+# institution in the weekly data) and `total` (recent papers) describe the record when the override was added: the build
+# logs a warning when the weekly institution is no longer `was`, when the recent papers fall below half of `total` (INSPIRE
+# split the record), or when the person is in no topic's list any more.
+overrides:
+  - inspire: 1048035 # Masatoshi Sato
+    institution: YITP, Kyoto University
+    match: Kyoto University, Yukawa Institute for Theoretical Physics
+    country: JP
+    reason: INSPIRE record mixes several people named Masatoshi Sato
+    was: RIKEN, Advanced Institute for Computational Science
+    total: 51
+    added: 2026-12-07
 # (2026-12-02: Shantanu Basu, 1067459, localization, removed in Phase 16: the profile subject check drops him, as his
 # INSPIRE profile lists astro-ph only.)
 

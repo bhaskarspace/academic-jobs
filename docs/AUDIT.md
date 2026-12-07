@@ -328,6 +328,14 @@ out of the weekly data. That is the moment to check INSPIRE and remove the overr
 |---|---|---|---|---|
 | (none) | | | | |
 
+Display overrides (an `institution` instead of a concept) keep the person listed and show that institution in every
+topic. The build warns when the weekly data's institution is no longer the one recorded (`was`), when the recent papers
+fall below half of `total`, or when the person is in no list any more.
+
+| Added | INSPIRE author | Shown at | Why | Weekly data when added |
+|---|---|---|---|---|
+| 2026-12-07 | 1048035 (Masatoshi Sato) | YITP, Kyoto University | INSPIRE record mixes several people named Masatoshi Sato | RIKEN, Advanced Institute for Computational Science; 51 recent papers |
+
 Removed: 2026-12-02 (Phase 16), 1067459 (Shantanu Basu), localization, added the same day because the record mixes in
 another author's cond-mat papers. The profile subject check (the record lists astro-ph only) now drops him, as it does
 Jing-Xiu Wang (1046256, quantum chaos) and Zhicheng Tang (1257693, localization; also a current PhD position). Prefer a
