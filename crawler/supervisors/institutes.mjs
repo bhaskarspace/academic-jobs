@@ -8,8 +8,9 @@ const UNIT = /\b(department|dept|school|faculty|division|group|section|chair|leh
 // Accents folded before the test ("Département", "Fakultät").
 const isUnit = (part) => UNIT.test(part.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
 const same = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
-// Generic institution words (dedupe's list) less "state": Penn State is not the University of Pennsylvania.
-const DULL = new Set([...GENERIC].filter((x) => x !== 'state'));
+// Generic institution words (dedupe's list) less "state": Penn State is not the University of Pennsylvania. Plus the
+// filler of "Università degli Studi di …": Milano is not Milano Bicocca, La Sapienza is not Tor Vergata (2026-12-07).
+const DULL = new Set([...[...GENERIC].filter((x) => x !== 'state'), 'degli', 'studi', 'della', 'dell']);
 
 /**
  * Institute matcher for "open positions here" (Phase 16): a posting matches at the person's own institute, never only
@@ -81,9 +82,10 @@ export function makeInstitutionMatch(aliases = {}, umbrellas = []) {
  * the Chinese Academy of Sciences), the level below it is compared instead, so two CAS institutes stay apart; the same
  * again when that level is itself an umbrella (IN2P3 under CNRS), unless it is a university campus. Records
  * without a link fall back to the name matcher (unit parts dropped) in the same country.
+ * `hosts` (config/supervisors.yaml hostUniversities): an INFN section is one institute with its host university.
  * Returns true, false, or null when a record's name is unknown (no judgement).
  */
-export function makeSameInstitute(insts, im) {
+export function makeSameInstitute(insts, im, hosts = {}) {
   const sigs = new Map();
   const sig = (id) => sigs.get(id) ?? sigs.set(id, im.sig(insts.get(id)?.name ?? '')).get(id);
   const umbrella = (id) => Boolean(insts.get(id)?.name) && sig(id).length === 0;
@@ -95,7 +97,8 @@ export function makeSameInstitute(insts, im) {
     while (i > 0 && umbrella(chain[i]) && insts.get(chain[i])?.type !== 'University') i--;
     return chain[i];
   };
-  return (x, y) => {
+  return (a, b) => {
+    const [x, y] = [hosts[a] ?? a, hosts[b] ?? b];
     if (x === y) return true;
     if (!insts.get(x)?.name || !insts.get(y)?.name) return null;
     const [tx, ty] = [top(x), top(y)];

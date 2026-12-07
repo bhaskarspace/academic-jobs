@@ -103,6 +103,38 @@ peerBodies:
   - Max-Planck-Gesellschaft
   - Chinese Academy of Sciences
 
+# hostUniversities: INFN sections are housed in their host university's physics department (decided 2026-12-07). INSPIRE
+# record id of the section: record id of the host's physics department. The two count as one institute, and the page always
+# shows the university. The national laboratories (Frascati, Gran Sasso, Legnaro, Sud) and CNAF are workplaces of their own.
+hostUniversities:
+  '902877': '902660' # Bari
+  '902878': '1509292' # Bologna
+  '904735': '903454' # Cagliari
+  '902879': '902721' # Catania
+  '905268': '902797' # Ferrara
+  '902880': '902801' # Firenze
+  '902881': '902814' # Genova
+  '905278': '902956' # Lecce: Università del Salento
+  '902882': '903009' # Milano
+  '909939': '907960' # Milano Bicocca
+  '902883': '903043' # Napoli: Federico II
+  '902884': '1513358' # Padova
+  '902885': '903122' # Pavia
+  '904996': '904144' # Perugia
+  '902886': '903129' # Pisa
+  '902887': '903168' # Roma: La Sapienza
+  '907691': '904475' # Roma Tor Vergata
+  '907692': '906528' # Roma Tre
+  '902889': '903297' # Torino
+  '902888': '903287' # Trieste: Università di Trieste
+  '908835': '903287' # Trieste, theory
+  '905271': '903286' # Trento (linked group)
+  '1333919': '903286' # Trento: TIFPA
+  '905497': '903181' # Salerno (linked group)
+  '905270': '903120' # Parma (linked group)
+  '905923': '902644' # L'Aquila (linked group)
+  '906035': '903615' # Cosenza (linked group): Università della Calabria
+
 # bodyPostings: umbrellas whose own postings are open at every centre. A posting by "RIKEN" alone (SPDR) is shown to
 # people at any RIKEN centre in the same country; a posting by one centre only at that centre.
 bodyPostings:

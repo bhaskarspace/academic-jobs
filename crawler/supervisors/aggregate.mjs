@@ -222,7 +222,8 @@ export function topicAffiliations(papers, who) {
  * university or institute on the same paper (`rank`). Records of one institute (`same`) count together.
  * The profile wins a tie (`profile`: the current positions' institutes, see profileInstitutes): when the winner is not one
  * of them and one of them is on as many of the papers, counted even where it gave way (Millis: Columbia, not NYU;
- * Marquardt: the Max Planck institute, not Erlangen; Nucciotti: his INFN section).
+ * Marquardt: the Max Planck institute, not Erlangen; Nucciotti: his INFN section, shown as
+ * its host university).
  * Other ties: on two papers or more, the institute on the newer papers (Iadecola: 7 each, Penn State); on one paper, or
  * between two current positions, the one with more papers in `wide` (the 5 years, when `list` is the last 2), then the one
  * listed first more often, then the newer. Returns {inst, n} or null when no paper has an affiliation.

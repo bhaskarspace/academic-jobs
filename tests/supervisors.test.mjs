@@ -959,6 +959,48 @@ test('Phase 17: every affiliation counts; the profile wins a tie; a tie of two o
   assert.deepEqual(A.profileInstitutes({ positions: ['co', 'hbni', 'imsc'].map(pos) }, { instOf, rank: (id) => (id === 'hbni' ? 0 : 1), umbrellaOnly: (n) => n === 'HBNI' }), ['imsc']);
 });
 
+test('Phase 17: an INFN section is one institute with its host university, and the university is shown', async () => {
+  const cfg = await loadYaml('config/supervisors.yaml');
+  const hosts = cfg.hostUniversities;
+  // Section -> host physics department, by INSPIRE record id; hosts are never sections themselves.
+  assert.equal(Object.keys(hosts).length, 27);
+  for (const [s, h] of Object.entries(hosts)) { assert.match(s, /^\d+$/); assert.equal(typeof h, 'string'); assert.ok(!hosts[h], `${h} is a host, not a section`); }
+  assert.deepEqual([hosts['902882'], hosts['909939'], hosts['902888']], ['903009', '907960', '903287'], 'Milano, Milano Bicocca, Trieste');
+  for (const lab of ['902807', '905508', '903816', '906809', '909688']) assert.equal(hosts[lab], undefined, 'national laboratories and CNAF stay themselves');
+  const im = makeInstitutionMatch({}, cfg.umbrellas);
+  const R = 'Research Center', U = 'University', IT = 'IT';
+  const insts = new Map(Object.entries({
+    922207: { name: 'Istituto Nazionale di Fisica Nucleare', type: R, country: IT },
+    902882: { name: 'Istituto Nazionale di Fisica Nucleare, Sezione di Milano', type: R, country: IT, parent: '922207' },
+    903009: { name: 'Università degli Studi di Milano, Dipartimento di Fisica', type: U, country: IT, parent: '929424' },
+    929424: { name: 'Università degli Studi di Milano', type: U, country: IT },
+    909939: { name: 'Istituto Nazionale di Fisica Nucleare, Sezione di Milano Bicocca', type: R, country: IT, parent: '922207' },
+    907960: { name: 'Università degli studi di  Milano Bicocca, Dipartimento di Fisica "G. Occhialini"', type: U, country: IT },
+    902888: { name: 'Istituto Nazionale di Fisica Nucleare, Sezione di Trieste', type: R, country: IT, parent: '922207' },
+    903287: { name: 'Università degli Studi di Trieste, Dipartimento di Fisica', type: U, country: IT },
+    904416: { name: 'Scuola Internazionale Superiore di Studi Avanzati', type: U, country: IT },
+  }));
+  const same = makeSameInstitute(insts, im, hosts), rank = makeAffiliationRank(insts, im, cfg.peerBodies);
+  // "degli Studi" says nothing about which university.
+  const alike = (a, b) => im.same(im.sig(a), im.sig(b));
+  assert.deepEqual([alike('Università degli Studi di Milano', 'Università degli studi di Milano Bicocca'), alike('Università degli Studi di Roma "La Sapienza"', 'Università degli Studi di Roma "Tor Vergata"'), alike('Università degli Studi di Padova', 'Università di Padova')], [false, false, true]);
+  assert.deepEqual([same('902882', '903009'), same('902882', '929424'), same('902882', '909939'), same('902888', '904416')], [true, true, false, false]);
+  const instOf = (p) => insts.get(hosts[p.inst] ?? p.inst) ?? null;
+  const shown = (inst, papers, ownProfile) => {
+    const rec = { positions: [{ inst, rank: 'SENIOR', current: true, institution: 'INFN' }], past: [] };
+    const profile = A.profileInstitutes(rec, { instOf, rank, umbrellaOnly: im.umbrellaOnly });
+    const pl = A.placePerson(rec, { topic: A.topicInstitute(papers.map((ids, i) => ({ id: `p${i}`, date: '2026-01-01', ids })), same, rank, [], profile), total: 9, instOf, same, ownProfile });
+    return pl.skip ? pl : [displayInstitution(pl.inst, null, im), pl.rank, pl.mixed];
+  };
+  // Amariti: the University of Milan, rank kept. Nucciotti, whose profile passes only as "mainly": listed, at the university.
+  assert.deepEqual(shown('902882', [['903009', '902882']], true), [insts.get('903009').name, 'SENIOR', null]);
+  assert.deepEqual(shown('909939', [['907960', '909939']], false), [insts.get('907960').name, 'SENIOR', null]);
+  // Only the section on the papers: still the university.
+  assert.deepEqual(shown('902882', [['902882']], true), [insts.get('903009').name, 'SENIOR', null]);
+  // On one paper the section still gives way to another institute: SISSA with INFN Trieste is SISSA (Calabrese).
+  assert.equal(A.topicInstitute([{ id: 'a', date: '2026-01-01', ids: ['902888', '904416'] }], same, rank).inst, '904416');
+});
+
 test('display override: Masatoshi Sato at YITP in every topic; a warning once the INSPIRE record changes', async () => {
   const { staleOverrides } = await import('../tools/supervisors.mjs');
   const { overrides, umbrellas } = await loadYaml('config/supervisors.yaml');

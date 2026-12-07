@@ -753,8 +753,10 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
     - **A person's institution** (your decision, 2026-12-07; simulated on everyone in the 7 December read):
       1. every affiliation on a paper counts, not only the first-listed (parts of an umbrella still give way);
       2. the profile's current institute wins when it is on as many of the deciding papers as the winner, also where it gave
-         way to a university (Millis: Columbia; Marquardt: the Max Planck institute; Nucciotti: his INFN section, listed
-         again). Between two current positions the papers still choose (Devoret: Yale);
+         way to a university (Millis: Columbia; Marquardt: the Max Planck institute; Brukner: IQOQI). Academy and society
+         institutes are real workplaces. An INFN section is not: it is housed in its host university's physics department,
+         so the two count as one institute and the university is shown (`hostUniversities`; Amariti: Milan; Nucciotti:
+         listed again, at Milano-Bicocca). Between two current positions the papers still choose (Devoret: Yale);
       3. other ties: on two papers or more, the institute on the newer papers (Thomas Iadecola: Ames and Penn State 7 each of
          11, Penn State); on one paper each, the one with more over the 5 years, as before.
       Sen, Neupert, Nam and Finley get no rule of their own: one or two papers, or a possibly mixed record.

@@ -162,9 +162,12 @@ const totalsMap = new Map([...candidates].map((a) => [a, (SUBSET ? subsetTotals.
 // Institutions: the profiles' current and past ones and those on the topic papers (name, country, type, city).
 const instCache = Object.fromEntries(Object.entries(await readJson('institutions.json', {})).filter(([k]) => /^inspire-inst:v5:|^inspire-inst-name:v3:/.test(k)));
 const cache = { get: async (k) => instCache[k] ?? null, set: async (k, v) => { instCache[k] = v; } };
+// INFN sections: one institute with their host university, which is always the one shown.
+const hosts = cfg.hostUniversities ?? {};
 const instIds = [...new Set([
   ...listable.flatMap((a) => [...(authors[a].positions ?? []).map((p) => p.inst), ...(authors[a].pastInst ?? [])]),
   ...[...topicAff.values()].flatMap((by) => Object.values(by).flat().flatMap((x) => x.ids)),
+  ...Object.values(hosts),
 ].filter(Boolean))];
 const insts = await I.institutions(http, instIds, cache, log);
 // Their parents, up the curated links (a few levels at most), for "same institute".
@@ -179,11 +182,13 @@ for (const [k, name] of Object.entries(cfg.umbrellaRecords ?? {})) if (insts.has
 const unlinked = [...new Set(listable.flatMap(positionsOf).filter((p) => !p.inst || !insts.get(p.inst)?.country).map((p) => p.institution).filter(Boolean))];
 const byName = await I.institutionsByName(http, unlinked, cache, log);
 await writeJson('institutions.json', instCache);
-const instOf = (pos) => (pos.inst && insts.get(pos.inst)?.country ? insts.get(pos.inst) : null) ?? byName.get(pos.institution) ?? insts.get(pos.inst) ?? null;
+const typedName = (pos) => (hosts[pos?.inst] ? null : pos?.institution);
+const instOf = (at) => instAt(hosts[at.inst] ? { inst: hosts[at.inst] } : at);
+const instAt = (pos) => (pos.inst && insts.get(pos.inst)?.country ? insts.get(pos.inst) : null) ?? byName.get(pos.institution) ?? insts.get(pos.inst) ?? null;
 const instKeys = await loadYaml('config/institutions.yaml');
 const im = makeInstitutionMatch(instKeys?.aliases ?? {}, cfg.umbrellas ?? []);
 // One institute: the same record, or the matcher on names (unit parts dropped) in the same country.
-const sameInst = makeSameInstitute(insts, im);
+const sameInst = makeSameInstitute(insts, im, hosts);
 const affRank = makeAffiliationRank(insts, im, cfg.peerBodies ?? []);
 const instFrom = A.recentFrom(now);
 
@@ -214,7 +219,7 @@ for (const id of matcher.ids) {
     // probably someone else's papers. Not listed; for review.
     if (pl.skip === 'mixed') {
       accuracy[id].mixed++;
-      mixed.push({ inspire: a, name: rec.name, concept: id, papersAt: instOf({ inst: pl.mixed })?.name ?? pl.mixed, profile: displayInstitution(instOf(posOf(a)), posOf(a)?.institution, im), listed: false });
+      mixed.push({ inspire: a, name: rec.name, concept: id, papersAt: instOf({ inst: pl.mixed })?.name ?? pl.mixed, profile: displayInstitution(instOf(posOf(a)), typedName(posOf(a)), im), listed: false });
       continue;
     }
     if (pl.skip === 'type') { accuracy[id].norankType++; continue; }
@@ -224,12 +229,12 @@ for (const id of matcher.ids) {
     if (moved) accuracy[id].moved++;
     if (pl.mixed) {
       accuracy[id].mixed++;
-      mixed.push({ inspire: a, name: rec.name, concept: id, papersAt: instOf({ inst: pl.mixed })?.name ?? pl.mixed, profile: displayInstitution(instOf(pos), pos.institution, im), listed: true });
+      mixed.push({ inspire: a, name: rec.name, concept: id, papersAt: instOf({ inst: pl.mixed })?.name ?? pl.mixed, profile: displayInstitution(instOf(pos), typedName(pos), im), listed: true });
     }
     people[id].push(A.scrubPerson({
       key: `inspire:${a}`, src: 'inspire', name: rec.name, rank, norank: norank || null,
       // Never an umbrella body: a campus record named by its system is shown with its city (displayInstitution).
-      inst: displayInstitution(inst, moved ? null : pos.institution, im), country: inst?.country ?? null,
+      inst: displayInstitution(inst, moved ? null : typedName(pos), im), country: inst?.country ?? null,
       // Their topic papers give an institute the profile names only in the past (moved back, or a stale profile):
       // that one is shown, and used for the region and the open positions.
       fromPapers: moved ? true : null,
