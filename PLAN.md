@@ -723,6 +723,9 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
          IN2P3 labs (IN2P3 is itself under CNRS) are two institutes. A "Center for ..." directly under RIKEN or IBS is the
          institute, not a unit. `bodyPostings`: a posting by RIKEN itself (SPDR) matches people at any RIKEN centre in
          Japan; a centre's own posting only that centre.
+      6. **No blank institutions** (found by the live smoke test after #49): topic papers can point to an INSPIRE
+         institution record with no full name; 41 people were shown with no institution. The record's short name
+         ("Saitama U.") is shown instead (cache `inspire-inst:v5`). It is never used to compare institutes.
       - The smoke test's source checks warn on one bad run of any kind ("Returned nothing", "Suspect drop", as well as
         a failed fetch): one zero-item run of nit-meghalaya-jobs failed the NIT check on 2026-12-05.
     - Acceptance: strict fixture tests for each rule on those real records and postings; a branch run on quantum chaos
