@@ -33,9 +33,27 @@ let data, topic, cur = 0;
 const topics = () => [...new Set(data.people.map((p) => p.concept))];
 const list = () => data.people.filter((p) => p.concept === topic);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-async function home(p, li) {
-  const r = await fetch(`/api/home?key=${encodeURIComponent(p.key)}`);
-  const links = r.ok ? await r.json() : [];
+// Homepages are looked up one at a time, from the current person on: a lookup takes seconds, and the browser allows only
+// six requests at once, so thirty together kept the marks waiting.
+const homes = new Map();
+let looking = false;
+async function lookUp() {
+  if (looking) return;
+  looking = true;
+  for (;;) {
+    const l = list();
+    const p = [...l.slice(cur), ...l.slice(0, cur)].find((x) => !homes.has(x.openalex));
+    if (!p) break;
+    homes.set(p.openalex, await fetch(`/api/home?key=${encodeURIComponent(p.key)}`).then((r) => (r.ok ? r.json() : [])).catch(() => []));
+    const i = list().indexOf(p);
+    const li = i >= 0 && $('people').querySelector(`li[data-i="${i}"]`);
+    if (li) home(p, li);
+  }
+  looking = false;
+}
+function home(p, li) {
+  const links = homes.get(p.openalex);
+  if (!links) return;
   const box = li.querySelector('.homes');
   box.innerHTML = links.length ? links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('') : '<span class="meta">no homepage recorded</span>';
 }
@@ -71,15 +89,20 @@ function render() {
     home(p, li);
   });
   $('people').querySelector('li.cur')?.scrollIntoView({ block: 'nearest' });
+  lookUp();
 }
-async function mark(m) {
+// The page moves on at once, so a quick second key marks the next person; saves go out in order.
+let saving = Promise.resolve();
+function mark(m) {
   const p = list()[cur];
   if (!p) return;
-  const r = await fetch('/api/mark', { method: 'POST', body: JSON.stringify({ key: p.key, mark: m }) });
-  if (!r.ok) { alert(`not saved: ${await r.text()}`); return; }
   p.mark = m;
   if (m && cur < list().length - 1) cur++;
   render();
+  saving = saving.then(async () => {
+    const r = await fetch('/api/mark', { method: 'POST', keepalive: true, body: JSON.stringify({ key: p.key, mark: m }) });
+    if (!r.ok) throw new Error(await r.text());
+  }).catch((e) => { p.mark = null; render(); alert(`${p.name}: not saved (${e.message}). Mark again.`); });
 }
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;

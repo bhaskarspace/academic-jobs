@@ -22,11 +22,11 @@ const marks = await readJson('marks.json', {});
 const homes = await readJson('homepages.json', {});
 
 const safe = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u) && !u.includes('@') ? u : null);
-let last = 0;
+let next = 0; // the time the next request may start: reserved before waiting, so requests arriving together still queue
 async function getJson(url, headers = {}) {
-  const wait = last + 2000 - Date.now();
-  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-  last = Date.now();
+  const at = Math.max(Date.now(), next);
+  next = at + 2000;
+  if (at > Date.now()) await new Promise((r) => setTimeout(r, at - Date.now()));
   const res = await fetch(url, { headers: { 'user-agent': UA, accept: 'application/json', ...headers } });
   if (!res.ok) throw new Error(`${res.status}`);
   return res.json();
