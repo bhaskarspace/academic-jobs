@@ -137,7 +137,7 @@ const topicAff = A.topicAffiliations(inspirePapers, listableSet);
 const totalsMap = new Map([...candidates].map((a) => [a, (SUBSET ? subsetTotals.get(a) : inspireTotals.get(a)) ?? 0]));
 
 // Institutions: the profiles' current and past ones and those on the topic papers (name, country, type, city).
-const instCache = Object.fromEntries(Object.entries(await readJson('institutions.json', {})).filter(([k]) => /^inspire-inst:v4:|^inspire-inst-name:v3:/.test(k)));
+const instCache = Object.fromEntries(Object.entries(await readJson('institutions.json', {})).filter(([k]) => /^inspire-inst:v5:|^inspire-inst-name:v3:/.test(k)));
 const cache = { get: async (k) => instCache[k] ?? null, set: async (k, v) => { instCache[k] = v; } };
 const instIds = [...new Set([
   ...listable.flatMap((a) => [...(authors[a].positions ?? []).map((p) => p.inst), ...(authors[a].pastInst ?? [])]),
@@ -150,7 +150,7 @@ for (let level = 0; level < 4; level++) {
   if (!up.length) break;
   for (const [k, v] of await I.institutions(http, up, cache, log)) insts.set(k, v);
 }
-// Umbrella records INSPIRE gives no name (IBS, UNESP, Academia Sinica): named from config, so their parts are recognised.
+// Umbrella records INSPIRE gives no full name (IBS, UNESP, Academia Sinica): named from config, so their parts are recognised.
 for (const [k, name] of Object.entries(cfg.umbrellaRecords ?? {})) if (insts.has(k) && !insts.get(k).name) insts.set(k, { ...insts.get(k), name });
 // Positions typed in without a record link, or whose record has no country: by name.
 const unlinked = [...new Set(listable.flatMap(positionsOf).filter((p) => !p.inst || !insts.get(p.inst)?.country).map((p) => p.institution).filter(Boolean))];

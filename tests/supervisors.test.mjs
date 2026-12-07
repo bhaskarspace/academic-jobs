@@ -803,3 +803,14 @@ test('2026-12-07: a posting by RIKEN itself matches every RIKEN centre; a centre
   const out = shipConcept({ id: 'x', label: 'x', built: '2026-12-07T00:00:00Z', since: '2021-12-07', people }, { docs, built: '2026-12-07T00:00:00Z', umbrellas: cfg.umbrellas, bodyPostings: cfg.bodyPostings });
   assert.deepEqual(Object.fromEntries(out.people.map((p) => [p.name, p.jobs.map((j) => j.t).sort()])), { cems: ['CEMS', 'SPDR'], nishina: ['SPDR'], asi: ['SPDR'], bare: ['SPDR'], rbrc: [], tokyo: [], itp: [] });
 });
+
+test('an institution record with no full name is shown by its INSPIRE short name, never blank', async () => {
+  const im = makeInstitutionMatch({}, (await loadYaml('config/supervisors.yaml')).umbrellas);
+  const rec = institutionOf({ control_number: 903179, legacy_ICN: 'Saitama U.', institution_type: ['University'], addresses: [{ country_code: 'JP', cities: ['Urawa-shi'] }] }, NOW);
+  assert.deepEqual([rec.name, rec.icn], [null, 'Saitama U.']);
+  assert.equal(displayInstitution(rec, null, im), 'Saitama U.');
+  assert.equal(displayInstitution(rec, 'Saitama University', im), 'Saitama University', "the position's own text first");
+  assert.equal(displayInstitution({ name: null, icn: 'RIKEN' }, null, im), null, 'never an umbrella');
+  // Display only: two records are not compared by their short names.
+  assert.equal(makeSameInstitute(new Map([['a', rec], ['b', { name: 'Saitama University', country: 'JP' }]]), im)('a', 'b'), null);
+});

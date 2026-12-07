@@ -146,7 +146,7 @@ const CAMPUS_OF_CITY = { 'La Jolla': 'San Diego' };
  * when the record's name is only an umbrella body (or its unit parts), the umbrella's name and the record's city
  * ("University of California, Santa Barbara"); with no city, the position's own text (INSPIRE's ICN, "UC, Santa
  * Barbara"). Returns null when nothing specific is known.
- * @param rec  {name, city} institution record; icn: the position's typed name; im: makeInstitutionMatch(...)
+ * @param rec  {name, city, icn} institution record; icn: the position's typed name; im: makeInstitutionMatch(...)
  */
 export function displayInstitution(rec, icn, im) {
   const name = rec?.name ?? null;
@@ -157,5 +157,8 @@ export function displayInstitution(rec, icn, im) {
   // A name that is all unit ("Graduate School of China Academy of Engineering Physics") names a specific place,
   // never an umbrella alone: shown as it is (Chang-Pu Sun was shown with no institution, 2026-12-06).
   if (name && !base) return name;
+  // No full name, and no position to name it (shown from their papers): INSPIRE's short name for the record (40 people
+  // were shown with no institution on the first full read of #49, 2026-12-07).
+  if (!name && rec?.icn && !im.umbrellaOnly(rec.icn)) return rec.icn;
   return null;
 }
