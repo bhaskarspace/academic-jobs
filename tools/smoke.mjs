@@ -252,6 +252,12 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
     // Per-concept overrides (config/supervisors.yaml): the person never appears in that concept's list.
     const { overrides = [] } = (await loadYaml('config/supervisors.yaml')) ?? {};
     for (const o of overrides) {
+      if (o.institution) { // a display override: that institution wherever the person is listed
+        const at = [];
+        for (const c of withPeople) at.push(...(await (await fetch(`${base}supervisors/${c.id}.json`)).json()).people.filter((p) => String(p.inspire) === String(o.inspire)).map((p) => p.inst));
+        check(`display override: inspire:${o.inspire} is shown at ${o.institution} wherever listed`, at.every((x) => x === o.institution), `${at.length} topics`);
+        continue;
+      }
       if (!withPeople.some((c) => c.id === o.concept)) continue;
       const list = await (await fetch(`${base}supervisors/${o.concept}.json`)).json();
       check(`override: inspire:${o.inspire} is not listed under ${o.concept}`, !list.people.some((p) => String(p.inspire) === String(o.inspire)));
@@ -276,6 +282,22 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
       check('no supervisor is shown at an umbrella body alone or with no institution (the campus or institute is named)', bare.length === 0, bare.slice(0, 3).map((p) => `${p.name}: ${p.inst}`).join('; ') || `${lists.flat().length} entries`);
       posted('Michel Devoret (1967411) is not shown at "University of California"', !lists.flat().some((p) => String(p.inspire) === '1967411' && /^University of California(,|$)/.test(p.inst ?? '') && !/Santa Barbara/.test(p.inst)));
     }
+    // Phase 17 page: the approach filter.
+    {
+      await sp.goto(`${base}supervisors.html?c=${cid}&rg=&ap=`);
+      await sp.waitForFunction(() => document.querySelectorAll('#people .person').length > 0);
+      const chips = await sp.evaluate(() => [...document.querySelectorAll('#approach button')].map((b) => b.firstChild.textContent));
+      check('Phase 17: approach chips Any / Theory / Experiment', JSON.stringify(chips) === JSON.stringify(['Any', 'Theory', 'Experiment']), chips.join(' / '));
+      const any = await sp.evaluate(() => Number(document.querySelector('#approach button:nth-child(1) .n')?.textContent ?? 0));
+      await sp.click('#approach button:nth-child(2)');
+      const th = await sp.evaluate(() => {
+        const li = [...document.querySelectorAll('#people .person')];
+        return { n: Number(document.querySelector('#approach button:nth-child(2) .n')?.textContent ?? 0), untagged: li.filter((x) => !/theory/.test(x.querySelector('.approach')?.textContent ?? '')).length, url: location.search };
+      });
+      check('Phase 17: Theory shows only people tagged theory, in the URL as ap=theory', th.untagged === 0 && /ap=theory/.test(th.url) && th.n <= any, `${th.n} of ${any}`);
+      posted('Phase 17: the approach filter changes the list on this topic', th.n < any, `${cid}: ${th.n} of ${any}`);
+      await sp.click('#approach button:nth-child(1)');
+    }
     check('… every entry has a "Request removal" link to the issue form', ps.every((p) => /issues\/new\?template=supervisor-removal\.yml/.test(p.removal)));
     const shares = ps.map((p) => /(\d+) of (\d+) recent papers on this topic · (mainly|partly)/.exec(p.counts)).filter(Boolean);
     check('… "mainly" exactly when at least a third of their recent papers are on the topic', shares.every((m) => (Number(m[1]) / Number(m[2]) >= 1 / 3 - 1e-9) === (m[3] === 'mainly')));
@@ -285,8 +307,9 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
     await sp.goto(`${base}supervisors.html?c=${cid}&rg=india`);
     await sp.waitForFunction(() => !/^Loading/.test(document.getElementById('summary').textContent));
     const ind = await people();
-    // The country ends the place line, before any " · from recent papers" note (Phase 16: a stale profile).
-    const inIndia = (w) => /India$/.test(w.replace(/ · from recent papers$/, ''));
+    // The country ends the place line, before any " · from recent papers" note (Phase 16: a stale profile) and the
+    // approach (Phase 17: " · theory", " · experiment", " · theory and experiment").
+    const inIndia = (w) => /India$/.test(w.replace(/ · (theory|experiment|theory and experiment)$/, '').replace(/ · from recent papers$/, ''));
     check('… region India: only people in India', ind.every((p) => inIndia(p.where)), `${ind.length} people; ${ind.filter((p) => !inIndia(p.where)).slice(0, 2).map((p) => p.where).join(' | ')}`);
     await sp.goto(`${base}supervisors.html?rg=`); // leave "All regions" stored
     await page.goto(`${base}?q=quantum+chaos&rg=`);

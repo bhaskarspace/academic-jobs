@@ -24,6 +24,7 @@ import * as A from './aggregate.mjs';
 import * as I from './inspire.mjs';
 import { makeInstitutionMatch, makeSameInstitute, makeAffiliationRank, displayInstitution } from './institutes.mjs';
 import { OpenAlex, paperOf as oaPaper, worksFilter, shortId, redact } from './openalex.mjs';
+import { makeApproachTagger } from '../../search/approach.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
@@ -31,7 +32,6 @@ const DATA = opt('data', '.supervisors');
 const FULL = argv.includes('--full');
 const ONLY = opt('concepts', '')?.split(',').map((s) => s.trim()).filter(Boolean);
 const SUBSET = ONLY.length > 0;
-const OPENALEX = !argv.includes('--no-openalex');
 const RECENT_MONTHS = 3;
 const AUTHOR_TTL_DAYS = 28;
 const now = new Date();
@@ -49,15 +49,21 @@ const writeJson = async (f, v) => {
 };
 
 const cfg = (await loadYaml('config/supervisors.yaml')) ?? {};
+// OpenAlex is read only when config/supervisors.yaml `openalex.read` is not false and --no-openalex is not given.
+const OPENALEX = A.openalexRead(cfg, argv);
 const conceptsYaml = (await loadYaml('concepts/physics.yaml')) ?? {};
 const variants = buildVariants(conceptsYaml.variants ?? []);
 const matcher = A.makeConceptMatcher(conceptsYaml.concepts, variants, SUBSET ? ONLY : null, cfg.concepts ?? {});
 for (const id of ONLY) if (!matcher.compiled[id]) throw new Error(`unknown concept ${id}`);
 // A month read with another concept file is matched differently: it is read again.
 // MATCH_VERSION: bump when the matching rule changes, so the cached monthly windows are matched again.
-const MATCH_VERSION = 4; // 2: primary arXiv category only; 3: one-word query entries by form, not Porter stem;
-// 4: papers keep their authors' affiliations (Phase 16: stale profiles), so every month is read again once
-const conceptsHash = createHash('sha1').update(MATCH_VERSION + JSON.stringify(conceptsYaml.concepts) + JSON.stringify(conceptsYaml.variants ?? []) + JSON.stringify(cfg.concepts ?? {})).digest('hex').slice(0, 12);
+const MATCH_VERSION = 5; // 2: primary arXiv category only; 3: one-word query entries by form, not Porter stem;
+// 4: papers keep their authors' affiliations (Phase 16: stale profiles), so every month is read again once;
+// 5: matched papers keep their approach cues (Phase 17, config/approach.yaml)
+const approachCfg = (await loadYaml('config/approach.yaml')) ?? {};
+const tagger = makeApproachTagger(approachCfg);
+const tag = (p) => A.paperApproach(tagger, p);
+const conceptsHash = createHash('sha1').update(MATCH_VERSION + JSON.stringify(conceptsYaml.concepts) + JSON.stringify(conceptsYaml.variants ?? []) + JSON.stringify(cfg.concepts ?? {}) + JSON.stringify(approachCfg)).digest('hex').slice(0, 12);
 const excluded = new Set((cfg.exclude ?? []).map(String));
 
 const http = new Http({ log });
@@ -69,6 +75,7 @@ const RESUME_DAYS = 7;
 const oaConcepts = matcher.ids.filter((id) => matcher.gates[id].some((f) => ['cond-mat', 'math-ph'].includes(f)));
 const oaOn = OPENALEX && oaConcepts.length > 0 && Boolean(process.env.OPENALEX_API_KEY);
 if (OPENALEX && oaConcepts.length && !process.env.OPENALEX_API_KEY) log('OPENALEX_API_KEY not set: OpenAlex skipped');
+if (!OPENALEX) log(cfg.openalex?.read === false ? 'OpenAlex not read (config/supervisors.yaml openalex.read: false)' : 'OpenAlex not read (--no-openalex)');
 const oa = oaOn ? new OpenAlex({ http, log }) : null;
 let oaPapersPromise = null;
 if (oaOn) {
@@ -82,7 +89,7 @@ if (oaOn) {
 }
 
 // ---- INSPIRE papers ----
-async function monthly(dir, read) {
+async function monthly(dir, read, hash = conceptsHash) {
   const papers = [];
   const recentFrom = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - RECENT_MONTHS + 1, 1)).toISOString().slice(0, 10);
   const windows = I.months(since, new Date(now.getTime() + 864e5).toISOString().slice(0, 10));
@@ -93,11 +100,11 @@ async function monthly(dir, read) {
     const have = await readJson(f, null);
     // Weekly: every month but the last few comes from the cache. Full: a month read in the last week is kept, so a
     // full read cut short (the step's timeout) resumes where it stopped when dispatched again.
-    const fresh = have && have.conceptsHash === conceptsHash && (FULL ? (Date.parse(today) - Date.parse(have.read)) / 864e5 <= RESUME_DAYS : w[0] < recentFrom);
+    const fresh = have && have.conceptsHash === hash && (FULL ? (Date.parse(today) - Date.parse(have.read)) / 864e5 <= RESUME_DAYS : w[0] < recentFrom);
     if (fresh) { papers.push(...have.papers); continue; }
     const got = await read(w);
     reread++;
-    await writeJson(f, { conceptsHash, read: today, window: w, papers: got });
+    await writeJson(f, { conceptsHash: hash, read: today, window: w, papers: got });
     papers.push(...got);
   }
   // Months that fell out of the 5-year window go.
@@ -107,8 +114,8 @@ async function monthly(dir, read) {
 }
 
 const inspirePapers = SUBSET
-  ? await I.readConcepts(http, ONLY, { since, matcher, log })
-  : await monthly('inspire/papers', (w) => I.sweepWindow(http, w, matcher.match, { log }));
+  ? await I.readConcepts(http, ONLY, { since, matcher, log, tag })
+  : await monthly('inspire/papers', (w) => I.sweepWindow(http, w, matcher.match, { log, tag }));
 const inspireTotals = SUBSET ? null : A.countAll(inspirePapers);
 
 // ---- INSPIRE authors and institutions ----
@@ -139,9 +146,12 @@ const totalsMap = new Map([...candidates].map((a) => [a, (SUBSET ? subsetTotals.
 // Institutions: the profiles' current and past ones and those on the topic papers (name, country, type, city).
 const instCache = Object.fromEntries(Object.entries(await readJson('institutions.json', {})).filter(([k]) => /^inspire-inst:v5:|^inspire-inst-name:v3:/.test(k)));
 const cache = { get: async (k) => instCache[k] ?? null, set: async (k, v) => { instCache[k] = v; } };
+// INFN sections: one institute with their host university, which is always the one shown.
+const hosts = cfg.hostUniversities ?? {};
 const instIds = [...new Set([
   ...listable.flatMap((a) => [...(authors[a].positions ?? []).map((p) => p.inst), ...(authors[a].pastInst ?? [])]),
   ...[...topicAff.values()].flatMap((by) => Object.values(by).flat().flatMap((x) => x.ids)),
+  ...Object.values(hosts),
 ].filter(Boolean))];
 const insts = await I.institutions(http, instIds, cache, log);
 // Their parents, up the curated links (a few levels at most), for "same institute".
@@ -156,11 +166,13 @@ for (const [k, name] of Object.entries(cfg.umbrellaRecords ?? {})) if (insts.has
 const unlinked = [...new Set(listable.flatMap(positionsOf).filter((p) => !p.inst || !insts.get(p.inst)?.country).map((p) => p.institution).filter(Boolean))];
 const byName = await I.institutionsByName(http, unlinked, cache, log);
 await writeJson('institutions.json', instCache);
-const instOf = (pos) => (pos.inst && insts.get(pos.inst)?.country ? insts.get(pos.inst) : null) ?? byName.get(pos.institution) ?? insts.get(pos.inst) ?? null;
+const typedName = (pos) => (hosts[pos?.inst] ? null : pos?.institution);
+const instOf = (at) => instAt(hosts[at.inst] ? { inst: hosts[at.inst] } : at);
+const instAt = (pos) => (pos.inst && insts.get(pos.inst)?.country ? insts.get(pos.inst) : null) ?? byName.get(pos.institution) ?? insts.get(pos.inst) ?? null;
 const instKeys = await loadYaml('config/institutions.yaml');
 const im = makeInstitutionMatch(instKeys?.aliases ?? {}, cfg.umbrellas ?? []);
 // One institute: the same record, or the matcher on names (unit parts dropped) in the same country.
-const sameInst = makeSameInstitute(insts, im);
+const sameInst = makeSameInstitute(insts, im, hosts);
 const affRank = makeAffiliationRank(insts, im, cfg.peerBodies ?? []);
 const instFrom = A.recentFrom(now);
 
@@ -172,7 +184,7 @@ for (const [a, rec] of Object.entries(authors)) if (rec.orcid) orcidToInspire.se
 // (not a university or research center, or under 5 recent papers); moved to their topic papers' institution; only a
 // company position (2026-12-05); topic papers at an institute the profile never names (kept, for review).
 const accuracy = Object.fromEntries(matcher.ids.map((id) => [id, { profile: 0, profileKept: 0, student: 0, norank: 0, norankType: 0, norankPapers: 0, moved: 0, company: 0, mixed: 0 }]));
-const place = (a, id, ownProfile) => A.placePerson(authors[a], { topic: A.personInstitute(topicAff.get(a) ?? {}, id, sameInst, affRank, instFrom), total: totalsMap.get(a) ?? 0, instOf, same: sameInst, ownProfile });
+const place = (a, id, ownProfile) => A.placePerson(authors[a], { topic: A.personInstitute(topicAff.get(a) ?? {}, id, sameInst, affRank, instFrom, A.profileInstitutes(authors[a], { instOf, rank: affRank, umbrellaOnly: im.umbrellaOnly })), total: totalsMap.get(a) ?? 0, instOf, same: sameInst, ownProfile });
 const mixed = [];
 for (const id of matcher.ids) {
   for (const [a, e] of topicBy[id]) {
@@ -191,7 +203,7 @@ for (const id of matcher.ids) {
     // probably someone else's papers. Not listed; for review.
     if (pl.skip === 'mixed') {
       accuracy[id].mixed++;
-      mixed.push({ inspire: a, name: rec.name, concept: id, papersAt: instOf({ inst: pl.mixed })?.name ?? pl.mixed, profile: displayInstitution(instOf(posOf(a)), posOf(a)?.institution, im), listed: false });
+      mixed.push({ inspire: a, name: rec.name, concept: id, papersAt: instOf({ inst: pl.mixed })?.name ?? pl.mixed, profile: displayInstitution(instOf(posOf(a)), typedName(posOf(a)), im), listed: false });
       continue;
     }
     if (pl.skip === 'type') { accuracy[id].norankType++; continue; }
@@ -201,17 +213,19 @@ for (const id of matcher.ids) {
     if (moved) accuracy[id].moved++;
     if (pl.mixed) {
       accuracy[id].mixed++;
-      mixed.push({ inspire: a, name: rec.name, concept: id, papersAt: instOf({ inst: pl.mixed })?.name ?? pl.mixed, profile: displayInstitution(instOf(pos), pos.institution, im), listed: true });
+      mixed.push({ inspire: a, name: rec.name, concept: id, papersAt: instOf({ inst: pl.mixed })?.name ?? pl.mixed, profile: displayInstitution(instOf(pos), typedName(pos), im), listed: true });
     }
     people[id].push(A.scrubPerson({
       key: `inspire:${a}`, src: 'inspire', name: rec.name, rank, norank: norank || null,
       // Never an umbrella body: a campus record named by its system is shown with its city (displayInstitution).
-      inst: displayInstitution(inst, moved ? null : pos.institution, im), country: inst?.country ?? null,
+      inst: displayInstitution(inst, moved ? null : typedName(pos), im), country: inst?.country ?? null,
       // Their topic papers give an institute the profile names only in the past (moved back, or a stale profile):
       // that one is shown, and used for the region and the open positions.
       fromPapers: moved ? true : null,
       n: e.n, total, share: A.share(e.n, total), latest: e.latest.slice(0, 10),
       inspire: a, home: A.safeUrl(rec.urls?.[0]), orcid: rec.orcid ?? null,
+      // Phase 17 approach filter: from the profile's categories, else the topic papers' cues.
+      ap: A.personApproach(rec.cats ?? [], e),
     }));
   }
 }

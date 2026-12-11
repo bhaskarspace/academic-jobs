@@ -8,8 +8,9 @@ const UNIT = /\b(department|dept|school|faculty|division|group|section|chair|leh
 // Accents folded before the test ("Département", "Fakultät").
 const isUnit = (part) => UNIT.test(part.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
 const same = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
-// Generic institution words (dedupe's list) less "state": Penn State is not the University of Pennsylvania.
-const DULL = new Set([...GENERIC].filter((x) => x !== 'state'));
+// Generic institution words (dedupe's list) less "state": Penn State is not the University of Pennsylvania. Plus the
+// filler of "Università degli Studi di …": Milano is not Milano Bicocca, La Sapienza is not Tor Vergata (2026-12-07).
+const DULL = new Set([...[...GENERIC].filter((x) => x !== 'state'), 'degli', 'studi', 'della', 'dell']);
 
 /**
  * Institute matcher for "open positions here" (Phase 16): a posting matches at the person's own institute, never only
@@ -81,9 +82,10 @@ export function makeInstitutionMatch(aliases = {}, umbrellas = []) {
  * the Chinese Academy of Sciences), the level below it is compared instead, so two CAS institutes stay apart; the same
  * again when that level is itself an umbrella (IN2P3 under CNRS), unless it is a university campus. Records
  * without a link fall back to the name matcher (unit parts dropped) in the same country.
+ * `hosts` (config/supervisors.yaml hostUniversities): an INFN section is one institute with its host university.
  * Returns true, false, or null when a record's name is unknown (no judgement).
  */
-export function makeSameInstitute(insts, im) {
+export function makeSameInstitute(insts, im, hosts = {}) {
   const sigs = new Map();
   const sig = (id) => sigs.get(id) ?? sigs.set(id, im.sig(insts.get(id)?.name ?? '')).get(id);
   const umbrella = (id) => Boolean(insts.get(id)?.name) && sig(id).length === 0;
@@ -95,7 +97,8 @@ export function makeSameInstitute(insts, im) {
     while (i > 0 && umbrella(chain[i]) && insts.get(chain[i])?.type !== 'University') i--;
     return chain[i];
   };
-  return (x, y) => {
+  return (a, b) => {
+    const [x, y] = [hosts[a] ?? a, hosts[b] ?? b];
     if (x === y) return true;
     if (!insts.get(x)?.name || !insts.get(y)?.name) return null;
     const [tx, ty] = [top(x), top(y)];
@@ -112,14 +115,14 @@ export function makeSameInstitute(insts, im) {
  * part), and for a company; else 1. A campus under a university system ("University of California, Department of
  * Physics", city Berkeley: type University) is an institute: 1 (Zaletel showed LBNL when it ranked 0).
  * The institutes of the bodies in `peers` (config/supervisors.yaml peerBodies: Max Planck, the Chinese Academy of
- * Sciences) are institutes in their own right: 1, and `rank.peer(id)` is true (decided 2026-12-07; see topicInstitute).
+ * Sciences) are institutes in their own right: 1 (decided 2026-12-07).
  * The body itself, and its degree-granting university (UCAS beside a CAS institute, as HBNI beside IMSc), stay 0.
  * `insts`: id -> {name, type, parent}; im: makeInstitutionMatch(aliases, umbrellas).
  */
 export function makeAffiliationRank(insts, im, peers = []) {
   const peerKeys = new Set(peers.map(im.key));
   const memo = new Map();
-  const judge = (id) => {
+  return (id) => {
     if (memo.has(id)) return memo.get(id);
     const rec = insts.get(id);
     const chain = [];
@@ -129,11 +132,10 @@ export function makeAffiliationRank(insts, im, peers = []) {
     const top = self !== null && !chain.some((x) => im.umbrellaOf(insts.get(x)?.name) === self);
     const peer = !top && rec?.type !== 'Company' && (chain.some((x) => peerKeys.has(im.umbrellaOf(insts.get(x)?.name))) || (im.underUmbrella(rec?.name) && [...im.bodies(rec.name)].some((b) => peerKeys.has(b))));
     const part = (chain.some((x) => im.umbrellaOnly(insts.get(x)?.name)) || im.underUmbrella(rec?.name) || im.umbrellaOnly(rec?.name)) && rec?.type !== 'University';
-    const r = { rank: rec?.type === 'Company' || top || (part && !peer) ? 0 : 1, peer };
+    const r = rec?.type === 'Company' || top || (part && !peer) ? 0 : 1;
     memo.set(id, r);
     return r;
   };
-  return Object.assign((id) => judge(id).rank, { peer: (id) => judge(id).peer });
 }
 
 /** Campus records INSPIRE names by their system and a city that is not the campus's name. */

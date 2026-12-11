@@ -155,3 +155,12 @@ test('smoke: one bad run of a source warns (a failed fetch, nothing returned, a 
   const js = await readFile(new URL('../site/status.js', import.meta.url), 'utf8');
   for (const label of ["'Warning'", "'Returned nothing'", "'Suspect drop'", "'Failed'"]) assert.ok(js.includes(label), label);
 });
+
+test('a source made a link-out closes its health issue (AJO, MathJobs: feed disabled 2026-12-01)', () => {
+  const [a] = planIssues(health(12), []);
+  const linked = { run: 'https://run', sources: { pune: { name: 'IISER Pune', url: 'https://x', linkOut: true, crawled: false, items: 0, frozenItems: 1101, zeroStreak: 0 } }, certs: [] };
+  const [c] = planIssues(linked, [{ number: 39, title: a.title, body: a.body }]);
+  assert.deepEqual([c.action, c.number], ['close', 39]);
+  assert.match(c.comment, /now a link-out/);
+  assert.deepEqual(planIssues(linked, []), [], 'a link-out never opens one');
+});

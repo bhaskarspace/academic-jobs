@@ -28,8 +28,9 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   hit inside them counting (superconductivity: "superconducting qubit" and other quantum hardware). Bhaskar curates it, so keep its comments and
   its ordering.
 - `crawler/run.mjs` is the CLI.
-  - `crawler/adapters/` has one adapter per *kind* of source: inspire, ajo (which also serves
-    MathJobs), rss, html-list, html-table, html-page, json-api, js-rendered.
+  - `crawler/adapters/` has one adapter per *kind* of source: inspire, ajo (which also served
+    MathJobs; both link-outs since 2026-12-05, when AJO's feed answered "feature disabled": a link-out keeps its
+    cached postings, which expire at their own deadlines), rss, html-list, html-table, html-page, json-api, js-rendered.
     `json-api` reads a list that a page's own JavaScript loads from a public endpoint (GET, or a
     read-only POST query), through the same http.mjs (UA, robots, delays; never cookies); `single: true`
     reads one object as a one-row list. Look for such an endpoint before using a browser.
@@ -72,12 +73,13 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   cache at once, revalidated with a conditional request; a newer copy is swapped in when it arrives, and the page shows
   "Data from <time>" while its copy is older than `data/version.json` (the latest build). Page files: network first.
 - `crawler/supervisors/` (Phase 15, "Find a supervisor"): `run.mjs` is the weekly read (INSPIRE literature in monthly
-  windows + author records; OpenAlex condensed-matter and mathematical-physics works + authors), `aggregate.mjs` the
+  windows + author records; OpenAlex condensed-matter and mathematical-physics works + authors, off since 2026-12-11:
+  `openalex.read: false`), `aggregate.mjs` the
   pure part (concept matching with the site's matcher, on the paper's primary arXiv category only, counts, "mainly" from one third, ≥ 2 topic papers, current
   SENIOR/JUNIOR/STAFF and no current student position, or an unranked current position after a postdoc ("rank not recorded": a University or
   Research Center, ≥ 5 recent papers); the institution from the person's topic papers whenever they give one (all their topic papers together, one institute per person;
-  the last 2 years' papers first, all 5 years only when those give none; the most frequent, one paper enough, each paper once for its first-listed best affiliation: an umbrella or a section of one gives way to a
-  university or institute, except that `peerBodies:` institutes (Max Planck, CAS) rank equal and a paper giving both counts for both; a current position there is used, any other is shown
+  the last 2 years' papers first, all 5 years only when those give none; the most frequent, one paper enough, every affiliation on a paper counted, but an umbrella or a section of one gives way to a
+  university or institute (`peerBodies:` institutes, Max Planck and CAS, rank equal); a tie goes to the profile's current institute, else to the newer papers; an INFN section is one institute with its host university, which is shown (`hostUniversities:`); a current position there is used, any other is shown
   "from recent papers" with the rank not recorded; one the profile never names also goes to `out/review.json` as `mixed`, and the person
   is not listed for the topic when the profile passes it only as "mainly"; the profile's institution only when no topic paper has an affiliation); never an umbrella body on the page (`displayInstitution`: the umbrella plus the record's city), never
   a company-only person (`crawler/supervisors/institutes.mjs`, `aggregate.mjs` `placePerson`); the profile's arXiv categories, when listed, must include one of the topic's fields
@@ -88,8 +90,11 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   a subset read) keeps its data on the orphan `supervisors-data` branch (one force-pushed commit; never main).
   `crawl.yml` reads that branch and `tools/supervisors.mjs` joins it with the open positions into
   `dist/supervisors/`. `config/supervisors.yaml`: `exclude:` (removal requests only), `overrides:` (our per-concept corrections where an
-  INSPIRE record is wrong; never shown; the build warns when the record changes; listed in `docs/AUDIT.md`), per-concept `categories:`
-  overrides, the OpenAlex precision gate, `openalex.ship` (off until Phase 17). Never an email address (any "@" in the output fails
+  INSPIRE record is wrong, or with `institution:` the institution shown for a person in every topic; the reason is never shown; the build warns when the record changes; listed in `docs/AUDIT.md`), per-concept `categories:`
+  overrides, the OpenAlex precision gate, `openalex.read` (false: the weekly read fetches nothing from OpenAlex) and `openalex.ship` (off: OpenAlex supervisors were not pursued in Phase 17, see
+  `PLAN.md`; no OpenAlex person is shown). `hostUniversities:` (INFN section → host university), `peerBodies:`,
+  `umbrellas:`, `bodyPostings:`. The Approach filter (Theory/Experiment/Any, `ap=`):
+  profile categories, else the job tagger on the topic papers' title and abstract (`personApproach`). Never an email address (any "@" in the output fails
   `check-emails --supervisors`), never citations in the order, never an API call from the browser. The OpenAlex key
   lives only in the workflow's environment; `openalex.mjs` redacts it from every log line and error.
 - `tools/eval/` and `eval/` (Phase 12): the labelled evaluation (see `eval/README.md`). The frozen corpus, vectors and

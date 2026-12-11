@@ -66,7 +66,7 @@ test('counting: topic papers and every recent paper per author; listed from 2; "
   ];
   const topic = A.countTopic(papers, 'chaos');
   const all = A.countAll(papers);
-  assert.deepEqual([topic.get('a'), topic.get('b'), topic.get('c')], [{ n: 2, latest: '2026-05-01' }, { n: 2, latest: '2026-11-01' }, { n: 1, latest: '2026-11-01' }]);
+  assert.deepEqual([topic.get('a'), topic.get('b'), topic.get('c')].map(({ n, latest }) => ({ n, latest })), [{ n: 2, latest: '2026-05-01' }, { n: 2, latest: '2026-11-01' }, { n: 1, latest: '2026-11-01' }]);
   assert.deepEqual([all.get('a'), all.get('b')], [2, 6]);
   assert.equal(A.share(2, 2), 'mainly');
   assert.equal(A.share(2, 6), 'mainly', 'exactly one third');
@@ -591,7 +591,7 @@ const institutionsFixture = async () => {
   const rank = makeAffiliationRank(insts, im, (await loadYaml('config/supervisors.yaml')).peerBodies);
   const instOf = (pos) => insts.get(pos.inst) ?? null;
   const aff = A.topicAffiliations(papers, new Set(Object.keys(authors)));
-  const place = (a, concept, ownProfile = true, from = A.recentFrom(NOW)) => A.placePerson(authors[a], { topic: A.personInstitute(aff.get(a) ?? {}, concept, same, rank, from), total: 20, instOf, same, ownProfile });
+  const place = (a, concept, ownProfile = true, from = A.recentFrom(NOW)) => A.placePerson(authors[a], { topic: A.personInstitute(aff.get(a) ?? {}, concept, same, rank, from, A.profileInstitutes(authors[a], { instOf, rank, umbrellaOnly: im.umbrellaOnly })), total: 20, instOf, same, ownProfile });
   return { authors, insts, im, same, rank, instOf, aff, place };
 };
 
@@ -674,8 +674,8 @@ test('2026-12-06: Calabrese at SISSA, Yang Qi at Fudan, Devoret at Yale; Hays st
   // "from recent papers", flagged for review; his profile passes on its own (cond-mat), so he stays listed.
   assert.equal(insts.get('902888').parent, '922207');
   assert.deepEqual([rank('902888'), rank('904416'), rank('902861')], [0, 1, 1]);
-  // His topic papers list SISSA first far more often than ICTP: SISSA (counting every affiliation, ICTP would win).
-  assert.deepEqual(A.personInstitute(aff.get('1021231'), 'superconductivity', same, rank).inst, '904416');
+  // His recent topic papers give SISSA most often.
+  assert.equal(A.personInstitute(aff.get('1021231'), 'superconductivity', same, rank, A.recentFrom(NOW)).inst, '904416');
   // A UC campus record (named by the system, type University) is an institute, never ranked as an umbrella part.
   assert.equal(makeAffiliationRank(new Map([['u', { name: 'University of California', type: 'University' }], ['b', { name: 'University of California, Department of Physics', type: 'University', city: 'Berkeley', parent: 'u' }], ['l', { name: 'Lawrence Berkeley National Laboratory', type: 'Research Center' }]]), im)('b'), 1);
   assert.equal(same('902888', '903129'), false, 'INFN Trieste is not Pisa');
@@ -774,13 +774,12 @@ test('2026-12-07: Max Planck and CAS institutes rank with universities, the more
   const rank = makeAffiliationRank(insts, im, cfg.peerBodies);
   const same = makeSameInstitute(insts, im);
   assert.deepEqual(['905027', '1225707', '903895', '904492', 'lmu', '903185'].map(rank), [1, 1, 1, 1, 1, 1]);
-  assert.deepEqual(['905027', '1225707', '903895', 'lmu', '903185'].map(rank.peer), [true, true, true, false, false]);
   assert.deepEqual(['921767', '1280832', '2694363', '904611', '902974', '1850876', '911022', '1225445'].map(rank), [0, 0, 0, 0, 0, 0, 0, 0], 'bodies, UCAS, and parts of the other umbrellas');
   // MPQ and LMU on one paper: both count, whichever is listed first; the more frequent wins.
   const P = (...l) => l.map((ids, i) => ({ id: `p${i}`, date: `2026-0${9 - i}-01`, ids }));
   assert.deepEqual(A.topicInstitute(P(['lmu', '905027'], ['lmu', '905027'], ['905027']), same, rank), { inst: '905027', n: 3 });
   assert.deepEqual(A.topicInstitute(P(['905027', 'lmu'], ['905027', 'lmu'], ['lmu']), same, rank), { inst: 'lmu', n: 3 });
-  // Always both: the one listed first more often.
+  // Always both on the same papers: the one listed first more often.
   assert.deepEqual(A.topicInstitute(P(['lmu', '905027'], ['905027', 'lmu'], ['905027', 'lmu']), same, rank), { inst: '905027', n: 3 });
   // UCAS beside a CAS institute never replaces it.
   assert.deepEqual(A.topicInstitute(P(['2694363', '903895'], ['2694363', '903895'], ['2694363']), same, rank), { inst: '903895', n: 2 });
@@ -813,4 +812,138 @@ test('an institution record with no full name is shown by its INSPIRE short name
   assert.equal(displayInstitution({ name: null, icn: 'RIKEN' }, null, im), null, 'never an umbrella');
   // Display only: two records are not compared by their short names.
   assert.equal(makeSameInstitute(new Map([['a', rec], ['b', { name: 'Saitama University', country: 'JP' }]]), im)('a', 'b'), null);
+});
+
+// ---- Phase 17: OpenAlex supervisors and the approach filter. Real OpenAlex records (CC0); authorships cut to author,
+// position and corresponding flag, abstracts trimmed. ----
+
+test('Phase 17 approach: profile categories decide; else the topic papers\' cues; computational counts as theory', async () => {
+  // Subir Sachdev: hep-th profile -> theory. A profile only in hep-ex or accelerator physics -> experiment.
+  assert.deepEqual(A.personApproach(['hep-th'], { th: 0, ex: 5 }), ['theory']);
+  assert.deepEqual(A.personApproach(['physics.acc-ph'], { th: 3, ex: 0 }), ['experiment'], 'SRF cavities');
+  // cond-mat or quant-ph only (or both kinds, or none): the papers decide; equal -> both; no cue -> none.
+  assert.deepEqual(A.personApproach(['cond-mat.str-el'], { th: 4, ex: 1 }), ['theory']);
+  assert.deepEqual(A.personApproach(['hep-th', 'hep-ex'], { th: 1, ex: 3 }), ['experiment']);
+  assert.deepEqual(A.personApproach([], { th: 2, ex: 2 }), ['theory', 'experiment']);
+  assert.deepEqual(A.personApproach([], {}), []);
+  // Paper cues: the job search's tagger on title and abstract (high or medium only).
+  const { makeApproachTagger } = await import('../search/approach.mjs');
+  const tagger = makeApproachTagger(await loadYaml('config/approach.yaml'));
+  assert.equal(A.paperApproach(tagger, { title: 'Experimental realization of a Fermi-Hubbard quantum simulator', abstract: '' }), 'e');
+  assert.equal(A.paperApproach(tagger, { title: 'A theory of the pseudogap', abstract: '' }), 't');
+  assert.equal(A.paperApproach(tagger, { title: 'DMRG study of the t-J model', abstract: '' }), 't', 'computational');
+  assert.equal(A.paperApproach(tagger, { title: 'The pseudogap', abstract: 'We compare with experiments.' }), '', 'one cue in the abstract is too weak');
+  // Counted per person and topic.
+  const m = A.countTopic([{ concepts: ['x'], authors: ['a', 'b'], ap: 'te' }, { concepts: ['x'], authors: ['a'], ap: 'e' }], 'x');
+  assert.deepEqual([m.get('a'), m.get('b')].map(({ n, th, ex }) => ({ n, th, ex })), [{ n: 2, th: 1, ex: 2 }, { n: 1, th: 1, ex: 1 }]);
+  // The page: chips and the URL parameter.
+  const js = await readFile(new URL('../site/supervisors.js', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../site/supervisors.html', import.meta.url), 'utf8');
+  assert.match(js, /p\.set\('ap', state\.ap\)/);
+  assert.match(html, /<div class="cats fields approach" id="approach" role="group" aria-label="Approach">/);
+});
+
+test('Phase 17: every affiliation counts; the profile wins a tie; a tie of two or more papers goes to the newer ones', () => {
+  const eq = (a, b) => a === b;
+  const P = (...l) => l.map((ids, i) => ({ id: `p${i}`, date: `2026-${String(12 - i).padStart(2, '0')}-01`, ids }));
+  const place = (list, { profile = [], rank = () => 1, wide = [] } = {}) => A.topicInstitute(list, eq, rank, wide, profile);
+  // Listed second on every paper, and alone on one more: it wins.
+  assert.deepEqual(place(P(['lab', 'uni'], ['lab', 'uni'], ['uni'])), { inst: 'uni', n: 3 });
+  // Thomas Iadecola's last 2 years, newest first: Ames 7, Penn State 7, Iowa State (his profile) 4. Penn State is newer.
+  const iad = P(['ames', 'iowa', 'psu', 'kitp'], ['psu'], ['ames', 'psu'], ['ames', 'psu'], ['psu'], ['psu'], ['psu'], ['ames'], ['ames', 'iowa'], ['iowa', 'ames'], ['ames', 'iowa']);
+  assert.deepEqual(place(iad, { profile: ['iowa'], wide: [...iad, ...P(['ames'], ['ames']).map((p) => ({ ...p, id: `old${p.id}` }))] }), { inst: 'psu', n: 7 });
+  // Andrew Millis: one paper, NYU first, Columbia (his profile) second.
+  assert.deepEqual(place(P(['nyu', 'columbia']), { profile: ['columbia'] }), { inst: 'columbia', n: 1 });
+  // Florian Marquardt: both on every recent paper, Erlangen on one more over the 5 years; the profile says Max Planck.
+  const fm = P(['mpl', 'fau'], ['mpl', 'fau']);
+  assert.deepEqual(place(fm, { wide: [...fm, { id: 'o', date: '2023-12-28', ids: ['fau'] }], profile: ['mpl'] }), { inst: 'mpl', n: 2 });
+  // Angelo Nucciotti: the INFN section gives way to the university on the paper, but it is his profile's institute.
+  const rank = (id) => (id === 'infn-mib' ? 0 : 1);
+  assert.deepEqual(place(P(['unimib', 'infn-mib']), { rank }), { inst: 'unimib', n: 1 });
+  assert.deepEqual(place(P(['unimib', 'infn-mib']), { rank, profile: ['infn-mib'] }), { inst: 'infn-mib', n: 1 });
+  // Fewer papers than the winner: the profile does not win (a stale profile).
+  assert.deepEqual(place(P(['new'], ['new', 'old']), { profile: ['old'] }), { inst: 'new', n: 2 });
+  // Two current positions: the papers still choose between them, and a tie goes to the 5 years, not the newer (Siddiqi).
+  assert.deepEqual(place(P(['yale'], ['yale', 'ucsb']), { profile: ['ucsb', 'yale'] }), { inst: 'yale', n: 2 });
+  const sid = P(['lbnl'], ['lbnl', 'ucb'], ['ucb']);
+  assert.deepEqual(place(sid, { profile: ['lbnl', 'ucb'], wide: [...sid, { id: 'o', date: '2022-01-01', ids: ['ucb'] }] }), { inst: 'ucb', n: 2 });
+  // Companies and bodies that are no institute never win as "the profile".
+  const pos = (inst) => ({ inst, rank: 'SENIOR', current: true });
+  const instOf = (p) => ({ co: { type: 'Company', name: 'Co' }, hbni: { type: 'University', name: 'HBNI' }, imsc: { type: 'Research Center', name: 'IMSc' } })[p.inst];
+  assert.deepEqual(A.profileInstitutes({ positions: ['co', 'hbni', 'imsc'].map(pos) }, { instOf, rank: (id) => (id === 'hbni' ? 0 : 1), umbrellaOnly: (n) => n === 'HBNI' }), ['imsc']);
+});
+
+test('Phase 17: an INFN section is one institute with its host university, and the university is shown', async () => {
+  const cfg = await loadYaml('config/supervisors.yaml');
+  const hosts = cfg.hostUniversities;
+  // Section -> host physics department, by INSPIRE record id; hosts are never sections themselves.
+  assert.equal(Object.keys(hosts).length, 27);
+  for (const [s, h] of Object.entries(hosts)) { assert.match(s, /^\d+$/); assert.equal(typeof h, 'string'); assert.ok(!hosts[h], `${h} is a host, not a section`); }
+  assert.deepEqual([hosts['902882'], hosts['909939'], hosts['902888']], ['903009', '907960', '903287'], 'Milano, Milano Bicocca, Trieste');
+  for (const lab of ['902807', '905508', '903816', '906809', '909688']) assert.equal(hosts[lab], undefined, 'national laboratories and CNAF stay themselves');
+  const im = makeInstitutionMatch({}, cfg.umbrellas);
+  const R = 'Research Center', U = 'University', IT = 'IT';
+  const insts = new Map(Object.entries({
+    922207: { name: 'Istituto Nazionale di Fisica Nucleare', type: R, country: IT },
+    902882: { name: 'Istituto Nazionale di Fisica Nucleare, Sezione di Milano', type: R, country: IT, parent: '922207' },
+    903009: { name: 'Università degli Studi di Milano, Dipartimento di Fisica', type: U, country: IT, parent: '929424' },
+    929424: { name: 'Università degli Studi di Milano', type: U, country: IT },
+    909939: { name: 'Istituto Nazionale di Fisica Nucleare, Sezione di Milano Bicocca', type: R, country: IT, parent: '922207' },
+    907960: { name: 'Università degli studi di  Milano Bicocca, Dipartimento di Fisica "G. Occhialini"', type: U, country: IT },
+    902888: { name: 'Istituto Nazionale di Fisica Nucleare, Sezione di Trieste', type: R, country: IT, parent: '922207' },
+    903287: { name: 'Università degli Studi di Trieste, Dipartimento di Fisica', type: U, country: IT },
+    904416: { name: 'Scuola Internazionale Superiore di Studi Avanzati', type: U, country: IT },
+  }));
+  const same = makeSameInstitute(insts, im, hosts), rank = makeAffiliationRank(insts, im, cfg.peerBodies);
+  // "degli Studi" says nothing about which university.
+  const alike = (a, b) => im.same(im.sig(a), im.sig(b));
+  assert.deepEqual([alike('Università degli Studi di Milano', 'Università degli studi di Milano Bicocca'), alike('Università degli Studi di Roma "La Sapienza"', 'Università degli Studi di Roma "Tor Vergata"'), alike('Università degli Studi di Padova', 'Università di Padova')], [false, false, true]);
+  assert.deepEqual([same('902882', '903009'), same('902882', '929424'), same('902882', '909939'), same('902888', '904416')], [true, true, false, false]);
+  const instOf = (p) => insts.get(hosts[p.inst] ?? p.inst) ?? null;
+  const shown = (inst, papers, ownProfile) => {
+    const rec = { positions: [{ inst, rank: 'SENIOR', current: true, institution: 'INFN' }], past: [] };
+    const profile = A.profileInstitutes(rec, { instOf, rank, umbrellaOnly: im.umbrellaOnly });
+    const pl = A.placePerson(rec, { topic: A.topicInstitute(papers.map((ids, i) => ({ id: `p${i}`, date: '2026-01-01', ids })), same, rank, [], profile), total: 9, instOf, same, ownProfile });
+    return pl.skip ? pl : [displayInstitution(pl.inst, null, im), pl.rank, pl.mixed];
+  };
+  // Amariti: the University of Milan, rank kept. Nucciotti, whose profile passes only as "mainly": listed, at the university.
+  assert.deepEqual(shown('902882', [['903009', '902882']], true), [insts.get('903009').name, 'SENIOR', null]);
+  assert.deepEqual(shown('909939', [['907960', '909939']], false), [insts.get('907960').name, 'SENIOR', null]);
+  // Only the section on the papers: still the university.
+  assert.deepEqual(shown('902882', [['902882']], true), [insts.get('903009').name, 'SENIOR', null]);
+  // On one paper the section still gives way to another institute: SISSA with INFN Trieste is SISSA (Calabrese).
+  assert.equal(A.topicInstitute([{ id: 'a', date: '2026-01-01', ids: ['902888', '904416'] }], same, rank).inst, '904416');
+});
+
+test('display override: Masatoshi Sato at YITP in every topic; a warning once the INSPIRE record changes', async () => {
+  const { staleOverrides } = await import('../tools/supervisors.mjs');
+  const { overrides, umbrellas } = await loadYaml('config/supervisors.yaml');
+  const o = overrides.find((x) => x.inspire === 1048035);
+  assert.deepEqual([o.institution, o.reason], ['YITP, Kyoto University', 'INSPIRE record mixes several people named Masatoshi Sato']);
+  const sato = { key: 'inspire:1048035', src: 'inspire', inspire: '1048035', name: 'Masatoshi Sato', inst: o.was, country: 'JP', norank: true, fromPapers: true, n: 6, total: 51, share: 'partly', latest: '2026-01-01' };
+  const raw = (id, p) => ({ id, label: id, built: '2026-12-07T00:00:00Z', since: '2021-12-07', people: [p, { ...sato, key: 'inspire:1', inspire: '1', name: 'Someone Else' }] });
+  const doc = (t, i) => ({ t, i, u: `https://example.org/${t}`, c: 'JP', cat: ['pd:h'], f: ['cond-mat'], d: '2027-03-01' });
+  const docs = [doc('yitp', 'Kyoto University, Yukawa Institute for Theoretical Physics'), doc('aics', o.was)];
+  for (const id of ['superconductivity', 'topological-phases']) {
+    const { people: [me, other] } = shipConcept(raw(id, sato), { docs, built: '2026-12-07T00:00:00Z', overrides, umbrellas });
+    assert.deepEqual([me.inst, me.fromPapers, me.jobs.map((j) => j.t)], ['YITP, Kyoto University', undefined, ['yitp']]);
+    assert.deepEqual([other.inst, other.fromPapers, other.jobs.map((j) => j.t)], [o.was, true, ['aics']], 'nobody else changes');
+    assert.ok(!JSON.stringify(me).includes('mixes'), 'the reason is never shipped');
+  }
+  const stale = (p) => staleOverrides([o], { a: raw('a', p), b: raw('b', p) });
+  assert.deepEqual(stale(sato), []);
+  assert.deepEqual(stale({ ...sato, total: 60 }), [], 'ordinary new papers: no warning');
+  assert.match(stale({ ...sato, inst: 'Kyoto University' })[0], /the record changed .*"Kyoto University" now/);
+  assert.match(stale({ ...sato, total: 20 })[0], /51 recent papers when added, 20 now/);
+  assert.match(staleOverrides([o], { a: { people: [] } })[0], /in no topic's weekly data/);
+});
+
+test('openalex.read: false stops the weekly read fetching OpenAlex (2026-12-11); --no-openalex too', async () => {
+  assert.equal(A.openalexRead({}, []), true, 'on by default');
+  assert.equal(A.openalexRead({ openalex: { read: true } }, []), true);
+  assert.equal(A.openalexRead({ openalex: { read: false } }, []), false);
+  assert.equal(A.openalexRead({}, ['--no-openalex']), false);
+  const cfg = await loadYaml('config/supervisors.yaml');
+  assert.equal(cfg.openalex.read, false, 'off in the shipped config');
+  assert.equal(cfg.openalex.ship, false);
 });

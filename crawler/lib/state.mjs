@@ -68,3 +68,22 @@ export function resolveExisting(ids, aliases) {
   const id = aliases.map((a) => ids.aliases[a]).find(Boolean);
   return id ? follow(ids, id) : null;
 }
+
+/**
+ * A source that became a link-out keeps the postings it had: frozen, never read again and never marked gone, so each
+ * expires at its own deadline (expired postings are never deleted). AJO and MathJobs, whose feed was disabled on
+ * 2026-12-01. Fills itemsBySource and goneBySource from the cache; returns the link-outs that had any.
+ * @param linkOuts sources with adapter: link-out; cache: {get(key)}
+ */
+export async function frozenLinkOuts(linkOuts, cache, itemsBySource, goneBySource) {
+  const frozen = [];
+  for (const s of linkOuts) {
+    const items = (await cache.get(`items:${s.id}`)) ?? [];
+    const gone = (await cache.get(`gone:${s.id}`)) ?? {};
+    if (!items.length && !Object.keys(gone).length) continue;
+    itemsBySource[s.id] = items;
+    goneBySource[s.id] = gone;
+    frozen.push(s);
+  }
+  return frozen;
+}

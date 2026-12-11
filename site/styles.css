@@ -195,3 +195,5 @@ td.date { white-space: nowrap; }
 .badge.norank { color: var(--muted); border-style: dashed; font-weight: normal; font-size: 0.75rem; }
 .about-sup { margin-top: 2rem; max-width: 46rem; color: var(--muted); font-size: 0.92rem; }
 .suplink { margin: 0.2rem 0 0.6rem; font-size: 0.92rem; }
+/* Phase 17: approach on a supervisor entry. */
+.where .approach { color: var(--muted); font-size: 0.85rem; }

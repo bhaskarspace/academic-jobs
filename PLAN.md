@@ -1,4 +1,4 @@
-<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache #25 (expired postings in the second index file, service worker). Phase 14 (region filter) shipped 2026-12-01 (PR #26). Phase 15 (find a supervisor) shipped 2026-12-02 (PR #31; fix PRs #32 overrides, #33 resumable full read, #34 "@" scrub; first full read run 46879004052, 2 h 25 min). Phase 16 (supervisor list accuracy) shipped 2026-12-02 (PR #38; fix PRs #41, #42 theory-field profiles, and the superconducting-hardware correction). Phase 17 (OpenAlex supervisors) planned 2026-12-02 (was Phase 16; renumbered 2026-12-02). Update this line as phases land. -->
+<!-- Status: plan approved 2026-11-22 with amendments to Phases 1 and 2 (folded in below). Phase 1 shipped 2026-11-22 (PRs #1, #2). Phase 2 shipped 2026-11-22 (PR #4; email hotfix #3). Phase 3 shipped 2026-11-22 (PR #6). Phase 4 shipped 2026-11-22 (PR #7). Phase 5 shipped 2026-11-23 (PR #8). Phase 6 shipped 2026-11-23 (PR #10). Phase 7 shipped 2026-11-24 (PR #11). Phase 8 shipped 2026-12-01 (PR #14). Phase 9 shipped 2026-12-01 (PR #16). Old Phase 10 (Mac fallback) dropped 2026-12-01. Phase 10 (NITs) shipped 2026-12-01 (PR #17). Phase 11 (OCR, notice and health follow-ups) shipped 2026-12-01 (PR #21; fix-ups #18, #20). Phase 12 (evaluation) shipped 2026-12-01 (PR #22): NO-GO for embeddings; ranking fixes folded in. Phase 13 (main-site link) shipped 2026-12-01 (PR #23; bhaskarspace.github.io PR #1). All 13 phases shipped. Fix PRs after Phase 13: #24 (index split, rolling-call dedupe), first-load cache #25 (expired postings in the second index file, service worker). Phase 14 (region filter) shipped 2026-12-01 (PR #26). Phase 15 (find a supervisor) shipped 2026-12-02 (PR #31; fix PRs #32 overrides, #33 resumable full read, #34 "@" scrub; first full read run 46879004052, 2 h 25 min). Phase 16 (supervisor list accuracy) shipped 2026-12-02 (PR #38; fix PRs #41, #42 theory-field profiles, #43 superconducting hardware, #49 institution from topic papers, no umbrella or company-only entries). Fix PR #48 (TLS: RapidSSL intermediate for IIT Goa). Fix PR #50 (blank institutions: the INSPIRE short name). Phase 17 (supervisor approach filter and institutions; AJO and MathJobs to link-outs; OpenAlex supervisors not pursued, 2026-12-11) in review 2026-12-11. Update this line as phases land. -->
 
 # Academic job search on codebpr.com/academic-jobs/: plan
 
@@ -732,17 +732,20 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       and localization with the list changes in the PR; live smoke checks that Wang, Tang and Basu are not listed and
       that "University of California" without a campus shows no open positions.
 
-17. **OpenAlex supervisors.** Bring OpenAlex people back, for the fields INSPIRE covers poorly, once "estimated faculty"
-    is shown to be right often enough.
-    - **Stricter faculty signals:** first paper at least 10 years ago; last or corresponding author on a substantial
-      share of their recent papers (the share to be set from the sample below); at least 3 topic papers. These come on
-      top of Phase 15's (a university or facility as the last known institution, ≥ 5 works in 5 years).
-    - **Precision measured on hand-checked samples,** not INSPIRE ranks (they undercount condensed-matter faculty, so
-      they are a poor yardstick): 30 people per concept, drawn at random from those the signals keep, listed with their
-      OpenAlex profile and homepage for you to mark "faculty/permanent" or not. A concept ships when at least 80 % are.
-    - **If it passes:** OpenAlex people appear in their own collapsed section below the INSPIRE list, "Also working on
-      this (career stage estimated from publications)", never mixed into the INSPIRE order. People already in the
-      INSPIRE list (same ORCID, or same name and country) are not repeated.
+17. **Supervisor approach filter and institutions; AJO and MathJobs to link-outs.** Planned as "OpenAlex supervisors":
+    bring OpenAlex people back, for the fields INSPIRE covers poorly, once "estimated faculty" was shown to be right often
+    enough on hand-checked samples (30 people per topic, 80 % faculty or permanent to ship).
+    - **OpenAlex supervisors: not pursued** (your decision, 2026-12-11). Built on the branch and tried once (stricter
+      signals: first paper 10+ years ago, ≥ 3 topic papers, one of the last two or corresponding author on ≥ 25 % of them;
+      six topics, with Statistical and Nonlinear Physics and the cold-atom topics added; a seeded 30-person sample per
+      topic, a local labelling page, encrypted marks). The sample was never marked, and that code is not in this phase's
+      PR: `openalex.ship` stays `false`, so no OpenAlex person is shown on any topic. The weekly read no longer fetches
+      OpenAlex at all (`openalex.read: false`, your decision 2026-12-11; the code stays, to turn back on).
+      Immanuel Bloch (MPQ / LMU Munich, cold atoms; the plan first said "Ingo Bloch", who is the DESY hep-ex physicist the
+      Phase 16 profile check rightly removes) was found only through OpenAlex, so he stays unlisted.
+    - **Cost, measured:** the one branch read (six topics, subset with a title-and-abstract search filter, run
+      47854198619, 2026-12-07) made 549 OpenAlex calls for **$0.4176**. The earlier figures here (a full read ≈ $0.21,
+      weekly ≈ $0.02) were estimates from call counts at the plain-call price, not measurements, and are withdrawn.
     - **Approach filter** on the supervisor page (Theory / Experiment / Any), decided 2026-12-03, so a theorist can hide
       SRF and detector people without the lists excluding them for everyone:
       - from each person's INSPIRE profile categories: hep-th, gr-qc, math-ph and nucl-th lean theory; hep-ex, nucl-ex,
@@ -750,11 +753,28 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       - where the categories don't decide (cond-mat, quant-ph, or both kinds listed), the jobs side's approach cues
         (`config/approach.yaml`, `search/approach.mjs`) on the titles of their recent topic papers;
       - each entry shows "theory", "experiment" or both; Any is the default.
-    - **Test list:** Ingo Bloch (MPQ / LMU Munich, cold atoms) must appear under cold atoms. INSPIRE's "Ingo Bloch" is
-      a hep-ex physicist at DESY Zeuthen, and the Phase 16 profile check rightly removes that record; the real one is
-      found only through OpenAlex.
-    - Acceptance: the samples and your marks are in the PR; `openalex.ship` turns on only for concepts that passed; no
-      output file contains an "@"; the OpenAlex cost per weekly run stays in the plan.
+      - **Approach cues** on a paper: the job search's tagger on title (high) and abstract (medium: two distinct cues
+         or more); computational counts as theory; no cue, no tag. People untagged show under Any only.
+    - **A person's institution** (your decision, 2026-12-07; simulated on everyone in the 7 December read):
+      1. every affiliation on a paper counts, not only the first-listed (parts of an umbrella still give way);
+      2. the profile's current institute wins when it is on as many of the deciding papers as the winner, also where it gave
+         way to a university (Millis: Columbia; Marquardt: the Max Planck institute; Brukner: IQOQI). Academy and society
+         institutes are real workplaces. An INFN section is not: it is housed in its host university's physics department,
+         so the two count as one institute and the university is shown (`hostUniversities`; Amariti: Milan; Nucciotti:
+         listed again, at Milano-Bicocca). Between two current positions the papers still choose (Devoret: Yale);
+      3. other ties: on two papers or more, the institute on the newer papers (Thomas Iadecola: Ames and Penn State 7 each of
+         11, Penn State); on one paper each, the one with more over the 5 years, as before.
+      Sen, Neupert, Nam and Finley get no rule of their own: one or two papers, or a possibly mixed record.
+    - **Display override** (your decision, 2026-12-07): Masatoshi Sato (1048035) is shown at "YITP, Kyoto University" in
+      every topic, because his INSPIRE record mixes several people of that name and no general rule can place him. It is an
+      `overrides:` entry with `institution`; the build warns when the record changes, so it can be removed once INSPIRE
+      splits it.
+    - **AJO and MathJobs are link-outs** (decided 2026-12-05): from 2026-12-01 their feed answers "ERROR: feature
+      disabled.". Postings read before stay in the index, frozen, until their deadlines; the status page says so.
+      Issues #39/#40 close after this phase is merged and a crawl is green.
+    - Acceptance: fixture tests for the approach tags and the institution rules (every affiliation, the profile tie, the
+      newer-papers tie, INFN host universities, the Sato override and its warning); no OpenAlex person on any shipped
+      list; no output file contains an "@"; local and live smoke checks for the approach chips.
 
 After approval, the first steps are to write this plan to `PLAN.md` and write `CLAUDE.md`. `CLAUDE.md` will cover the layout, `node crawler/run.mjs --source iiser-pune --dry` to run one source locally, the steps for adding a source (registry entry, fixture, test, `docs/AUDIT.md` row), the robots/permission policy, and the rule that state lives on the `state` branch.
 

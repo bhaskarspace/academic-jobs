@@ -30,6 +30,7 @@ export function planIssues(health, open, branch = 'main') {
   const want = new Map();
   const recovered = new Set();
   const emptyByDesign = new Set();
+  const nowLinkOut = new Set();
   for (const [id, s] of Object.entries(health.sources ?? {})) {
     const key = `source:${id}${tag}`;
     if ((s.zeroStreak ?? 0) >= ISSUE_STREAK) {
@@ -48,6 +49,11 @@ export function planIssues(health, open, branch = 'main') {
           `<!-- health:${key} -->`,
         ].filter((l) => l !== null).join('\n'),
       });
+    } else if (s.linkOut) {
+      // Made a link-out (config/sources.yaml): nothing left to recover; its issue is closed (AJO and MathJobs, whose
+      // feed was disabled on 2026-12-01).
+      recovered.add(key);
+      nowLinkOut.add(key);
     } else if (s.crawled && !s.suspect && (s.items > 0 || (s.ok && s.zeroStreak === 0))) {
       // Items again, or an OK run whose streak was reset: an emptyOk page that is empty by design
       // (no open round) never returns items, so "items > 0" alone would keep its issue open forever.
@@ -76,7 +82,7 @@ export function planIssues(health, open, branch = 'main') {
   for (const [key, issue] of openByKey) {
     if (want.has(key) || !key.endsWith(tag) || (tag === '' && key.includes('@'))) continue;
     if (key.startsWith('source:') && recovered.has(key)) {
-      const why = emptyByDesign.has(key) ? 'the page is now marked empty by design (emptyOk), and this run read it without error' : 'the source returned items again';
+      const why = nowLinkOut.has(key) ? 'the source is now a link-out (config/sources.yaml); its earlier postings stay in the index until their deadlines' : emptyByDesign.has(key) ? 'the page is now marked empty by design (emptyOk), and this run read it without error' : 'the source returned items again';
       actions.push({ action: 'close', key, number: issue.number, comment: `Recovered: ${why}${health.run ? ` (${health.run})` : ''}.` });
     } else if (key.startsWith('cert:')) {
       actions.push({ action: 'close', key, number: issue.number, comment: certKeys.has(key) ? 'The certificate has been replaced.' : 'The certificate is no longer in config/ca/.' });

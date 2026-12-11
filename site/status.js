@@ -32,6 +32,7 @@ function state(s) {
 function note(s) {
   const bits = [];
   if (s.linkOut && s.note) bits.push(s.note);
+  if (s.linkOut && s.frozenItems) bits.push(`${s.frozenItems} earlier postings kept (no longer read)`);
   if (s.error && !s.skipped) bits.push(s.ok ? s.error : `${s.error}${s.zeroStreak > 1 ? ` (${s.zeroStreak} runs in a row)` : ' (this run)'}`);
   if (s.suspect) bits.push(s.suspect);
   if (s.staleItems) bits.push(`showing ${s.staleItems} items from the last good run`);
