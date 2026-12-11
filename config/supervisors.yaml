@@ -157,8 +157,11 @@ concepts:
 # minPrecision of OpenAlex's "estimated faculty" hold a current SENIOR/JUNIOR/STAFF position in INSPIRE, measured on
 # at least minMatched people.
 # ship: false keeps every OpenAlex row off the site whatever the check says (decided 2026-12-02: INSPIRE people only;
-# 2026-12-11: Phase 17 did not pursue OpenAlex people, see PLAN.md). The weekly read still collects OpenAlex data.
+# 2026-12-11: Phase 17 did not pursue OpenAlex people, see PLAN.md).
+# read: false: the weekly read does not fetch OpenAlex at all (decided 2026-12-11: nothing it returns is shown, so it
+# would spend the API key's allowance for nothing). The code stays; set read: true (or remove the line) to turn it back on.
 openalex:
+  read: false
   ship: false
   minPrecision: 0.8
   minMatched: 10

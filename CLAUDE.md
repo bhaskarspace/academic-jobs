@@ -73,7 +73,8 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   cache at once, revalidated with a conditional request; a newer copy is swapped in when it arrives, and the page shows
   "Data from <time>" while its copy is older than `data/version.json` (the latest build). Page files: network first.
 - `crawler/supervisors/` (Phase 15, "Find a supervisor"): `run.mjs` is the weekly read (INSPIRE literature in monthly
-  windows + author records; OpenAlex condensed-matter and mathematical-physics works + authors), `aggregate.mjs` the
+  windows + author records; OpenAlex condensed-matter and mathematical-physics works + authors, off since 2026-12-11:
+  `openalex.read: false`), `aggregate.mjs` the
   pure part (concept matching with the site's matcher, on the paper's primary arXiv category only, counts, "mainly" from one third, ≥ 2 topic papers, current
   SENIOR/JUNIOR/STAFF and no current student position, or an unranked current position after a postdoc ("rank not recorded": a University or
   Research Center, ≥ 5 recent papers); the institution from the person's topic papers whenever they give one (all their topic papers together, one institute per person;
@@ -90,7 +91,7 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
   `crawl.yml` reads that branch and `tools/supervisors.mjs` joins it with the open positions into
   `dist/supervisors/`. `config/supervisors.yaml`: `exclude:` (removal requests only), `overrides:` (our per-concept corrections where an
   INSPIRE record is wrong, or with `institution:` the institution shown for a person in every topic; the reason is never shown; the build warns when the record changes; listed in `docs/AUDIT.md`), per-concept `categories:`
-  overrides, the OpenAlex precision gate, `openalex.ship` (off: OpenAlex supervisors were not pursued in Phase 17, see
+  overrides, the OpenAlex precision gate, `openalex.read` (false: the weekly read fetches nothing from OpenAlex) and `openalex.ship` (off: OpenAlex supervisors were not pursued in Phase 17, see
   `PLAN.md`; no OpenAlex person is shown). `hostUniversities:` (INFN section → host university), `peerBodies:`,
   `umbrellas:`, `bodyPostings:`. The Approach filter (Theory/Experiment/Any, `ap=`):
   profile categories, else the job tagger on the topic papers' title and abstract (`personApproach`). Never an email address (any "@" in the output fails

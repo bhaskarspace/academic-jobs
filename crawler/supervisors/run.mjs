@@ -32,7 +32,6 @@ const DATA = opt('data', '.supervisors');
 const FULL = argv.includes('--full');
 const ONLY = opt('concepts', '')?.split(',').map((s) => s.trim()).filter(Boolean);
 const SUBSET = ONLY.length > 0;
-const OPENALEX = !argv.includes('--no-openalex');
 const RECENT_MONTHS = 3;
 const AUTHOR_TTL_DAYS = 28;
 const now = new Date();
@@ -50,6 +49,8 @@ const writeJson = async (f, v) => {
 };
 
 const cfg = (await loadYaml('config/supervisors.yaml')) ?? {};
+// OpenAlex is read only when config/supervisors.yaml `openalex.read` is not false and --no-openalex is not given.
+const OPENALEX = A.openalexRead(cfg, argv);
 const conceptsYaml = (await loadYaml('concepts/physics.yaml')) ?? {};
 const variants = buildVariants(conceptsYaml.variants ?? []);
 const matcher = A.makeConceptMatcher(conceptsYaml.concepts, variants, SUBSET ? ONLY : null, cfg.concepts ?? {});
@@ -74,6 +75,7 @@ const RESUME_DAYS = 7;
 const oaConcepts = matcher.ids.filter((id) => matcher.gates[id].some((f) => ['cond-mat', 'math-ph'].includes(f)));
 const oaOn = OPENALEX && oaConcepts.length > 0 && Boolean(process.env.OPENALEX_API_KEY);
 if (OPENALEX && oaConcepts.length && !process.env.OPENALEX_API_KEY) log('OPENALEX_API_KEY not set: OpenAlex skipped');
+if (!OPENALEX) log(cfg.openalex?.read === false ? 'OpenAlex not read (config/supervisors.yaml openalex.read: false)' : 'OpenAlex not read (--no-openalex)');
 const oa = oaOn ? new OpenAlex({ http, log }) : null;
 let oaPapersPromise = null;
 if (oaOn) {

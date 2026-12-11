@@ -420,6 +420,13 @@ export function paperApproach(tagger, { title = '', abstract = '' }) {
   return `${tags.some((x) => x === 'theory' || x === 'computational') ? 't' : ''}${tags.includes('experimental') ? 'e' : ''}`;
 }
 
+/**
+ * Whether the weekly read fetches OpenAlex at all: off with `openalex.read: false` in config/supervisors.yaml (2026-12-11:
+ * OpenAlex supervisors were not pursued, so nothing it returns is shown; the code stays, to turn back on) or with
+ * --no-openalex.
+ */
+export const openalexRead = (cfg = {}, argv = []) => cfg?.openalex?.read !== false && !argv.includes('--no-openalex');
+
 export const openalexRecent = (author, now = new Date()) => (author.counts_by_year ?? []).filter((c) => c.year > now.getUTCFullYear() - YEARS).reduce((a, c) => a + (c.works_count ?? 0), 0);
 
 // No email address, ever: dropped from any string field, and a homepage that is a mailto: link is not kept.

@@ -937,3 +937,13 @@ test('display override: Masatoshi Sato at YITP in every topic; a warning once th
   assert.match(stale({ ...sato, total: 20 })[0], /51 recent papers when added, 20 now/);
   assert.match(staleOverrides([o], { a: { people: [] } })[0], /in no topic's weekly data/);
 });
+
+test('openalex.read: false stops the weekly read fetching OpenAlex (2026-12-11); --no-openalex too', async () => {
+  assert.equal(A.openalexRead({}, []), true, 'on by default');
+  assert.equal(A.openalexRead({ openalex: { read: true } }, []), true);
+  assert.equal(A.openalexRead({ openalex: { read: false } }, []), false);
+  assert.equal(A.openalexRead({}, ['--no-openalex']), false);
+  const cfg = await loadYaml('config/supervisors.yaml');
+  assert.equal(cfg.openalex.read, false, 'off in the shipped config');
+  assert.equal(cfg.openalex.ship, false);
+});

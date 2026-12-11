@@ -739,8 +739,8 @@ Adding a source means one entry in `sources.yaml`, plus a fixture and a test. A 
       signals: first paper 10+ years ago, ≥ 3 topic papers, one of the last two or corresponding author on ≥ 25 % of them;
       six topics, with Statistical and Nonlinear Physics and the cold-atom topics added; a seeded 30-person sample per
       topic, a local labelling page, encrypted marks). The sample was never marked, and that code is not in this phase's
-      PR: `openalex.ship` stays `false`, so no OpenAlex person is shown on any topic. The weekly read still collects
-      OpenAlex works for condensed matter and mathematical physics as in Phase 15.
+      PR: `openalex.ship` stays `false`, so no OpenAlex person is shown on any topic. The weekly read no longer fetches
+      OpenAlex at all (`openalex.read: false`, your decision 2026-12-11; the code stays, to turn back on).
       Immanuel Bloch (MPQ / LMU Munich, cold atoms; the plan first said "Ingo Bloch", who is the DESY hep-ex physicist the
       Phase 16 profile check rightly removes) was found only through OpenAlex, so he stays unlisted.
     - **Cost, measured:** the one branch read (six topics, subset with a title-and-abstract search filter, run
