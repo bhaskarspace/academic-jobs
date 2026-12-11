@@ -57,7 +57,8 @@ https://codebpr.com/academic-jobs/, and all searching happens in the browser.
     title words) and `normalize.mjs` takes the later date from it. Add a phrase to `noise.mjs` (with a test in
     `tests/notices.test.mjs`) rather than a per-source `exclude:`; `exclude:` is for non-academic posts.
   - html-list extras: `posted:`/`deadline:` selectors, `pdf: '@next'`/`'@next1'` (PDF links after the item),
-    `anchor: ref` (rows sharing a title), `postedFromUrl: uniqid` (a PHP uniqid file name dates the row).
+    `anchor: ref` (rows sharing a title), `postedFromUrl: uniqid` (a PHP uniqid file name dates the row),
+    `fromJson: <path>` (the list's HTML sits in strings inside a JSON response: VNIT Nagpur).
 - `search/` is shared by the build and the browser: stem, tokenize, concepts, build-index, query.
   The build and the browser must tokenize identically. `search/approach.mjs` (the
   theory/computational/experimental tag, from `config/approach.yaml`) runs only at build time.

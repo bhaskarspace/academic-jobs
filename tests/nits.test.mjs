@@ -216,3 +216,30 @@ test('NIT Karnataka detail page: only the advert PDF, not the menu PDFs (brochur
   assert.deepEqual(d.pdfUrls, ['https://www.nitk.ac.in/document/attachments/10374/15_NITK_Advt_MACS_Research_Scientist.pdf']);
   assert.ok(s.detail.v >= 2, 'cached detail pages from before the fix are re-read');
 });
+
+test('VNIT Nagpur (React site from 2026-12): the adverts are HTML inside the microsite API\'s JSON; notices dropped', async () => {
+  const r = await crawlFx('nit-nagpur-jobs', 'nagpur-recruitment.json');
+  assert.equal(r.posts.length, 4, titles(r).join(' | '));
+  const srf = r.find(/Senior Research fellow \(SRF\).*Department of Physics/);
+  assert.equal(srf.deadline, '2026-12-07');
+  assert.equal(cats(srf), 'phd');
+  // VNIT's own links, as published (the posting ids already in state).
+  assert.equal(srf.url, 'https://vnit.ac.in/applications-are-invited-for-the-post-of-senior-research-fellow-srf-to-work-on-csir-funded-research-project-in-the-department-of-physics-at-vnit-nagpur-last-date-to-apply-07-12-2026/');
+  assert.equal(cats(r.find(/^Recruitment of Assistant Professor/)), 'faculty');
+  assert.ok(!r.find(/Refund|Score Access|Shortlisted|provisionally allowed/i), 'refund, scores and shortlists dropped');
+  // A page served in place of the JSON is an error, not an empty list.
+  await assert.rejects(crawlFx('nit-nagpur-jobs', null, { body: '<!doctype html><div id="root"></div>' }));
+});
+
+test('MNIT Jaipur: an empty Jobs tab is empty by design (emptyOk), the announcements tab\'s notices dropped; an advert there is read', async () => {
+  const r = await crawlFx('nit-jaipur-jobs', 'jaipur-news.html');
+  assert.equal(r.posts.length, 0);
+  assert.ok(r.items.rowsSeen > 0, 'the list markup is there: rows seen, then filtered out');
+  assert.equal(src('nit-jaipur-jobs').emptyOk, true);
+  const html = (await fx('jaipur-news.html')).replace(/(id="pills-4"[^>]*>)/, '$1<a href="/news/news.php?newsid=QKSP0Q==" target="_blank">Advertisement for the post of JRF under the project titled "Synthesis of Novel nano-coated electrode for Electrochemical Treatment of wastewater"</a><hr />');
+  const one = await crawlFx('nit-jaipur-jobs', null, { body: html });
+  assert.equal(one.posts.length, 1);
+  assert.match(one.posts[0].title, /^Advertisement for the post of JRF under the project titled "Synthesis of Novel nano-coated electrode/);
+  assert.equal(one.posts[0].url, 'https://www.mnit.ac.in/news/news.php?newsid=QKSP0Q==');
+  assert.equal(cats(one.posts[0]), 'phd');
+});

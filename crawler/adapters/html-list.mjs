@@ -23,12 +23,15 @@
 //   IIT BHU's <button data-pdf>, or IIT Roorkee's onclick="window.open('…')").
 //   titlePrefix: text put before every title ("Research Scientist positions: ")
 //   titleDates: { posted?: regex, deadline?: regex }   a date inside the title (group 1), and
+//   fromJson: path      the response is JSON and the list's HTML is in strings at this path (json-api's valuesAt:
+//               "data[].linkedPageId.content"), joined into one document (VNIT Nagpur's React site, from 2026-12)
 //   titleStrip: regex   text cut from the title (IIT Roorkee: "Advertisement dated November 26, 2026:
 //               Advertisement for the position(s) of Project Fellow …")
 import * as cheerio from 'cheerio';
 import { clean } from '../lib/text.mjs';
 import { parseDate, findDates } from '../lib/dates.mjs';
 import { crawlListing, byLabel, blockText, parseDetail } from '../lib/listing.mjs';
+import { valuesAt } from './json-api.mjs';
 
 export { parseDetail };
 
@@ -51,7 +54,14 @@ export function labelled(text, map) {
   return out;
 }
 
+/** The HTML strings at `path` in a JSON response, as one document. A response that is not JSON is an error. */
+export function htmlFromJson(body, path) {
+  const data = typeof body === 'string' ? JSON.parse(body.replace(/^\uFEFF/, '')) : body;
+  return valuesAt(data, path).filter((v) => typeof v === 'string').join('\n');
+}
+
 export function parseList(html, source, baseUrl) {
+  if (source.fromJson && !source._uncommented) html = htmlFromJson(html, source.fromJson);
   const $ = cheerio.load(html);
   const L = source.list;
   const text = ($el, sel) => (sel ? clean($el.find(sel).first().text()) : '');
