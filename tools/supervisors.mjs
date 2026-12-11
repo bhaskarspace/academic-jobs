@@ -3,8 +3,8 @@
 // dist/supervisors/<concept>.json and dist/supervisors/index.json:
 //   - the exclude list (config/supervisors.yaml) applied again, so a removal is live at the next daily build;
 //   - per-concept overrides (our corrections where INSPIRE's record is wrong), checked against the weekly data;
-//   - OpenAlex rows (estimated faculty) only for the concepts in config/supervisors.yaml `openalex.ship` (Phase 17:
-//     those whose hand-checked precision reached 0.8);
+//   - OpenAlex rows (estimated faculty) only when config/supervisors.yaml `openalex.ship` is on (off: Phase 17 did not
+//     pursue OpenAlex people) and the concept's precision check passed (`openalexShipped`);
 //   - region keys (config/regions.yaml) from the institution's country;
 //   - the open positions at each person's own institute (not an umbrella body), PhD/postdoc/faculty/fellowship posts in
 //     the topic's fields only, from the jobs index (up to 3, and how many in all).
@@ -37,8 +37,7 @@ export function topicJob(d, { gate = [], general = false } = {}) {
 }
 
 /** The shipped list for one concept. Pure: tested with fixtures. */
-export function shipConcept(raw, { docs, built, exclude = [], overrides = [], regions = {}, aliases = {}, umbrellas = [], openalex = [], topics = {}, names = {}, bodyPostings = [] }) {
-  const oaShip = Array.isArray(openalex) && openalex.includes(raw.id);
+export function shipConcept(raw, { docs, built, exclude = [], overrides = [], regions = {}, aliases = {}, umbrellas = [], openalex = true, topics = {}, names = {}, bodyPostings = [] }) {
   const regionOf = makeRegionMapper(regions);
   const ex = new Set(exclude.map(String));
   const hidden = new Set(overrides.filter((o) => o.concept === raw.id).map((o) => String(o.inspire)));
@@ -54,7 +53,7 @@ export function shipConcept(raw, { docs, built, exclude = [], overrides = [], re
     const ov = weekly.inspire ? shownAt.get(String(weekly.inspire)) : null;
     const p = ov ? { ...weekly, inst: ov.match ?? ov.institution, country: ov.country ?? weekly.country, fromPapers: undefined } : weekly;
     if (ex.has(p.key) || (p.inspire && ex.has(`inspire:${p.inspire}`)) || (p.openalex && ex.has(`openalex:${p.openalex}`))) continue;
-    if (p.src === 'openalex' && !oaShip) continue;
+    if (p.src === 'openalex' && !(openalex && raw.openalexShipped)) continue;
     if (p.inspire && hidden.has(String(p.inspire))) continue;
     const s = im.sig(p.inst);
     const bodies = im.bodies(p.inst);
@@ -73,7 +72,7 @@ export function shipConcept(raw, { docs, built, exclude = [], overrides = [], re
       nJobs: jobs.length || undefined,
     });
   }
-  return { id: raw.id, label: raw.label, built: raw.built, since: raw.since, openalexShipped: oaShip, people };
+  return { id: raw.id, label: raw.label, built: raw.built, since: raw.since, openalexShipped: Boolean(openalex && raw.openalexShipped), people };
 }
 
 /**

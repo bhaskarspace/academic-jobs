@@ -77,9 +77,6 @@ jobs:
           if [ "$FULL" = "true" ]; then ARGS="$ARGS --full"; fi
           if [ -n "$CONCEPTS" ]; then ARGS="$ARGS --concepts $(echo $CONCEPTS | tr ' ' ',')"; fi
           if [ "$NO_OPENALEX" = "true" ]; then ARGS="$ARGS --no-openalex"; fi
-          # Phase 17: branch runs draw the hand-checked sample (30 OpenAlex people per concept), outside the data
-          # directory: it is kept as an artifact only, never pushed.
-          if [ "${{ github.ref_name }}" != "main" ]; then ARGS="$ARGS --sample .supervisors-sample"; fi
           node crawler/supervisors/run.mjs $ARGS
 
       - name: No email addresses, no key
@@ -87,9 +84,7 @@ jobs:
         if: always() && steps.read.outcome != 'skipped'
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
-        run: |
-          node tools/check-emails.mjs --supervisors .supervisors
-          if [ -d .supervisors-sample ]; then node tools/check-emails.mjs --supervisors .supervisors-sample; fi
+        run: node tools/check-emails.mjs --supervisors .supervisors
 
       - name: Report
         if: always() && steps.read.outcome != 'skipped'
@@ -104,14 +99,6 @@ jobs:
             # Phase 16: likely merged INSPIRE records (more than 150 recent papers), for review only.
             node -e 'const r=JSON.parse(require("fs").readFileSync(".supervisors/out/review.json","utf8"));console.log(`#### Likely merged records (${r.people.length}, over ${r.threshold} recent papers): review only`);for(const p of r.people)console.log(`- [${p.name}](https://inspirehep.net/authors/${p.inspire}): ${p.total} papers; ${p.concepts.join(", ")}${p.removedByProfile.length?`; removed by the profile check from ${p.removedByProfile.join(", ")}`:""}`);const m=r.mixed??[];console.log(`#### Possibly mixed records (${m.length}): topic papers at an institute the profile never names`);for(const p of m)console.log(`- [${p.name}](https://inspirehep.net/authors/${p.inspire}), ${p.concept}: papers at ${p.papersAt}; profile ${p.profile}; ${p.listed?"listed at the papers institute":"not listed (profile passes only as mainly)"}`)' 2>/dev/null || true
           } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Keep the OpenAlex sample (branch runs; for tools/supervisors-label)
-        if: github.ref_name != 'main' && steps.read.outcome == 'success' && hashFiles('.supervisors-sample/openalex-sample.json') != ''
-        uses: actions/upload-artifact@v7
-        with:
-          name: openalex-sample-${{ github.run_id }}
-          path: .supervisors-sample/openalex-sample.json
-          retention-days: 30
 
       - name: Keep the output (branch runs)
         if: github.ref_name != 'main' && steps.read.outcome == 'success'

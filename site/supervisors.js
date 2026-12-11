@@ -1,6 +1,6 @@
 // "Find a supervisor" (Phase 15): renders supervisors/<concept>.json (built weekly, joined daily with the open
 // positions by tools/supervisors.mjs). No API calls: static files only. Phase 17: the approach filter (Theory /
-// Experiment / Any), and OpenAlex people in their own collapsed section below the INSPIRE list.
+// Experiment / Any).
 import { REGIONS, REGION_KEYS } from '../search/regions.js';
 
 const $ = (id) => document.getElementById(id);
@@ -28,7 +28,7 @@ const loadPrefs = () => { try { return JSON.parse(localStorage.getItem(PREFS)) ?
 const savePrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify({ ...loadPrefs(), regions: state.regions, supApproach: state.ap })); } catch { /* storage blocked */ } };
 
 const APPROACHES = [['', 'Any'], ['theory', 'Theory'], ['experiment', 'Experiment']];
-const state = { concept: '', regions: [], openOnly: false, ap: '', shown: PAGE, shownOa: PAGE };
+const state = { concept: '', regions: [], openOnly: false, ap: '', shown: PAGE };
 let data = null;
 let index = null;
 
@@ -59,7 +59,7 @@ function renderApproach(list) {
   const count = (k) => (k ? list.filter((p) => (p.ap ?? []).includes(k)).length : list.length);
   $('approach').replaceChildren(...APPROACHES.map(([k, label]) => el('button', {
     type: 'button', class: 'cat', 'aria-pressed': String(state.ap === k),
-    onclick: () => { state.ap = k; savePrefs(); state.shown = state.shownOa = PAGE; render(); },
+    onclick: () => { state.ap = k; savePrefs(); state.shown = PAGE; render(); },
   }, label, el('span', { class: 'n' }, String(count(k))))));
 }
 
@@ -115,22 +115,13 @@ function render() {
   renderRegions(base.filter(inApproach));
   renderApproach(base.filter(inRegion));
   const list = base.filter(inRegion).filter(inApproach);
-  // INSPIRE's list, in its own order; OpenAlex people (career stage estimated) below it, collapsed, never mixed in.
-  const ins = list.filter((p) => !p.est);
-  const oa = list.filter((p) => p.est);
-  const anyOa = data.people.some((p) => p.est);
-  $('about-est').hidden = !anyOa;
-  $('oa').hidden = !anyOa;
-  $('summary').textContent = `${ins.length} ${ins.length === 1 ? 'person' : 'people'} publishing on ${data.label}${state.openOnly ? ' at institutions with open positions now' : ''}${anyOa ? `, and ${oa.length} more whose career stage is estimated (below)` : ''}.`;
-  $('people').replaceChildren(...ins.slice(0, state.shown).map(person));
-  const left = ins.length - state.shown;
+  const est = list.filter((p) => p.est).length;
+  $('about-est').hidden = !data.people.some((p) => p.est);
+  $('summary').textContent = `${list.length} ${list.length === 1 ? 'person' : 'people'} publishing on ${data.label}${state.openOnly ? ' at institutions with open positions now' : ''}${est ? ` (${est} estimated)` : ''}.`;
+  $('people').replaceChildren(...list.slice(0, state.shown).map(person));
+  const left = list.length - state.shown;
   $('more').hidden = left <= 0;
   if (left > 0) $('more').textContent = `Show more (${left} left)`;
-  $('oa-n').textContent = String(oa.length);
-  $('people-oa').replaceChildren(...oa.slice(0, state.shownOa).map(person));
-  const leftOa = oa.length - state.shownOa;
-  $('more-oa').hidden = leftOa <= 0;
-  if (leftOa > 0) $('more-oa').textContent = `Show more (${leftOa} left)`;
 }
 
 async function load() {
@@ -154,10 +145,9 @@ async function init() {
   $('concept').replaceChildren(...cs.map((c) => el('option', { value: c.id }, `${c.label} (${c.n})`)));
   $('concept').value = state.concept;
   $('openonly').checked = state.openOnly;
-  $('concept').addEventListener('change', () => { state.concept = $('concept').value; state.shown = state.shownOa = PAGE; load().catch(fail); });
+  $('concept').addEventListener('change', () => { state.concept = $('concept').value; state.shown = PAGE; load().catch(fail); });
   $('openonly').addEventListener('change', () => { state.openOnly = $('openonly').checked; state.shown = PAGE; render(); });
   $('more').addEventListener('click', () => { state.shown += PAGE; render(); });
-  $('more-oa').addEventListener('click', () => { state.shownOa += PAGE; render(); });
   await load();
 }
 const fail = (e) => { console.error(e); $('summary').textContent = 'The list could not be loaded. Please try again later.'; };

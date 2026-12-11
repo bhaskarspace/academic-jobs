@@ -281,44 +281,22 @@ if (shots) await page.screenshot({ path: path.join(shots, 'holography-postdoc.pn
       const bare = lists.flat().filter((p) => !p.inst || im.umbrellaOnly(p.inst));
       check('no supervisor is shown at an umbrella body alone or with no institution (the campus or institute is named)', bare.length === 0, bare.slice(0, 3).map((p) => `${p.name}: ${p.inst}`).join('; ') || `${lists.flat().length} entries`);
       posted('Michel Devoret (1967411) is not shown at "University of California"', !lists.flat().some((p) => String(p.inspire) === '1967411' && /^University of California(,|$)/.test(p.inst ?? '') && !/Santa Barbara/.test(p.inst)));
-      // Phase 17, code behaviour: OpenAlex people only for topics in openalex.ship, never someone already in the
-      // topic's INSPIRE list (same ORCID, or same name and country).
-      const ship = Array.isArray(sup.openalex?.ship) ? sup.openalex.ship : [];
-      const byId = Object.fromEntries(withPeople.map((c, i) => [c.id, lists[i]]));
-      const stray = Object.entries(byId).filter(([id, l]) => !ship.includes(id) && l.some((p) => p.src === 'openalex')).map(([id]) => id);
-      check('Phase 17: OpenAlex people only on topics in openalex.ship', stray.length === 0, stray.join(', ') || `shipped: ${ship.join(', ') || 'none'}`);
-      const nk = (n) => String(n ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
-      const repeats = Object.values(byId).flatMap((l) => {
-        const ins = l.filter((p) => p.src === 'inspire');
-        return l.filter((p) => p.src === 'openalex' && ins.some((q) => (p.orcid && q.orcid === p.orcid) || (nk(q.name) === nk(p.name) && q.country === p.country)));
-      });
-      check('Phase 17: no OpenAlex person repeats someone in the same INSPIRE list', repeats.length === 0, repeats.slice(0, 3).map((p) => p.name).join('; '));
-      // What is posted: Immanuel Bloch (MPQ/LMU) under cold atoms, from OpenAlex, once that topic ships.
-      if (ship.includes('cold-atoms')) posted('Phase 17: Immanuel Bloch (OpenAlex A5032954061) is listed under cold atoms', (byId['cold-atoms'] ?? []).some((p) => p.openalex === 'A5032954061'));
-      else posted('Phase 17: cold atoms shows OpenAlex people (Immanuel Bloch)', false, 'cold atoms not shipped (its hand-checked precision is under 80%, or not measured yet)');
     }
-    // Phase 17 page: the approach filter and the OpenAlex section (collapsed, below the INSPIRE list).
+    // Phase 17 page: the approach filter.
     {
-      const shipCfg = ((await loadYaml('config/supervisors.yaml')) ?? {}).openalex?.ship;
-      const oaTopic = (Array.isArray(shipCfg) ? shipCfg : []).find((id) => withPeople.some((c) => c.id === id));
-      const topicId = oaTopic ?? cid;
-      await sp.goto(`${base}supervisors.html?c=${topicId}&rg=&ap=`);
+      await sp.goto(`${base}supervisors.html?c=${cid}&rg=&ap=`);
       await sp.waitForFunction(() => document.querySelectorAll('#people .person').length > 0);
       const chips = await sp.evaluate(() => [...document.querySelectorAll('#approach button')].map((b) => b.firstChild.textContent));
       check('Phase 17: approach chips Any / Theory / Experiment', JSON.stringify(chips) === JSON.stringify(['Any', 'Theory', 'Experiment']), chips.join(' / '));
-      const any = await sp.evaluate(() => document.querySelectorAll('#people .person').length + document.querySelectorAll('#people-oa .person').length);
+      const any = await sp.evaluate(() => Number(document.querySelector('#approach button:nth-child(1) .n')?.textContent ?? 0));
       await sp.click('#approach button:nth-child(2)');
       const th = await sp.evaluate(() => {
-        const li = [...document.querySelectorAll('#people .person, #people-oa .person')];
-        return { n: li.length, untagged: li.filter((x) => !/theory/.test(x.querySelector('.approach')?.textContent ?? '')).length, url: location.search };
+        const li = [...document.querySelectorAll('#people .person')];
+        return { n: Number(document.querySelector('#approach button:nth-child(2) .n')?.textContent ?? 0), untagged: li.filter((x) => !/theory/.test(x.querySelector('.approach')?.textContent ?? '')).length, url: location.search };
       });
       check('Phase 17: Theory shows only people tagged theory, in the URL as ap=theory', th.untagged === 0 && /ap=theory/.test(th.url) && th.n <= any, `${th.n} of ${any}`);
-      posted('Phase 17: the approach filter changes the list on this topic', th.n < any, `${topicId}: ${th.n} of ${any}`);
+      posted('Phase 17: the approach filter changes the list on this topic', th.n < any, `${cid}: ${th.n} of ${any}`);
       await sp.click('#approach button:nth-child(1)');
-      if (oaTopic) {
-        const oa = await sp.evaluate(() => { const d = document.getElementById('oa'); return { hidden: d.hidden, open: d.open, below: Boolean(document.getElementById('people').compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING), est: [...d.querySelectorAll('.person')].every((li) => li.querySelector('.badge.est')) }; });
-        check(`Phase 17: ${oaTopic}: the OpenAlex section is shown collapsed, below the list, every entry "estimated"`, !oa.hidden && !oa.open && oa.below && oa.est, JSON.stringify(oa));
-      }
     }
     check('… every entry has a "Request removal" link to the issue form', ps.every((p) => /issues\/new\?template=supervisor-removal\.yml/.test(p.removal)));
     const shares = ps.map((p) => /(\d+) of (\d+) recent papers on this topic · (mainly|partly)/.exec(p.counts)).filter(Boolean);
