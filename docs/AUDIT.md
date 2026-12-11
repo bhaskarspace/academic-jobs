@@ -273,7 +273,7 @@ same page) and a PhD admissions page; "–" means the NIT has no separate page o
 | Durgapur | `nit-durgapur-projects` (`#p1`), `nit-durgapur-faculty` (`#p2`) | one page, tabs, dated items, 339 + 134 | `nit-durgapur-phd` | allowed | include |
 | Goa | `nit-goa-notices` (home announcements), `nit-goa-faculty` (page) | list; single advert page | `nit-goa-phd` | allowed | include |
 | Hamirpur | – | – | – | robots.txt: `User-agent: *A` / `User-agent: AdsBot-Google` / `Disallow: /`. Under RFC 9309 (and Google's parser) `*A` is not the wildcard, so the letter blocks only AdsBot-Google; the evident intent is to block every crawler, and we follow the intent | **link-out, deliberate** (`nit-hamirpur`; decided 2026-12-01) |
-| Jaipur (MNIT) | `nit-jaipur-jobs` (Vacancies + Latest News tabs) | links → detail page → PDF | `nit-jaipur-phd` | allowed | include |
+| Jaipur (MNIT) | `nit-jaipur-jobs` (Vacancies + Latest News tabs) | links → detail page → PDF; `emptyOk` since 2026-12-11: the Jobs tab is empty when no advert is up (from 2026-12-07), the news tab's notices are dropped | `nit-jaipur-phd` | allowed (robots.txt 404) | include |
 | Jalandhar | `nit-jalandhar-jobs` (`/research/jobs.html`) | built in the browser from the bundle, no data request | `nit-jalandhar-phd` (rendered) | allowed | include (js-rendered) |
 | Jamshedpur | `nit-jamshedpur-jobs`: `/backend/api/notices?rec=1` | JSON GET, dates in Unix ms | – (none found) | allowed | include (json-api) |
 | Karnataka (Surathkal) | `nit-karnataka-jobs` (`/announcements`) | table, 1,158 rows → match + `maxAgeDays`; detail pages' PDFs only from the page-builder body (the menus carry 9 site-wide PDFs; fixed 2026-12-01, Phase 11) | `nit-karnataka-phd` | allowed | include |
@@ -282,7 +282,7 @@ same page) and a PhD admissions page; "–" means the NIT has no separate page o
 | Meghalaya | `nit-meghalaya-jobs` (`news.php?n=recruitment`) | tables by year, "Posted on" | `nit-meghalaya-phd` (a notice page) | allowed | include |
 | Mizoram | `nit-mizoram-jobs` (`/category/recruitment/`) | WordPress posts → PDF | `nit-mizoram-phd` | allowed | include |
 | Nagaland | `nit-nagaland-jobs` (home, recruitment tab) | bold heading with date + never-closed `<ol>` (`pdf: '@next1'`) | `nit-nagaland-phd` | allowed | include |
-| Nagpur (VNIT) | `nit-nagpur-jobs` (`/recruitment/`) | list | `nit-nagpur-phd` (`/section/academics/admission/`) | `Disallow: /*.html`, `/*.htm`: only extensionless pages are used | include |
+| Nagpur (VNIT) | `nit-nagpur-jobs`: since 2026-12-11 the public JSON `/api/microsites/<id>/pages/published` that the new React site's `/recruitment/` loads (each page's list of adverts is HTML in `linkedPageId.content`: html-list `fromJson`); the adverts still link to the old pages, which the new site no longer serves | list | `nit-nagpur-phd` (`/section/academics/admission/`: an empty React shell since the redesign; to fix) | robots.txt allows all since the redesign (was `Disallow: /*.html`, `/*.htm`) | include |
 | Patna | – | Next.js; lists come from `/api/…` | – | `/api/` disallowed; the browser obeys it, so the lists stay empty | **link-out** (`nit-patna`) |
 | Puducherry | `nit-puducherry-jobs` (`/Opportunities`) | Angular, cards with "Dated:" | `nit-puducherry-phd` (rendered) | allowed | include (js-rendered) |
 | Raipur | `nit-raipur-jobs` (`/advertisement.php`) | table cells, bold title + PDF list | `nit-raipur-phd` | allowed | include |

@@ -2095,6 +2095,9 @@ sources:
       item: "#pills-4 > a, #pills-1 > a"
       title: "@self"
       link: "@self"
+    # The Jobs tab (#pills-4) is empty when MNIT has no advert up (from 2026-12-07); the announcements tab (#pills-1)
+    # still lists notices, which the noise filter drops. Zero items with those rows seen is empty by design.
+    emptyOk: true
     match: advt|advertisement|recruitment|position|post of|jrf|fellow|faculty|walk-?in|vacanc|project staff
     detail:
       pdf: .img-thumbnail a[href$=".pdf"]
@@ -2354,9 +2357,13 @@ sources:
     adapter: html-list
     institution: Visvesvaraya National Institute of Technology Nagpur
     country: IN
-    url: https://vnit.ac.in/recruitment/
+    # From 2026-12 the site is a React app (the page itself is an empty shell). Its recruitment "microsite" loads its
+    # pages from this public endpoint (the id is the microsite's, from /api/microsites/slug/recruitment); each page's
+    # HTML list of adverts is in linkedPageId.content. robots.txt allows all.
+    url: https://vnit.ac.in/api/microsites/6ae9c103e9904ac674d95cfe/pages/published
+    fromJson: data[].linkedPageId.content
     list:
-      item: ul.lcp_catlist > li
+      item: li
       title: a
       link: a
     exclude: refund|score access|apprentice
